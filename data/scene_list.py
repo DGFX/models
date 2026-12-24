@@ -5,6 +5,7 @@ import sys
 from argparse import ArgumentParser
 from collections import defaultdict
 from collections.abc import Iterator, Mapping, Sequence
+from hashlib import sha256
 from pathlib import Path
 from typing import Literal, get_args
 
@@ -53,6 +54,8 @@ MORE_TEST_SCENES = {
     *("raf_furnishedroom", "table", "vr_room", "workshop"),
     *("alameda", "berlin", "london", "nyc"),
 }
+# Over the names of all locked scenes. They never change, so neither does this.
+LOCKED_SHA256 = "f845bb9adab31888277a7071dcd95e94edb0ee6db1f81bddf0c7ae21be59ca0f"
 CAPTURES_WITHOUT_CAMERAS = (
     "stones",
     "roomy",
@@ -191,6 +194,12 @@ def check_places(scenes: Mapping[int, Scene]) -> Iterator[str]:
             )
 
 
+def check_locked_names(scenes: Sequence[Scene]) -> Iterator[str]:
+    names = sorted(name_of(scene) for scene in scenes if scene["split"] == "locked")
+    if sha256("\n".join(names).encode()).hexdigest() != LOCKED_SHA256:
+        yield "the locked scenes are not the ones we chose, and they must never change"
+
+
 def check_numbers(scenes: Sequence[Scene]) -> Iterator[str]:
     """Checks how many scenes each split has, see "Splits" in the docs."""
 
@@ -281,9 +290,6 @@ def stop_if_any(problems: Sequence[str]) -> None:
 
 def main() -> None:
     ArgumentParser(description=__doc__).parse_args()
-    if not SCENE_LIST.exists():
-        print(f"{SCENE_LIST} does not exist yet, so there is nothing to check")
-        return
     scenes = read_scene_list()
     problems = [
         f"line {line}, {name_of(scene)}: {problem}"
@@ -293,6 +299,7 @@ def main() -> None:
     problems += check_test_scenes(list(scenes.items()))
     problems += check_each_scene_once(scenes)
     problems += check_places(scenes)
+    problems += check_locked_names(list(scenes.values()))
     problems += check_numbers(list(scenes.values()))
     stop_if_any(problems)
     print(f"{SCENE_LIST}: {len(scenes)} scenes, no problem found")
