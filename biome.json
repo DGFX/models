@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["**", "!4danyone"] },
   "formatter": { "indentStyle": "space" },
   "markdown": { "formatter": { "enabled": false } }
 }

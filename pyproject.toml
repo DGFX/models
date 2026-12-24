@@ -9,6 +9,11 @@ dependencies = [
 
 [project.scripts]
 gpu-runs = "shared.gpu_runs:main"
+check-files = "shared.check_files:main"
+check-cameras = "shared.check_cameras:main"
+check-on-modal = "shared.check_on_modal:main"
+check-jobs = "shared.check_jobs:main"
+modal-spend = "shared.spend:main"
 
 [dependency-groups]
 data = [
@@ -35,5 +40,14 @@ default-groups = ["dev", "data"]
 module-name = "shared"
 module-root = ""
 
+[tool.ty.src]
+exclude = ["4danyone"]
+
+[tool.ruff]
+extend-exclude = ["4danyone"]
+
 [tool.ruff.lint]
 extend-select = ["ANN"]
+
+[tool.ty.analysis]
+allowed-unresolved-imports = ["pycolmap.**"]
