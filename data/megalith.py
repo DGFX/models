@@ -97,7 +97,7 @@ def read_list() -> pa.Table:
     """Returns the big photos of the list. The names are random, so is their order."""
     files = list_hugging_face_files(REPOSITORY, REVISION)
     parts = [file for path, file in files.items() if path.endswith(".parquet")]
-    with ThreadPoolExecutor(4) as threads:
+    with ThreadPoolExecutor(2) as threads:
         tables = threads.map(
             lambda part: pq.read_table(
                 BytesIO(read_file(part)),
@@ -202,7 +202,7 @@ def main(first: int | None) -> None:
         expected_minutes=2,
         max_minutes=8,
         cores=2,
-        memory_gib=4,
+        memory_gib=10,
     )
     (photos,) = run_job(listing, list_photos, [()])
     copy_scenes("megalith", copy_photo, photos, MACHINE, first)

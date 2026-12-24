@@ -28,3 +28,11 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0007,0.0000,dgfx-models-copy-blendedmvs-1224-072148: copy 3 of the 110 wanted scenes
 2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-072401: choose the objects of uCO3D, or read the choice from the volume"
 2026-12-24,training scenes,CPU,0.0004,0.0000,dgfx-models-copy-uco3d-1224-072427: copy 1 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0042,0.0045,dgfx-models-list-megalith-1224-072902: choose the photos of Megalith
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-072941: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.0019,0.0014,dgfx-models-copy-wanderland-1224-073034: copy 1 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0058,0.0011,dgfx-models-list-megalith-1224-073304: choose the photos of Megalith
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-073430: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.0015,0.0009,dgfx-models-copy-megalith-1224-073459: copy 100 of the 3000 wanted scenes
+2026-12-24,training scenes,CPU,0.0112,0.0079,dgfx-models-copy-wanderland-1224-073547: copy 5 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0095,0.0044,dgfx-models-check-wanderland-1224-073908: draw the points and the splat of 5 Wanderland scenes into their photos
