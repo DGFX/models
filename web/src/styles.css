@@ -340,7 +340,7 @@ h2.lead {
 
 .half-note {
   display: grid;
-  align-content: center;
+  align-content: safe center;
   height: 100%;
   padding: 24px;
 }
@@ -348,6 +348,24 @@ h2.lead {
 .job-progress {
   display: grid;
   gap: 8px;
+}
+
+@container (max-aspect-ratio: 1) {
+  .half-note {
+    padding: 39px 12px 12px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .job-progress {
+    grid-template-columns: 64px 1fr;
+    align-items: center;
+  }
+
+  .job-progress > [role="status"],
+  .job-progress > :last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .progress {
