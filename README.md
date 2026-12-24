@@ -28,9 +28,9 @@ The last three are for Sorcery. Most models share two networks, the splat reader
 |---|---|
 | `shared/` | The Python package that all models share. So far it reads and writes splats and cameras, opens the test scenes, runs jobs on Modal within a cost limit, draws splats, and measures the pictures of a model. [shared/README.md](shared/README.md) shows how to use it |
 | `web/` | The web app, in TypeScript and React |
-| `models/<model>/` | One folder per model: `train.py`, `infer.py`, `evaluate.py` and `README.md`, which is the model card. The first one is [fill and repair](models/fill_and_repair/README.md), still without `evaluate.py` |
+| `models/<model>/` | One folder per model: `train.py`, `infer.py`, `evaluate.py` and `README.md`, which is the model card. So far [fill and repair](models/fill_and_repair/README.md) and the [splat reader](models/splat_reader/README.md), both still without `evaluate.py` |
 | `models/model-card-template.md` | The template for a model card |
-| `research/<model>.md` | The research notes for that model, and pictures in a folder of the same name. So far [fill and repair](research/fill_and_repair.md) |
+| `research/<model>.md` | The research notes for that model, and pictures in a folder of the same name. So far [fill and repair](research/fill_and_repair.md) and the [splat reader](research/splat_reader.md) |
 | `data/DATASETS.md` | The datasets our models may use, with source, licence and size, and the ones they may not use. The data itself never goes into git |
 | `data/test-scenes.json` | The 15 test scenes that all models are measured on: source, licence, photos and checksums. The scenes are on a Modal volume and are never used for training |
 | `data/scenes.csv` | Every training scene with its source, licence, kind, place and split. Training code accepts only scenes from this list |
