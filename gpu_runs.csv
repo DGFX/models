@@ -34,3 +34,6 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-072616: draws the overlay sheet of splatpipe
 2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-072617: draws the overlay sheet of blendedmvs
 2026-12-24,training scenes,CPU,0.0009,0.0000,dgfx-models-draw-contact-1224-072926: draws 1 contact pages of tartanair
+2026-12-24,training scenes,CPU,0.0006,0.0003,dgfx-models-check-cameras-1224-073654: checks the cameras of 1 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0009,0.0007,dgfx-models-check-cameras-1224-073956: checks the cameras of 5 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0063,0.0036,dgfx-models-check-sides-1224-074008: compares left and right photos of Wanderland
