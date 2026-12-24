@@ -2,6 +2,18 @@
 
 Add an entry when you decide something that the next agent would otherwise have to decide again. Newest date first.
 
+## 2026-12-24: fill and repair model
+
+- **One model for all jobs: FLUX.2 [klein] 4B with one shared LoRA.** Its one rival, GLD, is not tested. GLD could only win at repairs with the user's own photos, it needs much new code, and most of its training pictures come from collections that our rules exclude. [research/fill_and_repair.md](../research/fill_and_repair.md) has the comparison and the plan.
+- **We use the plain pipeline of diffusers and put the known part back ourselves.** Its inpaint pipeline misses thin parts of a mask, and a green hole colours the pixels next to it. It also puts our own pixels back after the last step, and then nobody can measure what the model moved.
+- **Training pairs hold pictures and not encoded pictures.** Encoding takes 7 to 9% of a training step. In return the loader can recolour a pair anew each time.
+- **Each training pair is one zip file, and the facts of a place lie beside them in `pairs.jsonl`.** Modal volumes fetched our files whole, even for a few bytes. With the facts inside, every start would first download all pictures: 9 to 29 minutes of a paid GPU for 10,000 pairs.
+- **Stage 2 of the training takes over the weights of stage 1 and nothing else.** It has another model, another loss and another learning rate, so the memory of the optimiser would not fit.
+- **Two equal training runs end with slightly different weights.** The GPU rounds in another order each time. To force the order costs 18% more time on an A100 and 62% on an L40S, so only `check-resume` does it.
+- **L40S in use, H100 for training.** A picture costs a third less on the L40S than on an A10. A training sample costs a quarter less on the H100 than on the L40S, and only the H100 has room for the text encoder beside the training.
+- **The training loss has its own LPIPS, from safetensors files.** `uv run evaluate` stays the ruler for every result. The two count the inside of a mask in different ways, so never compare their numbers.
+- **Licences of what we added, all only installed on Modal:** `diffusers`, `transformers`, `peft`, `accelerate` and `safetensors` Apache-2.0. The LPIPS weights are BSD-2-Clause by their authors and Apache-2.0 in the copy we load, and those of VGG16 are BSD-3-Clause. Both only train and measure and are never shipped.
+
 ## 2026-12-24: renderer
 
 - **Training draws with gsplat. Two more settings copy the web viewer and the converter.** gsplat has no switch for the way these two programs end a splat, or for opacity above 1. We read their rules in their source, which is MIT in both cases, and wrote them anew in Python. They take 17 to 41 times longer per picture, so they are for judging and not for training.
