@@ -5,7 +5,7 @@ Status: design of 2026-12-24. The call for all jobs, the training script and the
 
 How to read the claims: numbers with a link were read in that source on 2026-12-24. "(measured)" marks what we ran ourselves on 2026-12-24. "(inferred)" marks our own conclusion or estimate. Do not compare numbers from two different papers.
 
-The notes `fixer`, `inpainting` and `image-to-splat`, which this one mentions, come into this folder with their models.
+The notes `fixer_with_brush.md`, `inpainting.md` and `image_to_splat.md`, which this one mentions, come into this folder with their models.
 
 ## 1. Decision
 
@@ -24,7 +24,7 @@ The notes `fixer`, `inpainting` and `image-to-splat`, which this one mentions, c
 | (d) Image to splat | klein | Two: render with green holes, the user's photo | Shared, own text | GLD from one picture: 13.0 to 13.5 dB, LPIPS .54, 66 s per scene. It has no way to keep the seen pixels exactly |
 | Style changer | klein | Two: canvas with green holes, shape picture | Own file, continued from the shared LoRA | Style changes every pixel. The other jobs must not |
 
-This table has the last word over the LoRA plans in the notes `inpainting` (5.5, 5.7) and `image-to-splat` (5). Rank 64, one training run, one file. Their input pictures, pairs, pipelines and tests stay as they are. Their own LoRA plans are the way back if the shared LoRA fails its test (5.1).
+This table has the last word over the LoRA plans in the notes `inpainting.md` (5.5, 5.7) and `image_to_splat.md` (5). Rank 64, one training run, one file. Their input pictures, pairs, pipelines and tests stay as they are. Their own LoRA plans are the way back if the shared LoRA fails its test (5.1).
 
 **"klein paints the first view, GLD carries it to the others": only half supported.** GeoFix does fix a hole when one more view of it is given, but that view was a real photo, never a generated one. And its views agree because all of them get the same render and the same warped pixels, not because of GLD alone. klein can get the same two inputs. So this idea is not in the plan.
 
@@ -137,7 +137,7 @@ So the clean video models do not win, and the winners are not clean. How an imag
 - **[MOSS-Image](https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base)** (11 Oct 2026, Apache-2.0, about 5B): text to image only. It uses the same VAE as klein, so our stored pairs would still fit if an editing version comes (inferred).
 - **[LLaDA-Image](https://huggingface.co/inclusionAI/LLaDA-Image), [Boogu-Image-Edit](https://huggingface.co/Boogu/Boogu-Image-0.1-Edit), [JoyAI-Image-Edit](https://huggingface.co/jdopensource/JoyAI-Image-Edit):** Apache-2.0, but one input picture only. Boogu: "Only support 1 reference image for now".
 - **[Kandinsky-ImageSR-2.0-Flash](https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0-Flash)** (18 Dec 2026, MIT, one step): sharpens only, no reference pictures.
-- **NVIDIA Fixer and Harmonizer, 0.6B:** commercial use allowed and 0.03 s per picture, but no clean view as input and no hole filling. The full comparison is in the note `fixer`. Start with klein alone.
+- **NVIDIA Fixer and Harmonizer, 0.6B:** commercial use allowed and 0.03 s per picture, but no clean view as input and no hole filling. The full comparison is in the note `fixer_with_brush.md`. Start with klein alone.
 
 ## 4. Search to beat the winner
 
@@ -216,8 +216,8 @@ Fixed texts, one per job:
 | Hidden areas | "Fill the green areas so that they fit the photo. Keep everything else." |
 
 - **One short description may follow,** for example "worn oak floor" or "gravel". The loader leaves it out in half of the samples, so it stays optional.
-- The job texts are encoded once and stored. Only a description needs the 4B text encoder. It takes 8 GB more memory, and 0.05 s per picture on an L40S (measured). The [splat-repair study](https://github.com/aaljman/splat-repair-lora) compared written captions with one constant text: no safe PSNR gain (+0.83 dB, interval -0.20 to +1.85), a small LPIPS gain (.397 against .432).
-- **Replace with a text:** flat things ("a red carpet") use the inpainting run with that description. Standing things need their own steps, see the note `inpainting`, section 5.4.
+- The job texts are encoded once and stored. Only a description needs the 4B text encoder. It takes 8 GB more memory, and 0.06 s per picture on an L40S or 0.18 s on an A10 (measured). The [splat-repair study](https://github.com/aaljman/splat-repair-lora) compared written captions with one constant text: no safe PSNR gain (+0.83 dB, interval -0.20 to +1.85), a small LPIPS gain (.397 against .432).
+- **Replace with a text:** flat things ("a red carpet") use the inpainting run with that description. Standing things need their own steps, see the note `inpainting.md`, section 5.4.
 
 ### 5.3 Exact recipe: several input pictures in diffusers
 
@@ -302,16 +302,16 @@ Same places, same split, three kinds of damage. The recipes stay in the notes of
 
 | Job | `train` pairs | `val` pairs | Recipe | Sources |
 |---|---|---|---|---|
-| Repair | 6,000 | 600 | Note `fixer`, section 5.4 | Wanderland 1,500 (shipped splats are ready), uCO3D 1,500 (shipped splats are ready), own short and sparse fits 2,400, brush damage 600 |
-| Inpainting | 2,000 | 200 | Note `inpainting`, section 5.6 | BlendedMVG 400, Wanderland photos 400, TartanAir 400, uCO3D 300, own renders 300, Megalith-10M (CC0 rows) 200 |
-| Hidden areas | 1,800 | 200 | Note `image-to-splat`, "Training pairs" | BlendedMVG 700, Wanderland 500, TartanAir V2 400, uCO3D 200, Megalith-10M (CC0 rows) 200, `val` included |
+| Repair | 6,000 | 600 | Note `fixer_with_brush.md`, section 5.4 | Wanderland 1,500 (shipped splats are ready), uCO3D 1,500 (shipped splats are ready), own short and sparse fits 2,400, brush damage 600 |
+| Inpainting | 2,000 | 200 | Note `inpainting.md`, section 5.6 | BlendedMVG 400, Wanderland photos 400, TartanAir 400, uCO3D 300, own renders 300, Megalith-10M (CC0 rows) 200 |
+| Hidden areas | 1,800 | 200 | Note `image_to_splat.md`, "Training pairs" | BlendedMVG 700, Wanderland 500, TartanAir V2 400, uCO3D 200, Megalith-10M (CC0 rows) 200, `val` included |
 
 **Rules for all three jobs**
 - **One list by place: `train`, `val`, `locked`.** A place has the same word in every job.
 - **`locked`, never touched before the final test:** 20 Wanderland scenes without split, test path, pose or mask tags, 4 SplatPipe captures (at least 3 rooms), 100 uCO3D objects from five whole kinds, 6 BlendedMVS places, 2 indoor TartanAir worlds.
 - Over the whole run half of the samples are repair, a quarter hidden areas, a quarter inpainting. The balanced start of 5.1 counts in: after it come 3,700 of repair and 1,450 of each other job. So the run draws 4,500 of the 6,000 repair pairs, chosen by damage label. The other pairs are for training repair alone, if that is ever needed.
-- **What can be shared:** scenes, cameras, depth maps, clean views and our own splat fits. Only the damage differs. The fits made for `fixer` also give half of the inpainting pairs.
-- **In 80% of the pairs recolour all pictures together,** the broken render too. Then the model cannot learn the colours of a place by heart. RobotDLSS leaves its rough render as it is, because every colour in it is wrong (without this step: LPIPS .0085 worse on real pictures). Our render is right outside the mask, so its colours must stay the guide there. In some repair pairs give the render a wrong colour only inside the mask. Then the model must read the clean views. A small extra colour noise on the photo alone, as the note `image-to-splat` plans, can follow on top.
+- **What can be shared:** scenes, cameras, depth maps, clean views and our own splat fits. Only the damage differs. The fits made for the brush fixer also give half of the inpainting pairs.
+- **In 80% of the pairs recolour all pictures together,** the broken render too. Then the model cannot learn the colours of a place by heart. RobotDLSS leaves its rough render as it is, because every colour in it is wrong (without this step: LPIPS .0085 worse on real pictures). Our render is right outside the mask, so its colours must stay the guide there. In some repair pairs give the render a wrong colour only inside the mask. Then the model must read the clean views. A small extra colour noise on the photo alone, as the note `image_to_splat.md` plans, can follow on top.
 - 5% of the pairs are already clean. The right answer is "change nothing".
 - In repair the damaged part should be visible in at least one clean view. RobotDLSS limits its masks to such pixels, "so the model learns to move content rather than to invent it".
 
@@ -374,7 +374,7 @@ No single trick is enough. We use all five, in this order. Points 2 to 4 are ins
 2. **In every step but the last:** put the original latents back outside the mask. The [Diffusion Templates](https://arxiv.org/abs/2604.24351) authors do the same, because the model alone "provides only soft control". It works in blocks of 16 px. After the last step nothing is put back, so that point 3 measures what the model really did.
 3. **After decoding:** measure zoom and shift on untouched pixels and take them back. Fit brightness and contrast of each colour on a ring of 48 px around the mask. Then look in blocks of 64 px how much shift is left. If more than 1 px is left in a tenth of the blocks, the answer says "do not use this view". It says the same when too little is known outside the mask, when there is no texture to measure, and when the model repainted the outside.
 4. **Paste:** original pixels outside. The small difference that is left at the edge is carried inwards and fades out. A soft edge between the two pictures would mix green or broken pixels back in. Outside pixels are then exactly the input.
-5. **In 3D:** splats outside the region are frozen and copied byte for byte (note `fixer`).
+5. **In 3D:** splats outside the region are frozen and copied byte for byte (note `fixer_with_brush.md`).
 
 **Does the measuring work?** We changed ten pictures by known amounts (measured, command `check-measuring`):
 
@@ -489,7 +489,7 @@ What follows from it (inferred): training has to teach inpainting to leave no gr
 
 **Places.** The `locked` list from 5.4, opened once at the end. 200 pairs per job. All choices before that use `val`. For comparison with papers also Mip-NeRF 360, Zip-NeRF and Eyeful Tower. They are test only.
 
-**Metrics.** Inside the mask: PSNR, SSIM, LPIPS and DreamSim, per job and per kind of damage. Geometry inside: run the same depth model on the result and on the true photo, fit one scale, report the depth error (as in the note `image-to-splat`). Outside, before pasting: shift in pixels and colour difference. Between views: MEt3R on the repaired set. Seconds and GPU memory. The result in the final splat is measured in the three model notes.
+**Metrics.** Inside the mask: PSNR, SSIM, LPIPS and DreamSim, per job and per kind of damage. Geometry inside: run the same depth model on the result and on the true photo, fit one scale, report the depth error (as in the note `image_to_splat.md`). Outside, before pasting: shift in pixels and colour difference. Between views: `Agreement` and `Conflicts` of `uv run evaluate` on the repaired set. It moves each pixel into the nearest other view by depth and cameras. Blurred pictures agree easily, so read both only together with LPIPS. Seconds and GPU memory. The result in the final splat is measured in the three model notes.
 
 **Two traps in the test.** Give every method the same pictures and masks. Run each method once with clean views of a wrong place. If the score does not fall, the model does not use the photos.
 

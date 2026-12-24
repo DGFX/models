@@ -62,7 +62,7 @@ The whole call, median of five, with the whole model on the card. The price is f
 | 2 | 768 px | 2.00 s, 0.00128 USD | 5.17 s, 0.00188 USD | 9.4 GB |
 | 5 | 768 px | 4.40 s, 0.00282 USD | 11.27 s, 0.00409 USD | 9.9 GB |
 
-**Take the L40S.** It is 2.6 times faster, and a picture costs a third less. The mask counts as a picture, so `repair` has five. Loading the model takes 3 to 4 s. A description needs 8 GB more and 0.1 to 0.2 s.
+**Take the L40S.** It is 2.6 times faster, and a picture costs a third less. The mask counts as a picture, so `repair` has five. Loading the model takes 3 to 4 s. A description needs 8 GB more, and 0.06 s on the L40S or 0.18 s on the A10.
 
 ## Result
 
