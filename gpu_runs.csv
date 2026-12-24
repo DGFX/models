@@ -66,3 +66,10 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0032,0.0043,dgfx-models-check-megalith-wanderland-1224-084303: count the scenes of Megalith and Wanderland on the volume
 2026-12-24,training scenes,CPU,0.0159,0.0093,dgfx-models-check-wanderland-1224-084303: why the right photos of 4 Wanderland scenes fit worse
 2026-12-24,training scenes,CPU,0.0005,0.0000,dgfx-models-look-wanderland-1224-084740: count left and right photos in the lists of some Wanderland scenes
+2026-12-24,training scenes,CPU,0.0005,0.0000,dgfx-models-delete-wanderland-1224-084850: delete 3 of our Wanderland scenes to correct their notes
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-085027: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.5659,0.0027,dgfx-models-copy-wanderland-1224-085052: copy 281 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-085158: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.5659,0.0002,dgfx-models-copy-wanderland-1224-085224: copy 281 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0032,0.0032,dgfx-models-check-megalith-wanderland-1224-085252: count the scenes of Megalith and Wanderland on the volume
+2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-look-up-wanderland-1224-085546: measure which way is up in every Wanderland scene
