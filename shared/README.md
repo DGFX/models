@@ -61,7 +61,7 @@ It needs an NVIDIA GPU and gsplat. `gpu_image` in `shared/gpu_image.py` is an im
 | `depth` | the mean distance along the z axis of the camera, 0 where nothing is. `uv run evaluate` takes it as it is |
 | `normals` | the direction of the surface in the axes of the world, turned towards the camera. For each splat it is the shortest axis |
 | `features` | your own numbers per splat, handed over as `features` and blended like the colours |
-| `rows`, `weights` | with `strongest=4`: the four splats that give the pixel the most, front to back, and how much each gives. A row of -1 means that there is no further splat. With `classic` and `antialiased`, gsplat keeps them in a small memory that holds about 15 |
+| `rows`, `weights` | with `strongest=4`: the four splats that give the pixel the most, front to back, and how much each gives. A row of -1 means that there is no further splat. With `classic`, `antialiased` and `web-viewer-fast`, gsplat keeps them in a small memory that holds about 15 |
 
 One backward pass tells how much of a picture every splat fills, in pixels:
 
@@ -70,6 +70,20 @@ marks = torch.zeros(len(splat.positions), 1, device="cuda", requires_grad=True)
 render(splat, camera, features=marks).features.sum().backward()
 pixels_filled = marks.grad[:, 0]
 ```
+
+Two smaller calls leave out what you do not need, which counts when you train:
+
+```python
+from shared.renderer import render_colour, render_features
+
+colour = render_colour(splat, camera, "web-viewer-fast", background=(1, 1, 1))
+numbers, alpha = render_features(splat, cameras, features)
+```
+
+- `render_colour` draws the same colours as `render` and nothing else.
+- `render_features` blends only your own numbers, for one or many cameras of one picture size. `classic` and `antialiased` draw all cameras in one go: 48 pictures of 128 x 128 with 1 million splats take 0.3 seconds on a T4, one `render` for each camera 2.1 seconds. All of them are in memory at once. Those 48 took 8 GB, and with 4.4 million splats they did not fit on the card.
+- `splat.pick(rows)` gives the same splats with only these rows, for example without the invisible ones.
+- `seen_colours(splat, world_to_camera(splat, camera))` gives the colour of every splat as one camera sees it. It can be below 0, and `render` and `render_colour` cut it there.
 
 ### Drawing settings
 
@@ -81,11 +95,13 @@ Every program draws the same file a little differently, so a number without its 
 | `classic` | gsplat as it comes. Makes every splat wider by 0.3 square pixels and keeps its opacity, so small and far splats look stronger |
 | `antialiased` | The antialiased mode of gsplat, wider by 0.1 square pixels. The opacity goes down by as much as the splat got larger |
 | `web-viewer` | Radix 0.0.2 (`@sparkjsdev/radix`), which shows splats in the browser. Wider by 0.3 square pixels, and the opacity goes down. Opacity above 1 counts as 1 |
+| `web-viewer-fast` | The rule of `web-viewer` drawn by gsplat, about as fast as `classic`. gsplat drops faint splats a little earlier, draws the edge of strong ones a little further out and lets no splat cover more than 99% of a pixel |
 | `converter` | splat-transform 3.13.1. Opacity above 1, which it writes when it merges splats, becomes a solid core. Draws files with the antialiased mark by the rule of `antialiased` and all others by the rule of `classic` |
 
-- Train with `classic` or `antialiased` and note it in the file with `splat.with_drawing("antialiased")`.
-- Judge with `web-viewer` what people will see in the browser.
+- Train with `classic` or `antialiased`, or with `web-viewer-fast` when the file is made for the browser only. Note the setting in the file with `splat.with_drawing("antialiased")`.
+- Judge with `web-viewer` what people will see in the browser, never with `web-viewer-fast`.
 - Compare two methods only when both were drawn with the same setting.
+- A splat that comes too near to the camera is not drawn. `classic` drops it below a distance of 0.01, `web-viewer` and `web-viewer-fast` below 0.1, `antialiased` and `converter` below 0.2, all in units of the scene. In a very small scan, 0.2 can cut something off that `classic` still draws.
 - The antialiased mark is a comment in a PLY and a bit in an `.spz`. Brush, Postshot and the converter use it, and we read and write it too. Radix 0.0.2 sets the bit in every `.spz` it writes, however the splat was trained. For such a file `as-trained` can be wrong.
 
 How far the settings are apart, as PSNR in dB at 1280 x 960. A higher number means that they are closer:
@@ -98,19 +114,23 @@ How far the settings are apart, as PSNR in dB at 1280 x 960. A higher number mea
 | `antialiased` and `web-viewer` | 44.0 / 42.6 | 19.1 / 17.9 | 35.5 / 22.5 | 23.3 / 16.4 |
 | `antialiased` and `converter` | 39.1 / 34.3 | 28.2 / 27.0 | 42.1 / 27.5 | 32.5 / 19.9 |
 | `web-viewer` and `converter` | 38.1 / 34.3 | 21.7 / 20.4 | 33.9 / 19.8 | 25.1 / 18.2 |
+| `web-viewer` and `web-viewer-fast` | 55.1 / 55.6 | 49.8 / 49.5 | 51.4 / 52.0 | 49.7 / 48.0 |
 
 "Merged" files were made smaller by the converter and are the only ones here with opacity above 1.
 
+Two things bring `web-viewer-fast` so close. It takes over the opacity and size rule of Radix, and it sorts the splats by their distance from the camera, where gsplat sorts them by depth. Which of the two counts more depends on the scene. On four large test scenes (bicycle, garden, stump and room, 1.5 to 5.1 million splats, eight views each), `classic` is 24 to 39 dB away from `web-viewer`. With the opacity and size rule it is 34 to 47 dB, and with the order as well 48 to 56 dB.
+
 What a setting costs, for 932,560 splats at 1280 x 960 on a T4:
 
-| Setting | Draw | Draw and train | Memory |
-|---|---|---|---|
-| `classic` | 23 ms | 56 ms | 0.9 GB |
-| `antialiased` | 23 ms | 56 ms | 1.1 GB |
-| `web-viewer` | 382 ms | 1,286 ms | 3.1 GB |
-| `converter` | 626 ms | 2,277 ms | 4.1 GB |
+| Setting | `render` | `render` and train | `render_colour` | `render_colour` and train | Memory of `render` |
+|---|---|---|---|---|---|
+| `classic` | 23 ms | 57 ms | 10 ms | 34 ms | 0.9 GB |
+| `antialiased` | 23 ms | 56 ms | 10 ms | 34 ms | 1.1 GB |
+| `web-viewer-fast` | 26 ms | 62 ms | 12 ms | 38 ms | 1.2 GB |
+| `web-viewer` | 383 ms | 1,290 ms | 370 ms | 1,271 ms | 3.1 GB |
+| `converter` | 626 ms | 2,279 ms | 612 ms | 2,257 ms | 4.1 GB |
 
-`uv run check-renderer` prints both tables and compares `converter` and `web-viewer` with pictures of the two programs. Each row of this sheet shows the picture of the program, ours, and the difference times ten:
+`uv run check-renderer` prints both tables and compares `converter`, `web-viewer` and `web-viewer-fast` with pictures of the two programs. Each row of this sheet shows the picture of the program, ours, and the difference times ten:
 
 ![Two scans drawn by the converter, by Radix and by us, with the differences](renderer-check.webp)
 
