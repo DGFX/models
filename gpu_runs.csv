@@ -26,7 +26,7 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,T4,0.0254,0.0078,dgfx-models-try-renderer-1224-075939: draws cases with a hand-known answer with every setting
 2026-12-24,shared base,T4,0.0857,0.0279,dgfx-models-check-renderer-1224-080708: the checks of the renderer
 2026-12-24,shared base,T4,0.0857,0.0673,dgfx-models-check-renderer-1224-081611: the checks of the renderer
-2026-12-24,shared base,T4,0.0857,,dgfx-models-check-renderer-1224-082643: the checks of the renderer
+2026-12-24,shared base,T4,0.0857,0.0616,dgfx-models-check-renderer-1224-082643: the checks of the renderer
 2026-12-24,shared base,CPU,0.0159,0.0012,dgfx-models-copy-test-scenes-1224-070831: copies 2 test scenes to their volume
 2026-12-24,shared base,CPU,0.0084,0.0003,dgfx-models-check-test-scenes-1224-071012: compares 2 test scenes with the list
 2026-12-24,shared base,CPU,0.0396,0.0214,dgfx-models-copy-test-scenes-1224-071012: copies 13 test scenes to their volume
@@ -45,3 +45,5 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,T4,0.0303,0.0254,dgfx-models-evaluate-1224-075700: measures 48 pictures
 2026-12-24,shared base,CPU,0.0428,0.0047,"dgfx-models-check-evaluation-1224-080323: metrics against outside truth, and a stand-in for a model on real photos"
 2026-12-24,shared base,T4,0.0303,0.0121,dgfx-models-evaluate-1224-080414: measures 48 pictures
+2026-12-24,shared base,CPU,0.0190,0.0004,dgfx-models-check-files-and-cameras-1224-082724: the checks of the file and camera code
+2026-12-24,shared base,T4,0.0857,0.0622,dgfx-models-check-renderer-1224-082947: the checks of the renderer
