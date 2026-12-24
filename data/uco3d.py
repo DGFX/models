@@ -49,6 +49,8 @@ LOCKED_KINDS = (
 OBJECTS = SCENES / "uco3d/objects.sqlite"
 LEFT_OUT_PIXELS = 190
 LARGEST_PATCH_DISTANCE = 6
+# The object 27784-12871-40918 has 4.1 million splats instead of 250,000. It needs
+# 6 GiB, and more memory for every object would break the limit for one run.
 MACHINE = Machine(cores=1, memory_gib=1.5, max_containers=8)
 
 Box = tuple[int, int, int, int]
@@ -551,8 +553,13 @@ def write_object(name: str, writer: SceneWriter) -> SceneFacts:
         # The group `miscellaneous` has videos in three parts, but no splats.
         part = scene["splat_part"]
         part += 3 if part > 385 else 0
-        by_photo = {get_photo_name(frame): frame for frame in frames}
-        photo_frames = [by_photo[photo] for photo in spread(by_photo, 150)]
+        # A few objects have several photos of the same moment, or one out of order.
+        first_at = {frame["frame_timestamp"]: frame for frame in reversed(frames)}
+        by_photo = {get_photo_name(frame): frame for frame in first_at.values()}
+        photo_frames = sorted(
+            (by_photo[photo] for photo in spread(by_photo, 150)),
+            key=lambda frame: frame["frame_timestamp"],
+        )
         timestamps = [frame["frame_timestamp"] for frame in photo_frames]
         video = open_part("rgb_videos", part).read(f"{folder}/rgb_video.mp4")
         masks = open_part("mask_videos", part).read(f"{folder}/mask_video.mkv")

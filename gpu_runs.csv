@@ -54,3 +54,8 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0178,0.0046,dgfx-models-uco3d-between-1224-082450: photos of uCO3D between two painted ones
 2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-082713: choose the objects of uCO3D, or read the choice from the volume"
 2026-12-24,training scenes,CPU,0.0014,0.0008,dgfx-models-copy-uco3d-1224-082728: copy 5 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-082925: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.2537,0.2338,dgfx-models-copy-uco3d-1224-082940: copy 1300 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0010,0.0003,dgfx-models-uco3d-twice-1224-083150: photos of uCO3D that are the same frame of the video
+2026-12-24,training scenes,CPU,0.0010,0.0002,dgfx-models-uco3d-twice-1224-083228: cameras of uCO3D photos that share a time in the video
+2026-12-24,training scenes,CPU,0.0024,0.0012,dgfx-models-copy-uco3d-1224-090224: copy 1 of the 1 wanted scenes
