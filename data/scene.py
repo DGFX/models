@@ -273,6 +273,10 @@ def read_opaque_splats(folder: Path) -> Splat:
     return Splat(splat.table[splat.opacities() > 0.5])
 
 
+def marks_object(folder: Path) -> bool:
+    return "object" in read_some_rows(folder / "splat.ply", max_rows=1).names
+
+
 def read_object_splats(folder: Path) -> NDArray:
     splat = read_opaque_splats(folder)
     return splat.columns(POSITION)[splat.table["object"] == 1]

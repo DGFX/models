@@ -6,6 +6,7 @@ import cv2
 import numpy as np
 
 from data.scene import (
+    marks_object,
     read_cameras,
     read_clouds,
     read_depth,
@@ -13,7 +14,6 @@ from data.scene import (
     read_object_splats,
     read_photo,
     read_scene,
-    read_some_rows,
 )
 from shared.cameras import Camera
 
@@ -420,7 +420,7 @@ def judge_mask(
 def judge_object(
     folder: Path, pairs: Iterable[PhotoPair], splat: dict
 ) -> dict[str, dict]:
-    if "object" not in read_some_rows(folder / "splat.ply", max_rows=1).names:
+    if not marks_object(folder):
         reason = "the splat does not say which part of it is the object"
         return {"mask": {"fits": "unknown", "reason": reason}}
     cameras = [pair.first for pair in pairs]

@@ -19,6 +19,7 @@ from data.copying import SCENES, WORK, image, list_folders, volume
 from data.scene import (
     encode,
     is_finished,
+    marks_object,
     read_cameras,
     read_clouds,
     read_depth,
@@ -103,7 +104,8 @@ def draw_photo_with_clouds(
         photo[mask == 0] = 128
 
     clouds = read_clouds(folder)
-    if mask is not None and scene["mask_white"] == "object" and "splat" in clouds:
+    shows_object = mask is not None and scene["mask_white"] == "object"
+    if shows_object and "splat" in clouds and marks_object(folder):
         clouds["object splats"] = read_object_splats(folder)
         del clouds["splat"]
     if (folder / "depth").exists():
@@ -115,7 +117,7 @@ def draw_photo_with_clouds(
     pictures = [np.vstack([write_text(size[0], camera.name[-40:]), small_photo])]
     for part, cloud in clouds.items():
         picture = draw_dots(small_photo, cloud, camera.resized(*size))
-        if part == "object splats" and mask is not None:
+        if shows_object and part in ("splat", "object splats"):
             small_mask = cv2.resize(mask, size, interpolation=cv2.INTER_NEAREST)
             outline, _ = cv2.findContours(
                 small_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
