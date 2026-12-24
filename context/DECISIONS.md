@@ -11,6 +11,7 @@ Add an entry when you decide something that the next agent would otherwise have 
 - **Above 2,097,152 splats the reduction is `--decimate`, below it is `--decimate-adaptive`.** The adaptive one does not work on bigger files without a graphics card.
 - **A run is never started twice.** Modal starts a container again when it dies. The second start ends the run with a sentence instead, so its cost stays below the money that was held back.
 - **Money is held back before it is spent.** A file and a run hold back the most they can cost, and the time of the web server until midnight counts too. So the app stays below 2 USD per UTC day even when many people start at once.
+- **Runs that somebody starts from a machine go through `run_job`, runs that the app starts do not.** `run_job` needs a person who reads the forecast, writes a row into `gpu_runs.csv`, and knows only the limits per run and month. The app checks 2 USD per day before every start and keeps the cost in its own records. Modal's bill holds both, so both count for the limit of the month.
 - **The real places on the compressor page are two scans of Wanderland (Apache-2.0).** The README of the dataset says that y points up. Pictures from the positions of the photos show y down, as in our own files, so the files are used as they are. `transforms.json` has z up: a point `(x, y, z)` there is `(y, -z, -x)` in the splat file. The checksum on the page pins the file.
 - **A link made by the command lasts 7 days, a link made for a QR code 15 minutes.** The second one is shown on a screen and used at once.
 
