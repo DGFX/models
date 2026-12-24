@@ -1,4 +1,4 @@
-from dataclasses import replace
+from argparse import ArgumentParser
 from itertools import batched
 from pathlib import Path
 
@@ -15,22 +15,22 @@ from data.camera_errors import (
 )
 from data.scene_files import (
     SCENES,
-    Camera,
-    get_scenes,
     image,
-    positions_from_rows,
+    list_scenes,
     read_cameras,
     read_clouds,
     read_depth,
     read_image,
     read_mask,
-    read_opaque_splats,
+    read_object_splats,
     read_photo,
     read_scene,
     scenes_volume,
 )
+from shared.cameras import Camera
+from shared.modal_jobs import Job, paid, run_job
 
-app = modal.App("dgfx-models-draw-scenes", image=image)
+app = modal.App(image=image)
 
 
 def write_text(width: int, text: str) -> np.ndarray:
@@ -63,7 +63,7 @@ def read_depth_cloud(folder: Path, cameras: list[Camera], index: int) -> np.ndar
     lifted = [np.empty((0, 3))]
     for partner in find_partners(cameras, index):
         camera = cameras[partner]
-        depth_map = read_depth(folder, camera.photo)
+        depth_map = read_depth(folder, camera.name)
         if depth_map is None:
             continue
         rows, columns = np.nonzero(depth_map[::4, ::4])
@@ -99,34 +99,27 @@ def draw_photo_with_clouds(
 ) -> np.ndarray:
     scene = read_scene(folder)
     cameras = read_cameras(folder)
-    names = [camera.photo for camera in cameras]
+    names = [camera.name for camera in cameras]
     index = names.index(photo_name) if photo_name else int(share * len(names))
     camera = cameras[index]
     photo = read_photo(folder, camera, cv2.IMREAD_COLOR)
-    mask = read_mask(folder, camera.photo)
+    mask = read_mask(folder, camera.name)
     if mask is not None and scene["mask_white"] == "keep":
         photo[mask == 0] = 128
 
     clouds = read_clouds(folder)
     if mask is not None and scene["mask_white"] == "object" and "splat" in clouds:
-        splats = read_opaque_splats(folder)
-        clouds["object splats"] = positions_from_rows(splats[splats["object"] == 1])
+        clouds["object splats"] = read_object_splats(folder)
         del clouds["splat"]
     if (folder / "depth").exists():
         clouds["depth of other photos"] = read_depth_cloud(folder, cameras, index)
 
     scale = 400 / max(camera.width, camera.height)
     size = (round(camera.width * scale), round(camera.height * scale))
-    small_camera = replace(
-        camera,
-        width=size[0],
-        height=size[1],
-        intrinsics=np.diag([scale, scale, 1]) @ camera.intrinsics,
-    )
     small_photo = cv2.resize(photo, size, interpolation=cv2.INTER_AREA)
-    pictures = [np.vstack([write_text(size[0], camera.photo[-40:]), small_photo])]
+    pictures = [np.vstack([write_text(size[0], camera.name[-40:]), small_photo])]
     for part, cloud in clouds.items():
-        picture = draw_dots(small_photo, cloud, small_camera)
+        picture = draw_dots(small_photo, cloud, camera.resized(*size))
         if part == "object splats" and mask is not None:
             small_mask = cv2.resize(mask, size, interpolation=cv2.INTER_NEAREST)
             outline, _ = cv2.findContours(
@@ -138,16 +131,9 @@ def draw_photo_with_clouds(
     return np.vstack([write_text(tile.shape[1], folder.name), tile])
 
 
-@app.function(
-    cpu=(1.0, 1.0),
-    memory=(1024, 4096),
-    timeout=300,
-    max_containers=1,
-    scaledown_window=2,
-    volumes={str(SCENES): scenes_volume.read_only()},
-)
+@app.function(volumes={str(SCENES): scenes_volume.read_only()})
+@paid
 def draw_overlay(source: str, shown: list[str]) -> bytes:
-    shown = shown or get_scenes(source)[:4]
     tiles = []
     for position, name in enumerate(shown):
         scene, _, photo = name.partition("/")
@@ -169,18 +155,14 @@ def draw_overlay(source: str, shown: list[str]) -> bytes:
     raise ValueError("the sheet is over 300 KB, show fewer photos")
 
 
-@app.function(
-    cpu=(1.0, 1.0),
-    memory=(512, 2048),
-    timeout=300,
-    max_containers=4,
-    scaledown_window=2,
-    volumes={str(SCENES): scenes_volume.read_only()},
-)
+@app.function(volumes={str(SCENES): scenes_volume.read_only()})
+@paid
 def draw_contact(source: str, scenes: list[str]) -> bytes:
     tiles = []
     for name in scenes:
         folder = SCENES / source / name
+        if not (folder / "scene.json").exists():
+            continue
         photos = sorted(
             path for path in (folder / "images").rglob("*") if path.is_file()
         )
@@ -201,30 +183,58 @@ def draw_contact(source: str, scenes: list[str]) -> bytes:
     return cv2.imencode(".jpg", page, [cv2.IMWRITE_JPEG_QUALITY, 85])[1].tobytes()
 
 
-@app.function(
-    timeout=60,
-    max_containers=1,
-    scaledown_window=2,
-    volumes={str(SCENES): scenes_volume.read_only()},
-)
-def list_scenes(source: str) -> list[str]:
-    return get_scenes(source)
-
-
-@app.local_entrypoint()
-def overlay(source: str, out: str, show: str = "") -> None:
-    """--show takes scenes or photos, for example room-1,room-2/kf_000010.jpg"""
-    sheet = draw_overlay.remote(source, show.split(",") if show else [])
-    Path(out).write_bytes(sheet)
+def draw_overlay_sheet(source: str, shown: list[str], out: Path) -> None:
+    job = Job(
+        name="draw-overlay",
+        work="training scenes",
+        note=f"draws the overlay sheet of {source}",
+        expected_minutes=1,
+        max_minutes=5,
+        cores=1,
+        memory_gib=2,
+    )
+    shown = shown or list_scenes(source)[:4]
+    (sheet,) = run_job(job, draw_overlay, [(source, shown)])
+    out.write_bytes(sheet)
     print(f"{out}: {len(sheet) / 1000:.0f} KB")
 
 
-@app.local_entrypoint()
-def contact(source: str, out: str, scenes: str = "") -> None:
-    names = scenes.split(",") if scenes else list_scenes.remote(source)
-    pages = [list(page) for page in batched(names, 30)]
-    drawn = draw_contact.starmap((source, page) for page in pages)
+def draw_contact_pages(source: str, scenes: list[str], out: Path) -> None:
+    pages = [list(page) for page in batched(scenes or list_scenes(source), 30)]
+    job = Job(
+        name="draw-contact",
+        work="training scenes",
+        note=f"draws {len(pages)} contact pages of {source}",
+        expected_minutes=1,
+        max_minutes=10,
+        cores=1,
+        memory_gib=1,
+        containers=min(4, len(pages)),
+    )
+    drawn = run_job(job, draw_contact, [(source, page) for page in pages])
     for number, page in enumerate(drawn, 1):
-        path = Path(out) / f"{source}-{number:02d}.jpg"
+        path = out / f"{source}-{number:02d}.jpg"
         path.write_bytes(page)
         print(path)
+
+
+def main() -> None:
+    parser = ArgumentParser(description="Draws pictures of the training scenes.")
+    parser.add_argument("sheet", choices=["overlay", "contact"])
+    parser.add_argument("--source", required=True)
+    parser.add_argument(
+        "--out", required=True, type=Path, help="a file for overlay, else a folder"
+    )
+    parser.add_argument(
+        "--show",
+        default="",
+        help="scenes, or for overlay also photos: room-1,room-2/kf_000010.jpg",
+    )
+    options = parser.parse_args()
+    shown = options.show.split(",") if options.show else []
+    draw = draw_overlay_sheet if options.sheet == "overlay" else draw_contact_pages
+    draw(options.source, shown, options.out)
+
+
+if __name__ == "__main__":
+    main()

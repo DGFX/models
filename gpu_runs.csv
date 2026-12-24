@@ -18,3 +18,8 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.15,0.02,look inside the files of every source and time the downloads
 2026-12-24,training scenes,CPU,0.65,,"copy one and then five scenes of every source, and try the checks on them"
 2026-12-24,training scenes,CPU,0.05,,copy all 110 places of BlendedMVS
+2026-12-24,training scenes,CPU,0.0015,0.0000,dgfx-models-check-cameras-1224-071337: checks the cameras of 8 scenes of broken
+2026-12-24,training scenes,CPU,0.0008,0.0000,dgfx-models-check-cameras-1224-071339: checks the cameras of 2 scenes of one-wrong
+2026-12-24,training scenes,CPU,0.0015,0.0007,dgfx-models-check-cameras-1224-071549: checks the cameras of 8 scenes of broken
+2026-12-24,training scenes,CPU,0.0008,0.0005,dgfx-models-check-cameras-1224-071557: checks the cameras of 2 scenes of one-wrong
+2026-12-24,training scenes,CPU,0.0007,0.0000,dgfx-models-check-cameras-1224-071608: checks the cameras of 1 scenes of standin

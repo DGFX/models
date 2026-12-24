@@ -1,60 +1,61 @@
 import json
 import sys
+from argparse import ArgumentParser
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from itertools import batched
+from math import ceil
 
 import modal
 
 from data.camera_errors import check_scene
-from data.scene_files import SCENES, get_scenes, image, read_scene, scenes_volume
+from data.scene_files import SCENES, image, list_scenes, read_scene, scenes_volume
+from shared.cameras import CameraFileError
+from shared.modal_jobs import Job, paid, run_job
+from shared.splats import SplatFileError
 
-app = modal.App("dgfx-models-check-cameras", image=image)
+SCENES_PER_BATCH = 16
+SECONDS_PER_SCENE = 7
+
+app = modal.App(image=image)
 
 
-@app.function(
-    timeout=120,
-    max_containers=1,
-    scaledown_window=2,
-    volumes={str(SCENES): scenes_volume.read_only()},
-)
-def list_unchecked(source: str) -> list[str]:
-    def is_unchecked(name: str) -> bool:
+def check_batch(source: str, names: list[str], again: bool) -> dict[str, dict]:
+    def check_one(name: str) -> dict | None:
         folder = SCENES / source / name
-        is_checked = bool(read_scene(folder).get("camera_check"))
-        return (folder / "sparse").exists() and not is_checked
+        try:
+            is_checked = bool(read_scene(folder).get("camera_check"))
+            return check_scene(folder) if again or not is_checked else None
+        except (CameraFileError, SplatFileError, OSError, ValueError) as error:
+            return {"result": "failed", "reason": str(error)}
 
-    names = get_scenes(source)
-    with ThreadPoolExecutor(16) as pool:
-        unchecked = pool.map(is_unchecked, names)
-    return [name for name, wanted in zip(names, unchecked, strict=True) if wanted]
-
-
-@app.function(
-    cpu=(1.0, 1.0),
-    memory=(1024, 4096),
-    timeout=180,
-    max_containers=4,
-    scaledown_window=2,
-    volumes={str(SCENES): scenes_volume.read_only()},
-)
-@modal.concurrent(max_inputs=4)
-def check(source: str, name: str) -> dict:
-    return check_scene(SCENES / source / name)
+    with ThreadPoolExecutor(4) as pool:
+        checks = zip(names, pool.map(check_one, names), strict=True)
+    return {name: camera_check for name, camera_check in checks if camera_check}
 
 
-@app.function(
-    timeout=600,
-    max_containers=1,
-    scaledown_window=2,
-    volumes={str(SCENES): scenes_volume},
-)
-def write_checks(source: str, checks: dict[str, dict]) -> None:
+@app.function(volumes={str(SCENES): scenes_volume.read_only()})
+@paid
+def check(source: str, names: list[str], again: bool) -> dict[str, dict]:
+    return check_batch(source, names, again)
+
+
+@app.function(volumes={str(SCENES): scenes_volume})
+@paid
+def check_and_write(source: str, names: list[str], again: bool) -> dict[str, dict]:
+    checks = check_batch(source, names, again)
+    # Someone else can have changed a scene file since this container started.
+    scenes_volume.reload()
     for name, camera_check in checks.items():
+        if camera_check["result"] == "failed":
+            continue
         folder = SCENES / source / name
         scene = {**read_scene(folder), "camera_check": camera_check}
         unfinished = folder / "scene.json.new"
         unfinished.write_text(json.dumps(scene, indent=2, ensure_ascii=False) + "\n")
         unfinished.replace(folder / "scene.json")
     scenes_volume.commit()
+    return checks
 
 
 def print_check(name: str, camera_check: dict) -> None:
@@ -74,28 +75,39 @@ def print_check(name: str, camera_check: dict) -> None:
         print(f"  {label:42}{', '.join(values)}")
 
 
-@app.local_entrypoint()
-def main(source: str, scenes: str = "", write: bool = False) -> None:
-    """Checks the scenes that have no check yet, or the ones named in --scenes a,b.
-    Only --write puts the results into the scene files."""
-    names = scenes.split(",") if scenes else list_unchecked.remote(source)
-    if not names:
-        sys.exit(f"{source} has no finished scene without a check")
+def main() -> None:
+    parser = ArgumentParser(description="Checks the scenes that have no check yet.")
+    parser.add_argument("--source", required=True)
+    parser.add_argument("--scenes", help="check these again, for example a,b")
+    parser.add_argument(
+        "--write", action="store_true", help="put the results into the scene files"
+    )
+    options = parser.parse_args()
+    names = options.scenes.split(",") if options.scenes else list_scenes(options.source)
+    batches = [list(batch) for batch in batched(names, SCENES_PER_BATCH)]
+    containers = min(4, len(batches))
+    minutes = 0.5 + SECONDS_PER_SCENE * ceil(len(names) / containers) / 60
+    job = Job(
+        name="check-cameras",
+        work="training scenes",
+        note=f"checks the cameras of {len(names)} scenes of {options.source}",
+        expected_minutes=minutes,
+        max_minutes=3 * minutes + 2,
+        cores=1,
+        memory_gib=2,
+        containers=containers,
+    )
     checks = {}
-    failed = []
-    try:
-        found = check.starmap(
-            ((source, name) for name in names), return_exceptions=True
-        )
-        for name, camera_check in zip(names, found, strict=True):
-            if isinstance(camera_check, Exception):
-                failed.append(f"{name}: {camera_check}")
-                continue
-            checks[name] = camera_check
-            print_check(name, camera_check)
-    finally:
-        if write and checks:
-            write_checks.remote(source, checks)
-    print(f"\n{len(checks)} of {len(names)} scenes checked")
-    if failed:
-        sys.exit("\n".join(failed))
+    inputs = [(options.source, batch, bool(options.scenes)) for batch in batches]
+    for found in run_job(job, check_and_write if options.write else check, inputs):
+        checks |= found
+    for name, camera_check in checks.items():
+        print_check(name, camera_check)
+    results = Counter(camera_check["result"] for camera_check in checks.values())
+    print(f"\n{len(checks)} of {len(names)} scenes checked: {dict(results)}")
+    if results["failed"] or not checks:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

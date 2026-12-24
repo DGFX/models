@@ -6,16 +6,15 @@ import cv2
 import numpy as np
 
 from data.scene_files import (
-    Camera,
-    positions_from_rows,
     read_cameras,
     read_clouds,
     read_depth,
     read_mask,
-    read_opaque_splats,
+    read_object_splats,
     read_photo,
     read_scene,
 )
+from shared.cameras import Camera
 
 LIMIT_PX = 10.0
 LIMIT_ON_MASK = 0.8
@@ -43,9 +42,15 @@ class PhotoPair:
     second_px: np.ndarray
 
 
+def get_intrinsics(camera: Camera) -> np.ndarray:
+    across, down = camera.focal
+    x, y = camera.centre
+    return np.array([[across, 0, x], [0, down, y], [0, 0, 1]])
+
+
 def project(world: np.ndarray, camera: Camera) -> tuple[np.ndarray, np.ndarray]:
     rotation, translation = np.split(camera.world_to_camera[:3], [3], axis=1)
-    image = (world @ rotation.T + translation.T) @ camera.intrinsics.T
+    image = (world @ rotation.T + translation.T) @ get_intrinsics(camera).T
     depth = image[:, 2]
     with np.errstate(divide="ignore", invalid="ignore"):
         return image[:, :2] / depth[:, None], depth
@@ -53,7 +58,7 @@ def project(world: np.ndarray, camera: Camera) -> tuple[np.ndarray, np.ndarray]:
 
 def lift(pixels: np.ndarray, depth: np.ndarray, camera: Camera) -> np.ndarray:
     rays = np.column_stack([pixels, np.ones(len(pixels))])
-    seen = (rays @ np.linalg.inv(camera.intrinsics).T) * depth[:, None]
+    seen = (rays @ np.linalg.inv(get_intrinsics(camera)).T) * depth[:, None]
     camera_to_world = np.linalg.inv(camera.world_to_camera)
     return seen @ camera_to_world[:3, :3].T + camera_to_world[:3, 3]
 
@@ -88,15 +93,15 @@ class PhotoMatcher:
         self.features: dict[str, tuple[np.ndarray, np.ndarray]] = {}
 
     def get_features(self, camera: Camera) -> tuple[np.ndarray, np.ndarray]:
-        if camera.photo not in self.features:
+        if camera.name not in self.features:
             photo = read_photo(self.folder, camera, cv2.IMREAD_GRAYSCALE)
-            usable = read_mask(self.folder, camera.photo) if self.hides_people else None
+            usable = read_mask(self.folder, camera.name) if self.hides_people else None
             keypoints, descriptors = self.sift.detectAndCompute(photo, usable)
             pixels = np.array([keypoint.pt for keypoint in keypoints]).reshape(-1, 2)
             if descriptors is None:
                 descriptors = np.empty((0, 128), np.float32)
-            self.features[camera.photo] = (pixels + 0.5, descriptors)
-        return self.features[camera.photo]
+            self.features[camera.name] = (pixels + 0.5, descriptors)
+        return self.features[camera.name]
 
     def match(self, first: Camera, second: Camera) -> PhotoPair | None:
         first_px, first_descriptors = self.get_features(first)
@@ -143,9 +148,11 @@ def get_view_errors(pair: PhotoPair) -> np.ndarray:
     photo and the two cameras allow it to be, for depths from 0 to infinity."""
     pose = pair.second.world_to_camera @ np.linalg.inv(pair.first.world_to_camera)
     rays = np.column_stack([pair.first_px, np.ones(len(pair.first_px))])
-    rays = rays @ np.linalg.inv(pair.first.intrinsics).T
-    at_infinity = rays @ (pair.second.intrinsics @ pose[:3, :3]).T
-    at_zero = np.broadcast_to(pair.second.intrinsics @ pose[:3, 3], at_infinity.shape)
+    rays = rays @ np.linalg.inv(get_intrinsics(pair.first)).T
+    at_infinity = rays @ (get_intrinsics(pair.second) @ pose[:3, :3]).T
+    at_zero = np.broadcast_to(
+        get_intrinsics(pair.second) @ pose[:3, 3], at_infinity.shape
+    )
     seen = np.column_stack([pair.second_px, np.ones(len(pair.second_px))])
 
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -229,7 +236,7 @@ def get_median_px(errors_of_pairs: list[np.ndarray], photo_px: int) -> float | N
 
 def get_pair_error(folder: Path, pair: PhotoPair) -> float:
     errors = [get_view_errors(pair)]
-    depth_map = read_depth(folder, pair.first.photo)
+    depth_map = read_depth(folder, pair.first.name)
     if depth_map is not None:
         depth = sample_depth_map(depth_map, pair.first_px, pair.first)
         errors.append(get_transfer_errors(pair, depth))
@@ -243,22 +250,22 @@ def judge_suspects(
     photos are compared with more photos. A wrong camera agrees with none of them.
     A double exposed photo or a facade that repeats agrees with some."""
     suspects = {
-        camera.photo
+        camera.name
         for pair in pairs
         if get_pair_error(folder, pair) > LIMIT_PX
         for camera in (pair.first, pair.second)
     }
     found: dict[str, list[str]] = {"wrong_photos": [], "undecided_photos": []}
     for index, camera in enumerate(cameras):
-        if camera.photo not in suspects:
+        if camera.name not in suspects:
             continue
         partners = find_partners(cameras, index, similar=8)
         matched = [matcher.match(camera, cameras[partner]) for partner in partners]
         errors = [get_pair_error(folder, pair) for pair in matched if pair]
         if len(errors) >= MIN_PAIRS and min(errors) > LIMIT_PX:
-            found["wrong_photos"].append(camera.photo)
+            found["wrong_photos"].append(camera.name)
         elif len(errors) < MIN_PAIRS or np.median(errors) > LIMIT_PX:
-            found["undecided_photos"].append(camera.photo)
+            found["undecided_photos"].append(camera.name)
     return found
 
 
@@ -267,7 +274,7 @@ def get_share_on_mask(
 ) -> float | None:
     shares = []
     for camera in cameras:
-        mask = read_mask(folder, camera.photo)
+        mask = read_mask(folder, camera.name)
         if mask is None or not mask.any():
             continue
         pixels, depth = project(splats, camera)
@@ -313,6 +320,8 @@ def judge(
 def check_scene(folder: Path) -> dict:
     if not (folder / "images").exists():
         return {"result": "cannot decide", "reason": "no photos", "pairs": 0}
+    if not (folder / "sparse/0").exists():
+        return {"result": "cannot decide", "reason": "no cameras", "pairs": 0}
     scene = read_scene(folder)
     cameras = read_cameras(folder)
     matcher = PhotoMatcher(folder, hides_people=scene.get("mask_white") == "keep")
@@ -323,12 +332,11 @@ def check_scene(folder: Path) -> dict:
         return {"result": "cannot decide", "reason": reason, **counts}
 
     photo_px = max(pairs[0].first.width, pairs[0].first.height)
-    depth_maps = [read_depth(folder, pair.first.photo) for pair in pairs]
+    depth_maps = [read_depth(folder, pair.first.name) for pair in pairs]
     clouds = read_clouds(folder)
     object_splats = None
     if scene.get("mask_white") == "object" and "splat" in clouds:
-        splats = read_opaque_splats(folder)
-        object_splats = positions_from_rows(splats[splats["object"] == 1])
+        object_splats = read_object_splats(folder)
 
     def measure(wrong: str | None) -> dict[str, float | None]:
         turned = [turn_pair_wrong(p, wrong) if wrong else p for p in pairs]
