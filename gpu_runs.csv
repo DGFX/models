@@ -10,3 +10,8 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,CPU,0.0026,0.0000,dgfx-models-check-resume-1224-061713: a container that dies once
 2026-12-24,shared base,CPU,0.0053,0.0008,dgfx-models-check-containers-1224-061800: six inputs on two containers
 2026-12-24,shared base,CPU,0.0013,0.0023,dgfx-models-check-time-1224-061839: a run that never ends
+2026-12-24,shared base,CPU,0.0119,0.0012,"dgfx-models-check-clone-1224-063731: a stranger clones, installs and checks the repo"
+2026-12-24,shared base,CPU,0.0026,0.0000,dgfx-models-check-resume-1224-063732: a container that dies once
+2026-12-24,shared base,CPU,0.0190,0.0008,dgfx-models-check-files-and-cameras-1224-063733: the checks of the file and camera code
+2026-12-24,shared base,CPU,0.0053,0.0008,dgfx-models-check-containers-1224-064008: six inputs on two containers
+2026-12-24,shared base,CPU,0.0013,0.0024,dgfx-models-check-time-1224-064203: a run that never ends
