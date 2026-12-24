@@ -6,11 +6,12 @@ import cv2
 import modal
 import numpy as np
 from numpy.typing import NDArray
-from scipy.spatial.transform import Rotation
 
 from data.copying import (
     SCENES,
     CopiedScene,
+    Expected,
+    FailedScene,
     Machine,
     copy_scene,
     copy_scenes,
@@ -18,15 +19,16 @@ from data.copying import (
     volume,
 )
 from data.download import RemoteZip, list_hugging_face_files
-from data.scene import Camera, Lens, SceneFacts, SceneWriter, spread
+from data.scene import SceneFacts, SceneWriter, spread
+from shared.cameras import Camera, rotation_matrix
+from shared.modal_jobs import paid
 
 REPOSITORY = "theairlabcmu/tartanair2"
 REVISION = "b0741b7ff88f097bf1f9a066bb34f2bb1a0bf20d"
-LENS = Lens(640, 640, 320, 320, 320, 320)
 NO_GEOMETRY = 65504
 # The poses have x forward, y right and z down, COLMAP has x right, y down, z forward.
 COLMAP_FROM_NED = np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]])
-MACHINE = Machine(cpu=1, memory_gib=1, max_containers=10)
+MACHINE = Machine(cores=1, memory_gib=1, max_containers=10)
 
 # Rooms have the two paths that share the least of the room. The other worlds have the
 # path with the fewest dark photos, and of equal ones the shortest, because its photos
@@ -79,16 +81,24 @@ PATHS: dict[str, Literal["room", "street", "nature", "building"]] = {
     "ModularNeighborhoodIntExt_P008": "building",
 }
 
-app = modal.App(
-    "dgfx-models-copy-tartanair", image=image, volumes={str(SCENES): volume}
-)
+app = modal.App(image=image, volumes={str(SCENES): volume})
 
 
-def parse_pose(line: str) -> Camera:
-    numbers = np.array(line.split(), float)
-    camera_to_world = Rotation.from_quat(numbers[3:]).as_matrix()
+def parse_camera(photo: str, pose: str) -> Camera:
+    x, y, z, turn_x, turn_y, turn_z, turn_w = map(float, pose.split())
+    camera_to_world = rotation_matrix((turn_w, turn_x, turn_y, turn_z))
     rotation = COLMAP_FROM_NED @ camera_to_world.T
-    return Camera(LENS, np.column_stack([rotation, -rotation @ numbers[:3]]))
+    world_to_camera = np.eye(4)
+    world_to_camera[:3, :3] = rotation
+    world_to_camera[:3, 3] = -rotation @ (x, y, z)
+    return Camera(
+        name=photo,
+        width=640,
+        height=640,
+        focal=(320, 320),
+        centre=(320, 320),
+        world_to_camera=world_to_camera,
+    )
 
 
 def decode_depth(content: bytes) -> NDArray[np.float32]:
@@ -110,16 +120,17 @@ def write_path(scene: str, writer: SceneWriter) -> SceneFacts:
         match[1] for match in map(photo_path.fullmatch, photos.members) if match
     )
     poses = photos.read(f"{folder}/pose_lcam_front.txt").decode().splitlines()
-    cameras = dict(zip(numbers, map(parse_pose, poses), strict=True))
+    pose_of = dict(zip(numbers, poses, strict=True))
 
     def write_photo(number: str) -> None:
+        photo = f"{number}.jpg"
         depth = depth_maps.read(
             f"{folder}/depth_lcam_front/{number}_lcam_front_depth.png"
         )
         writer.write_photo(
-            f"{number}.jpg",
+            photo,
             photos.read(f"{folder}/image_lcam_front/{number}_lcam_front.png"),
-            camera=cameras[number],
+            camera=parse_camera(photo, pose_of[number]),
             depth=decode_depth(depth),
         )
 
@@ -144,17 +155,13 @@ def write_path(scene: str, writer: SceneWriter) -> SceneFacts:
     )
 
 
-@app.function(
-    cpu=MACHINE.cpu,
-    memory=int(MACHINE.memory_gib * 1024),
-    max_containers=MACHINE.max_containers,
-    timeout=1200,
-    scaledown_window=2,
-)
-def copy_path(scene: str) -> CopiedScene | None:
-    return copy_scene("tartanair", scene, write_path, MACHINE)
+@app.function()
+@paid
+def copy_path(scene: str) -> CopiedScene | FailedScene | None:
+    return copy_scene("tartanair", scene, write_path)
 
 
-@app.local_entrypoint()
-def main(first: int | None = None) -> None:
-    copy_scenes(copy_path, dict.fromkeys(PATHS, 1), MACHINE, first)
+def main(first: int | None) -> None:
+    # Measured on one path, the size on five.
+    expected = Expected(seconds=22, bytes=117e6)
+    copy_scenes("tartanair", copy_path, dict.fromkeys(PATHS, expected), MACHINE, first)

@@ -1,15 +1,14 @@
-import struct
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import modal
-import numpy as np
-from numpy.typing import NDArray
 
 from data.copying import (
     SCENES,
     CopiedScene,
+    Expected,
+    FailedScene,
     Machine,
     copy_scene,
     copy_scenes,
@@ -17,66 +16,57 @@ from data.copying import (
     volume,
 )
 from data.download import RemoteZip, list_hugging_face_files
-from data.scene import SceneFacts, SceneWriter, read_cameras
+from data.scene import SceneFacts, SceneWriter
+from shared.cameras import pinhole_cameras, read_colmap
+from shared.modal_jobs import paid
 
 REPOSITORY = "nvidia/PhysicalAI-NuRec-PPISP"
 REVISION = "2521064a3af6ab1c1caa2ba1b01ddde7eecded69"
-MACHINE = Machine(cpu=1, memory_gib=2, max_containers=8)
+MACHINE = Machine(cores=1, memory_gib=2, max_containers=8)
 
-app = modal.App("dgfx-models-copy-ppisp", image=image, volumes={str(SCENES): volume})
+# The scenes with their number of photos.
+SEQUENCES = {
+    "valiant": 529,
+    "valiant_auto": 81,
+    "toro": 480,
+    "toro_auto": 88,
+    "struktur28": 518,
+    "struktur28_auto": 59,
+    "huerstholz": 707,
+    "huerstholz_auto": 123,
+}
 
-
-def open_archive(place: str) -> RemoteZip:
-    files = list_hugging_face_files(REPOSITORY, REVISION, "colmap")
-    return RemoteZip(files[f"colmap/{place}_colmap.zip"])
-
-
-def list_photos(archive: RemoteZip, scene: str) -> list[str]:
-    folder = f"{scene}/images/"
-    return [
-        path.removeprefix(folder)
-        for path, member in archive.members.items()
-        if path.startswith(folder) and not member.is_dir()
-    ]
-
-
-def parse_points(
-    content: bytes,
-) -> tuple[NDArray[np.float64], NDArray[np.uint8]]:
-    """Reads the points of a binary COLMAP model without the photos that see them."""
-    (count,) = struct.unpack_from("<Q", content)
-    positions = np.empty((count, 3))
-    colours = np.empty((count, 3), np.uint8)
-    start = 8
-    for point in range(count):
-        _, *position, red, green, blue, _, photo_count = struct.unpack_from(
-            "<Q3d3BdQ", content, start
-        )
-        positions[point] = position
-        colours[point] = red, green, blue
-        start += 51 + photo_count * 8
-    return positions, colours
+app = modal.App(image=image, volumes={str(SCENES): volume})
 
 
 def write_sequence(scene: str, writer: SceneWriter) -> SceneFacts:
     place = scene.removesuffix("_auto")
-    archive = open_archive(place)
-    with TemporaryDirectory() as model:
-        for name in ("cameras.bin", "images.bin"):
+    files = list_hugging_face_files(REPOSITORY, REVISION, "colmap")
+    archive = RemoteZip(files[f"colmap/{place}_colmap.zip"])
+    with TemporaryDirectory() as folder:
+        for name in ("cameras.bin", "images.bin", "points3D.bin"):
             content = archive.read(f"{scene}/sparse/0/{name}")
-            (Path(model) / name).write_bytes(content)
-        cameras = read_cameras(Path(model))
-    writer.write_points(*parse_points(archive.read(f"{scene}/sparse/0/points3D.bin")))
+            (Path(folder) / name).write_bytes(content)
+        model = read_colmap(Path(folder))
+    writer.write_points(model.points["position"], model.points["colour"])
+
+    cameras = pinhole_cameras(model)
+    photo_folder = f"{scene}/images/"
+    photos = [
+        path.removeprefix(photo_folder)
+        for path, member in archive.members.items()
+        if path.startswith(photo_folder) and not member.is_dir()
+    ]
 
     def write_photo(name: str) -> None:
         writer.write_photo(
             name.replace(".JPG", ".jpg"),
-            archive.read(f"{scene}/images/{name}"),
+            archive.read(f"{photo_folder}{name}"),
             camera=cameras[name],
         )
 
     with ThreadPoolExecutor(8) as threads:
-        list(threads.map(write_photo, list_photos(archive, scene)))
+        list(threads.map(write_photo, photos))
     if scene == place:
         notes = [
             (
@@ -103,31 +93,16 @@ def write_sequence(scene: str, writer: SceneWriter) -> SceneFacts:
     )
 
 
-@app.function(cpu=1, memory=1024, timeout=300, max_containers=1, scaledown_window=2)
-def list_sequences() -> dict[str, float]:
-    """Returns the scenes and the bytes to download for each."""
-    sizes = {}
-    for place in ("valiant", "toro", "struktur28", "huerstholz"):
-        archive = open_archive(place)
-        for scene in (place, f"{place}_auto"):
-            sizes[scene] = sum(
-                archive.members[f"{scene}/images/{name}"].compress_size
-                for name in list_photos(archive, scene)
-            )
-    return sizes
+@app.function()
+@paid
+def copy_sequence(scene: str) -> CopiedScene | FailedScene | None:
+    return copy_scene("ppisp", scene, write_sequence)
 
 
-@app.function(
-    cpu=MACHINE.cpu,
-    memory=int(MACHINE.memory_gib * 1024),
-    max_containers=MACHINE.max_containers,
-    timeout=1200,
-    scaledown_window=2,
-)
-def copy_sequence(scene: str) -> CopiedScene | None:
-    return copy_scene("ppisp", scene, write_sequence, MACHINE)
-
-
-@app.local_entrypoint()
-def main(first: int | None = None) -> None:
-    copy_scenes(copy_sequence, list_sequences.remote(), MACHINE, first)
+def main(first: int | None) -> None:
+    # Measured on the 529 photos of valiant.
+    expected = {
+        scene: Expected(seconds=0.09 * photos, bytes=0.39e6 * photos)
+        for scene, photos in SEQUENCES.items()
+    }
+    copy_scenes("ppisp", copy_sequence, expected, MACHINE, first)

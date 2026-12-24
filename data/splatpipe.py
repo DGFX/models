@@ -1,5 +1,5 @@
 import json
-from collections.abc import Iterator, Mapping
+from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from io import BytesIO
@@ -9,11 +9,13 @@ import modal
 import numpy as np
 import OpenEXR  # ty: ignore[import-not-found]
 from numpy.typing import NDArray
-from scipy.spatial.transform import Rotation
 
 from data.copying import (
     SCENES,
+    WORK,
     CopiedScene,
+    Expected,
+    FailedScene,
     Machine,
     copy_scene,
     copy_scenes,
@@ -21,19 +23,21 @@ from data.copying import (
     volume,
 )
 from data.download import RemoteFile, list_hugging_face_files, read_file, save_file
-from data.scene import (
+from data.scene import SceneFacts, SceneWriter, decode_photo, spread, write_cameras
+from shared.cameras import (
+    POINT,
+    SIGHTING,
     Camera,
-    Lens,
-    SceneFacts,
-    SceneWriter,
-    decode_photo,
-    spread,
-    write_cameras,
+    Reconstruction,
+    pinhole_cameras,
+    read_lenses_text,
+    read_photos_text,
 )
+from shared.modal_jobs import Job, paid, run_job
 
 REPOSITORY = "akimanje/SplatPipe-3DGS-DataSets"
 REVISION = "620fc239eeed9f51545480f029124dbf7afc95c0"
-MACHINE = Machine(cpu=1, memory_gib=2, max_containers=8)
+MACHINE = Machine(cores=1, memory_gib=2, max_containers=8)
 
 # The captures with camera poses, without a recording of a screen and one with broken
 # colours. The first five are different in what they have: depth, a video, an object,
@@ -66,9 +70,7 @@ KINDS: dict[str, Literal["room", "object"]] = {
     "videoimport-20261213-233908": "room",
 }
 
-app = modal.App(
-    "dgfx-models-copy-splatpipe", image=image, volumes={str(SCENES): volume}
-)
+app = modal.App(image=image, volumes={str(SCENES): volume})
 
 
 @dataclass(frozen=True)
@@ -86,29 +88,16 @@ class Capture:
         return file if file and (file.size or 0) > 1000 else None
 
 
-def read_rows(file: RemoteFile) -> Iterator[list[str]]:
-    for line in read_file(file).decode().splitlines():
-        if not line.startswith("#"):
-            yield line.split()
-
-
-def parse_cameras(files: Mapping[str, RemoteFile]) -> dict[str, Camera]:
-    lenses = {}
-    for lens_id, model, width, height, *numbers in read_rows(
-        files["sparse/0/cameras.txt"]
-    ):
-        if model != "PINHOLE":
-            raise ValueError(f"camera model {model} is not a pinhole")
-        lenses[lens_id] = Lens(int(width), int(height), *map(float, numbers))
-
-    cameras = {}
-    # The line after each photo holds its 2D points, and here it is empty.
-    for _, *pose, lens_id, name in list(read_rows(files["sparse/0/images.txt"]))[::2]:
-        numbers = np.array(pose, float)
-        rotation = Rotation.from_quat(numbers[:4], scalar_first=True).as_matrix()
-        world_to_camera = np.column_stack([rotation, numbers[4:]])
-        cameras[name] = Camera(lenses[lens_id], world_to_camera)
-    return cameras
+def read_cameras(files: Mapping[str, RemoteFile]) -> dict[str, Camera]:
+    """The points of the model stay out, as text they have up to 137 MB."""
+    lenses, photos = (
+        read_file(files[f"sparse/0/{name}.txt"]).decode()
+        for name in ("cameras", "images")
+    )
+    no_points = np.zeros(0, POINT), np.zeros(0, SIGHTING)
+    return pinhole_cameras(
+        Reconstruction(read_lenses_text(lenses), read_photos_text(photos), *no_points)
+    )
 
 
 def open_capture(name: str) -> Capture:
@@ -117,7 +106,7 @@ def open_capture(name: str) -> Capture:
         path.removeprefix(f"{folder}/"): file
         for path, file in list_hugging_face_files(REPOSITORY, REVISION, folder).items()
     }
-    cameras = parse_cameras(files)
+    cameras = read_cameras(files)
     return Capture(files, cameras, spread(cameras, 400))
 
 
@@ -207,41 +196,44 @@ def write_capture(name: str, writer: SceneWriter) -> SceneFacts:
     if capture.splat:
         save_file(capture.splat, writer.folder / "splat.ply")
     if len(capture.cameras) > len(capture.photos):
-        write_cameras(writer.folder / "sparse/all", capture.cameras)
+        write_cameras(writer.folder / "sparse/all", capture.cameras.values())
     return describe(name, capture)
 
 
-def count_photo_files(name: str) -> int:
+def expect(name: str) -> Expected:
     capture = open_capture(name)
-    return sum(
-        path in capture.files
-        for photo in capture.photos
-        for path in (f"images/{photo}", get_mask_path(photo), get_depth_path(photo))
-    )
+    wanted = ["points3D.ply"]
+    for photo in capture.photos:
+        wanted += f"images/{photo}", get_mask_path(photo), get_depth_path(photo)
+    sizes = [capture.files[path].size or 0 for path in wanted if path in capture.files]
+    if capture.splat:
+        sizes.append(capture.splat.size or 0)
+    # Measured: small files take almost as long as large ones.
+    return Expected(seconds=0.03 * len(sizes), bytes=sum(sizes))
 
 
-@app.function(cpu=1, memory=1024, timeout=300, max_containers=1, scaledown_window=2)
-def list_captures() -> dict[str, float]:
-    """Returns the captures and the files to download for each.
-
-    Small files take almost as long as large ones, so their number says more about
-    the time than their bytes.
-    """
+@app.function()
+@paid
+def list_captures() -> dict[str, Expected]:
     with ThreadPoolExecutor(8) as threads:
-        return dict(zip(KINDS, threads.map(count_photo_files, KINDS), strict=True))
+        return dict(zip(KINDS, threads.map(expect, KINDS), strict=True))
 
 
-@app.function(
-    cpu=MACHINE.cpu,
-    memory=int(MACHINE.memory_gib * 1024),
-    max_containers=MACHINE.max_containers,
-    timeout=1200,
-    scaledown_window=2,
-)
-def copy_capture(name: str) -> CopiedScene | None:
-    return copy_scene("splatpipe", name, write_capture, MACHINE)
+@app.function()
+@paid
+def copy_capture(name: str) -> CopiedScene | FailedScene | None:
+    return copy_scene("splatpipe", name, write_capture)
 
 
-@app.local_entrypoint()
-def main(first: int | None = None) -> None:
-    copy_scenes(copy_capture, list_captures.remote(), MACHINE, first)
+def main(first: int | None) -> None:
+    listing = Job(
+        name="list-splatpipe",
+        work=WORK,
+        note="list the files of the SplatPipe captures",
+        expected_minutes=0.5,
+        max_minutes=5,
+        cores=1,
+        memory_gib=1,
+    )
+    (captures,) = run_job(listing, list_captures, [()])
+    copy_scenes("splatpipe", copy_capture, captures, MACHINE, first)
