@@ -2,9 +2,13 @@
 
 import csv
 import sys
+from argparse import ArgumentParser
 from collections import defaultdict
 from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
+from typing import Literal, get_args
+
+from shared.locked_scenes import LockedSceneError, refuse_test_scenes
 
 SCENE_LIST = Path("data/scenes.csv")
 COUNTS = ("photos", "masks", "depth_maps", "splats", "points")
@@ -30,21 +34,20 @@ LICENCES = {
     "uco3d": "CC BY 4.0",
     "wanderland": "Apache-2.0",
 }
+Kind = Literal["object", "room", "building", "street", "nature", "single photo"]
 ALLOWED = {
-    "kind": ("object", "room", "building", "street", "nature", "single photo"),
+    "kind": get_args(Kind),
     "split": ("train", "val", "locked"),
     "caption": ("yes", "no"),
     "tier": ("", "showcase", "evaluation_ready", "training_ready"),
     "photo_roles": ("", "known", "unknown"),
 }
-# Mip-NeRF 360, Eyeful Tower and Zip-NeRF, see "Test only" in data/DATASETS.md.
-TEST_SCENES = {
-    *("bicycle", "bonsai", "counter", "flowers", "garden", "kitchen", "room"),
-    *("stump", "treehill"),
-    *("apartment", "eyeful_room", "lounge_room", "meeting_room", "office1a"),
-    *("office1b", "office1c", "office2", "office_view1", "office_view2"),
-    *("playroom", "playroom_med", "raf_emptyroom", "raf_furnishedroom"),
-    *("riverview", "seating_area", "table", "vr_room", "workshop", "workshop2"),
+# Names that `refuse_test_scenes` does not know: the rooms of Eyeful Tower that we did not
+# copy, and Zip-NeRF. See "Test only" in data/DATASETS.md.
+MORE_TEST_SCENES = {
+    *("eyeful_room", "meeting_room", "office1a", "office1b", "office1c", "office2"),
+    *("office_view1", "playroom", "playroom_med", "raf_emptyroom"),
+    *("raf_furnishedroom", "table", "vr_room", "workshop"),
     *("alameda", "berlin", "london", "nyc"),
 }
 CAPTURES_WITHOUT_CAMERAS = (
@@ -96,7 +99,7 @@ def check_scene(scene: Scene) -> Iterator[str]:
         yield f"the source {source!r} is not allowed, only {', '.join(LICENCES)}"
     elif scene["licence"] != LICENCES[source]:
         yield f"the licence is {scene['licence']!r} instead of {LICENCES[source]!r}"
-    if scene["scene"].lower() in TEST_SCENES:
+    if scene["scene"].lower() in MORE_TEST_SCENES:
         yield "this is a test scene, and models never train on test scenes"
     if not scene["scene"]:
         yield "the scene has no name"
@@ -134,6 +137,23 @@ def check_locked_scene(scene: Scene) -> Iterator[str]:
         case "tartanair":
             if scene["kind"] != "room":
                 yield "a locked TartanAir world has to be indoors, so its kind is room"
+
+
+def check_test_scenes(scenes: Sequence[tuple[int, Scene]]) -> Iterator[str]:
+    """Asks for all scenes at once, because every question reads the whole test list.
+
+    Only when one is refused does it look for that one, half by half.
+    """
+    try:
+        refuse_test_scenes(*(scene["scene"] for _, scene in scenes))
+    except LockedSceneError as error:
+        if len(scenes) == 1:
+            ((line, scene),) = scenes
+            yield f"line {line}, {name_of(scene)}: {error}"
+            return
+        half = len(scenes) // 2
+        yield from check_test_scenes(scenes[:half])
+        yield from check_test_scenes(scenes[half:])
 
 
 def check_each_scene_once(scenes: Mapping[int, Scene]) -> Iterator[str]:
@@ -241,7 +261,13 @@ def check_numbers(scenes: Sequence[Scene]) -> Iterator[str]:
         )
 
 
+def stop_if_any(problems: Sequence[str]) -> None:
+    if problems:
+        sys.exit("\n".join(f"{SCENE_LIST}: {problem}" for problem in problems))
+
+
 def main() -> None:
+    ArgumentParser(description=__doc__).parse_args()
     if not SCENE_LIST.exists():
         print(f"{SCENE_LIST} does not exist yet, so there is nothing to check")
         return
@@ -251,13 +277,9 @@ def main() -> None:
         for line, scene in scenes.items()
         for problem in check_scene(scene)
     ]
+    problems += check_test_scenes(list(scenes.items()))
     problems += check_each_scene_once(scenes)
     problems += check_places(scenes)
     problems += check_numbers(list(scenes.values()))
-    if problems:
-        sys.exit("\n".join(f"{SCENE_LIST}: {problem}" for problem in problems))
+    stop_if_any(problems)
     print(f"{SCENE_LIST}: {len(scenes)} scenes, no problem found")
-
-
-if __name__ == "__main__":
-    main()

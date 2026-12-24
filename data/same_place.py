@@ -18,14 +18,14 @@ import modal
 import numpy as np
 from numpy.typing import NDArray
 
-from data.copying import SCENES, image, volume
-from data.scene import encode
+from data.copying import SCENES, WORK, image, list_folders, volume
+from data.scene import encode, is_finished, read_image, spread
 from shared.modal_jobs import Job, paid, run_job
 
 WORDS = 64
 CORES = 8
 
-app = modal.App(image=image.add_local_python_source("shared"))
+app = modal.App(image=image)
 
 
 @dataclass(frozen=True)
@@ -71,16 +71,9 @@ class ScenePair:
         return "weak" if self.points > 15 else "none"
 
 
-def read_pixels(path: Path, flags: int) -> NDArray:
-    pixels = cv2.imread(str(path), flags | cv2.IMREAD_IGNORE_ORIENTATION)
-    if pixels is None:
-        raise ValueError(f"{path} is not a picture")
-    return pixels
-
-
 def read_photo(path: Path) -> Photo | None:
     corners, features = cv2.SIFT.create(nfeatures=600).detectAndCompute(
-        read_pixels(path, cv2.IMREAD_GRAYSCALE), None
+        read_image(path, cv2.IMREAD_GRAYSCALE), None
     )
     if len(corners) < 20:
         return None
@@ -89,13 +82,6 @@ def read_photo(path: Path) -> Photo | None:
         np.array(cv2.KeyPoint.convert(corners), np.float32),
         features.astype(np.uint8),
     )
-
-
-def choose_photos(folder: Path, count: int) -> list[Path]:
-    """Chooses photos that are spread evenly over the scene."""
-    paths = sorted((folder / "images").rglob("*.jpg"))
-    count = min(count, len(paths))
-    return [paths[i * len(paths) // count] for i in range(count)]
 
 
 def unit_features(photo: Photo) -> NDArray[np.float32]:
@@ -157,9 +143,9 @@ def draw_match(match: PhotoMatch) -> bytes:
         return [cv2.KeyPoint(float(x), float(y), 1) for x, y in photo.corners]
 
     picture = cv2.drawMatches(
-        read_pixels(match.first.path, cv2.IMREAD_COLOR),
+        read_image(match.first.path, cv2.IMREAD_COLOR),
         corners(match.first),
-        read_pixels(match.second.path, cv2.IMREAD_COLOR),
+        read_image(match.second.path, cv2.IMREAD_COLOR),
         corners(match.second),
         [cv2.DMatch(int(first), int(second), 0) for first, second in match.corners],
         None,
@@ -172,12 +158,16 @@ def draw_match(match: PhotoMatch) -> bytes:
 
 @app.function(volumes={str(SCENES): volume.read_only()})
 @paid
-def find_pairs(source: str, photos_per_scene: int, shown: int) -> list[ScenePair]:
+def find_pairs(
+    source: str, scenes: Sequence[str], photos_per_scene: int, shown: int
+) -> list[ScenePair]:
     cv2.setNumThreads(1)
     started = time.monotonic()
-    folders = sorted(path.parent for path in (SCENES / source).glob("*/scene.json"))
+    folder = SCENES / source
     chosen = {
-        folder.name: choose_photos(folder, photos_per_scene) for folder in folders
+        scene: spread((folder / scene / "images").rglob("*.jpg"), photos_per_scene)
+        for scene in scenes
+        if is_finished(folder / scene)
     }
     # More threads than cores, because they also wait for the volume.
     with ThreadPoolExecutor(4 * CORES) as threads:
@@ -260,18 +250,14 @@ def main() -> None:
     options = parser.parse_args()
     job = Job(
         name="same-place",
-        work="training scenes",
+        work=WORK,
         note=f"searches {options.source} for scenes that show the same place",
         expected_minutes=4,
         max_minutes=20,
         cores=CORES,
         memory_gib=4,
     )
-    (pairs,) = run_job(
-        job, find_pairs, [(options.source, options.photos_per_scene, options.shown)]
-    )
+    scenes = list_folders(options.source)
+    request = options.source, scenes, options.photos_per_scene, options.shown
+    (pairs,) = run_job(job, find_pairs, [request])
     write_pairs(pairs, options.folder)
-
-
-if __name__ == "__main__":
-    main()

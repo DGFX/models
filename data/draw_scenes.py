@@ -1,4 +1,3 @@
-import sys
 from argparse import ArgumentParser
 from itertools import batched
 from pathlib import Path
@@ -14,10 +13,10 @@ from data.camera_errors import (
     lift,
     project,
 )
-from data.scene_files import (
-    SCENES,
-    image,
-    list_scenes,
+from data.copying import SCENES, WORK, image, list_folders, volume
+from data.scene import (
+    encode,
+    is_finished,
     read_cameras,
     read_clouds,
     read_depth,
@@ -26,7 +25,7 @@ from data.scene_files import (
     read_object_splats,
     read_photo,
     read_scene,
-    scenes_volume,
+    spread,
 )
 from shared.cameras import Camera
 from shared.modal_jobs import Job, paid, run_job
@@ -132,7 +131,7 @@ def draw_photo_with_clouds(
     return np.vstack([write_text(tile.shape[1], folder.name), tile])
 
 
-@app.function(volumes={str(SCENES): scenes_volume.read_only()})
+@app.function(volumes={str(SCENES): volume.read_only()})
 @paid
 def draw_overlay(source: str, shown: list[str]) -> bytes:
     tiles = []
@@ -150,44 +149,41 @@ def draw_overlay(source: str, shown: list[str]) -> bytes:
     lines = [write_text(sheet.shape[1], line) for line in (credit, scene["url"])]
     sheet = np.vstack([sheet, *lines])
     for quality in range(88, 20, -4):
-        jpeg = cv2.imencode(".jpg", sheet, [cv2.IMWRITE_JPEG_QUALITY, quality])[1]
+        jpeg = encode(".jpg", sheet, [cv2.IMWRITE_JPEG_QUALITY, quality])
         if len(jpeg) < 290_000:
-            return jpeg.tobytes()
+            return jpeg
     raise ValueError("the sheet is over 300 KB, show fewer photos")
 
 
-@app.function(volumes={str(SCENES): scenes_volume.read_only()})
+@app.function(volumes={str(SCENES): volume.read_only()})
 @paid
 def draw_contact(source: str, scenes: list[str]) -> bytes:
     tiles = []
     for name in scenes:
         folder = SCENES / source / name
-        if not (folder / "scene.json").exists():
+        if not is_finished(folder):
             continue
-        photos = sorted(
-            path for path in (folder / "images").rglob("*") if path.is_file()
-        )
-        shown = np.linspace(0, len(photos) - 1, min(3, len(photos))).astype(int)
+        scene = read_scene(folder)
+        photos = list((folder / "images").rglob("*.jpg"))
         pictures = []
-        for index in shown:
-            photo = read_image(photos[index], cv2.IMREAD_REDUCED_COLOR_4)
+        for path in spread(photos, 3):
+            photo = read_image(path, cv2.IMREAD_REDUCED_COLOR_4)
             scale = min(160 / photo.shape[1], 120 / photo.shape[0])
             photo = cv2.resize(photo, None, fx=scale, fy=scale)
             frame = np.full((120, 162, 3), 255, np.uint8)
             frame[: photo.shape[0], : photo.shape[1]] = photo
             pictures.append(frame)
         pictures += [np.full((120, 162, 3), 255, np.uint8)] * (3 - len(pictures))
-        kind = read_scene(folder)["kind"]
-        label = write_text(486, f"{name} | {kind} | {len(photos)} photos")
+        label = write_text(486, f"{name} | {scene['kind']} | {len(photos)} photos")
         tiles.append(np.vstack([label, np.hstack(pictures)]))
     page = stack_rows(tiles, columns=3)
-    return cv2.imencode(".jpg", page, [cv2.IMWRITE_JPEG_QUALITY, 85])[1].tobytes()
+    return encode(".jpg", page, [cv2.IMWRITE_JPEG_QUALITY, 85])
 
 
 def draw_overlay_sheet(source: str, shown: list[str], out: Path) -> None:
     job = Job(
         name="draw-overlay",
-        work="training scenes",
+        work=WORK,
         note=f"draws the overlay sheet of {source}",
         expected_minutes=1,
         max_minutes=5,
@@ -203,7 +199,7 @@ def draw_contact_pages(source: str, scenes: list[str], out: Path) -> None:
     pages = [list(page) for page in batched(scenes, 30)]
     job = Job(
         name="draw-contact",
-        work="training scenes",
+        work=WORK,
         note=f"draws {len(pages)} contact pages of {source}",
         expected_minutes=1,
         max_minutes=10,
@@ -221,7 +217,7 @@ def draw_contact_pages(source: str, scenes: list[str], out: Path) -> None:
 def main() -> None:
     parser = ArgumentParser(description="Draws pictures of the training scenes.")
     parser.add_argument("sheet", choices=["overlay", "contact"])
-    parser.add_argument("--source", required=True)
+    parser.add_argument("source")
     parser.add_argument(
         "--out", required=True, type=Path, help="a file for overlay, else a folder"
     )
@@ -232,14 +228,8 @@ def main() -> None:
     )
     options = parser.parse_args()
     shown = options.show.split(",") if options.show else []
-    scenes = shown or list_scenes(options.source)
-    if not scenes:
-        sys.exit(f"{options.source} has no scenes on the volume")
+    scenes = shown or list_folders(options.source)
     if options.sheet == "overlay":
         draw_overlay_sheet(options.source, shown or scenes[:4], options.out)
     else:
         draw_contact_pages(options.source, scenes, options.out)
-
-
-if __name__ == "__main__":
-    main()
