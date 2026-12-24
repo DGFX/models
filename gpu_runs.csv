@@ -220,3 +220,4 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0534,0.0286,dgfx-models-uco3d-hits-1224-090725: count the painted photos of uCO3D again
 2026-12-24,training scenes,CPU,0.0011,0.0005,dgfx-models-uco3d-look-1224-090734: pictures of the first uCO3D objects with the splats on the masks
 2026-12-24,training scenes,CPU,0.0011,0.0003,dgfx-models-uco3d-look-1224-091013: pictures of the first uCO3D objects with the splats on the masks
+2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-091538: draws 1 pictures of the scenes of uco3d
