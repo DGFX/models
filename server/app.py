@@ -92,14 +92,16 @@ def check_splats(stored_as: str, most_splats: int) -> dict:
     scaledown_window=2,
     volumes={str(UPLOADS): uploads},
 )
-def make_sample(script: str, file_id: str) -> int:
+def make_sample(script: str, file_id: str) -> tuple[int, float]:
     import subprocess
+
+    from shared.jobs import billed_seconds
 
     target = UPLOADS / file_id / "input.ply"
     target.parent.mkdir()
     subprocess.run(["node", f"{SPLAT_TOOLS}/{script}", str(target)], check=True)
     uploads.commit()
-    return target.stat().st_size
+    return target.stat().st_size, billed_seconds()
 
 
 @app.function(
