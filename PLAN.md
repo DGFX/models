@@ -9,7 +9,7 @@ Read this first after a restart. There is one row per piece of work, in the orde
 |---|---|---|---|
 | setup | done | None | 0 |
 | shared base | planned | Start after the setup is merged. Get the scope from the next task, then build it in `shared/` | 0 |
-| test app | planned | Start after the shared base. Replace the page in `web/` with the app | 0 |
+| test app | in progress | Join the server with the pages, then use reference splats as samples when they exist | 0 |
 | splat to dataset | planned | Write `research/splat_to_dataset.md`: papers, public baselines, data and licences | 0 |
 | compressor | planned | Write `research/compressor.md` | 0 |
 | image to splat (Depth Anything 3 Large) | planned | Write `research/image_to_splat.md`. Start from the weights `depth-anything/DA3MONO-LARGE` or `depth-anything/DA3METRIC-LARGE`. Use `DA3-LARGE-1.1` for comparison only, because its licence is not settled (see [context/DECISIONS.md](context/DECISIONS.md)) | 0 |

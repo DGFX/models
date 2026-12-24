@@ -11,7 +11,8 @@ WEB_CORES = 0.5
 WEB_GIB = 0.5
 CHECK_CORES = 2
 CHECK_GIB = 4
-CHECK_TIMEOUT = 110
+CHECK_TIMEOUT = 90
+GRACE_SECONDS = 30
 
 
 class Expense(TypedDict):
@@ -25,6 +26,7 @@ def usd_per_second(cores: float, gib: float) -> float:
 
 
 CHECK_USD_PER_SECOND = usd_per_second(CHECK_CORES, CHECK_GIB)
+DEAREST_CHECK_USD = (CHECK_TIMEOUT + GRACE_SECONDS) * CHECK_USD_PER_SECOND
 
 
 def ledger_key(day: datetime) -> str:
@@ -83,7 +85,7 @@ def spending() -> dict:
         for expense_id, expense in ledger.items()
         if not expense["is_reserved"]
     }
-    is_used_up = left_today(ledger, today) <= 0
+    is_used_up = left_today(ledger, today) < DEAREST_CHECK_USD
     return {
         "month_usd": round(sum(expense["usd"] for expense in paid.values()), 6),
         "today_usd": round(held_today(paid, today), 6),

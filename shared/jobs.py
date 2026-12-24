@@ -15,6 +15,10 @@ OUTPUT = Path("/output")
 WORK = Path("/tmp/work")
 NOBODY = 65534
 SECONDS_BETWEEN_REPORTS = 2
+SECONDS_BETWEEN_LOOKS = 0.1
+LEAST_MEMORY_LEFT = 0.1
+TOO_SLOW = "This run took too long and was stopped. Try a smaller file."
+TOO_HUNGRY = "This file needs more memory than we have. Try a smaller file."
 
 
 class JobFailed(Exception):
@@ -31,10 +35,13 @@ def billed_seconds() -> float:
     return float(Path("/proc/uptime").read_text().split()[0])
 
 
-def run_locked(command: Sequence[str], sentence_on_failure: str) -> str:
+def run_locked(
+    command: Sequence[str], sentence_on_failure: str, most_seconds: float
+) -> str:
     WORK.mkdir(exist_ok=True)
     os.chown(WORK, NOBODY, NOBODY)
-    done = subprocess.run(
+    until = time.monotonic() + most_seconds
+    child = subprocess.Popen(
         command,
         cwd=WORK,
         env={"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": str(WORK)},
@@ -42,15 +49,33 @@ def run_locked(command: Sequence[str], sentence_on_failure: str) -> str:
         group=NOBODY,
         extra_groups=[],
         stdin=subprocess.DEVNULL,
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         text=True,
         errors="replace",
-        check=False,
     )
-    if done.returncode != 0:
-        print(done.stderr[-2000:])
+    while True:
+        try:
+            said, complained = child.communicate(timeout=SECONDS_BETWEEN_LOOKS)
+            break
+        except subprocess.TimeoutExpired:
+            is_late = time.monotonic() > until
+            if is_late or share_of_memory_left() < LEAST_MEMORY_LEFT:
+                child.kill()
+                child.communicate()
+                raise JobFailed(TOO_SLOW if is_late else TOO_HUNGRY) from None
+    if child.returncode != 0:
+        print(complained[-2000:])
         raise JobFailed(sentence_on_failure)
-    return done.stdout
+    return said
+
+
+def share_of_memory_left() -> float:
+    lines = Path("/proc/meminfo").read_text().splitlines()
+    kib = {
+        name: float(rest.split()[0]) for name, rest in (it.split(":") for it in lines)
+    }
+    return kib["MemAvailable"] / kib["MemTotal"]
 
 
 def publish(work_name: str, output_name: str) -> int:
@@ -67,8 +92,9 @@ def publish(work_name: str, output_name: str) -> int:
 
 
 class Progress:
-    def __init__(self, steps: Sequence[Step]) -> None:
+    def __init__(self, steps: Sequence[Step], most_seconds: float) -> None:
         self.steps = steps
+        self.most_seconds = most_seconds
         self.at = 0
         self.began = time.monotonic()
         self.seconds_before = 0.0
@@ -95,6 +121,10 @@ class Progress:
                 "The run was interrupted before it was done. Please try again, "
                 "and take a smaller file if it happens twice."
             )
+
+    def run(self, command: Sequence[str], sentence_on_failure: str) -> str:
+        seconds_left = self.most_seconds - self.seconds
+        return run_locked(command, sentence_on_failure, seconds_left)
 
     def begin(self, name: str) -> None:
         self.at = next(at for at, step in enumerate(self.steps) if step.name == name)
@@ -129,8 +159,10 @@ class Progress:
         return round(self.seconds_before + billed_seconds(), 2)
 
 
-def finish_job(steps: Sequence[Step], work: Callable[[Progress], dict]) -> dict:
-    progress = Progress(steps)
+def finish_job(
+    steps: Sequence[Step], most_seconds: float, work: Callable[[Progress], dict]
+) -> dict:
+    progress = Progress(steps, most_seconds)
     try:
         with progress:
             answer = work(progress)

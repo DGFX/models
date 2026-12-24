@@ -5,7 +5,12 @@ from pathlib import PurePath
 
 import modal
 
-from server.money import CHECK_TIMEOUT, CHECK_USD_PER_SECOND, reserve, settle
+from server.money import (
+    CHECK_USD_PER_SECOND,
+    DEAREST_CHECK_USD,
+    reserve,
+    settle,
+)
 from server.pages import Page
 from server.problem import Problem
 from server.records import (
@@ -41,7 +46,7 @@ def add_file(person: str, name: str, kind: str, size: int) -> dict:
     file_id = new_id()
     announced_at = now()
     with one_at_a_time():
-        reserve(f"check-{file_id}", announced_at, CHECK_TIMEOUT * CHECK_USD_PER_SECOND)
+        reserve(f"check-{file_id}", announced_at, DEAREST_CHECK_USD)
     file = {
         "id": file_id,
         "person": person,
@@ -60,7 +65,7 @@ def add_file(person: str, name: str, kind: str, size: int) -> dict:
 def refuse_large_file(size: int, limit: int) -> None:
     if size > limit:
         raise Problem(
-            f"This file has {size / 1e6:,.0f} MB. The limit is {limit / 1e6:,.0f} MB.",
+            f"This file is too big. The limit is {limit / 1e6:,.0f} MB.",
             413,
         )
 

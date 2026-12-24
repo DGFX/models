@@ -2,7 +2,7 @@
 
 This repo is where we will train models for 3D work and build one web app to test them. Most of the planned models work on Gaussian splats, which are 3D scenes made of many small soft blobs of colour.
 
-**Real state: only the setup exists. Every model is planned and none is trained.** The web app is one page that says so.
+**Real state: every model is planned and none is trained.** The web app runs one public tool on the compressor page, and says that it is not our model.
 
 ## Planned models
 
@@ -22,7 +22,10 @@ This repo is where we will train models for 3D work and build one web app to tes
 
 | Path | What it holds |
 |---|---|
-| `shared/` | The Python package that all models will share. So far it has one command, which adds up the run log |
+| `shared/` | The Python package that all models share: the run log, the frame of a job (`jobs.py`) and the tools for splat files (`splat_tools/`) |
+| `server/` | The server of the web app: sign-in, files, limits, jobs and cost. It runs on Modal |
+| `docs/` | [The job interface](docs/job-interface.md) and [how to add a model page](docs/add-a-model-page.md) |
+| `models/<model>/page.json` | The page of a model in the web app |
 | `web/` | The web app, in TypeScript and React |
 | `models/model-card-template.md` | The template for a model card |
 | `data/DATASETS.md` | The datasets our models may use, with source, licence and size, and the ones they may not use. The data itself never goes into git |
@@ -59,6 +62,14 @@ Each command covers both languages. `uv` installs the Python tools the first tim
 | `pnpm test` | Builds the web app | Checks the run log against the cost limits |
 
 `pnpm dev` starts the web app on your machine and prints its address.
+
+## Sign in to the web app
+
+Everyone may look at the app and its samples. Starting a run needs a signed-in device, because it costs money. This command prints a link that works once and stays valid for 7 days. Put a name behind it for another person.
+
+```sh
+uv run python -m server.sign_in_link
+```
 
 ## More
 

@@ -1,11 +1,9 @@
 import json
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import modal
 
 from shared.jobs import INPUT, JobFailed, Progress, Step, finish_job, publish
-from shared.jobs import run_locked as run
 from shared.splat_tools.image import (
     SPLAT_TOOLS,
     SPLAT_TRANSFORM,
@@ -38,7 +36,7 @@ app = modal.App(
     single_use_containers=True,
     allow_pickle=False,
 )
-def compress(file: str, splats: int, settings: dict) -> dict:
+def compress(file: str, splats: int, settings: dict, most_seconds: float) -> dict:
     wanted = settings["splats"]
     steps = [
         Step("Removing floaters", 6 + splats * 30e-6),
@@ -47,7 +45,7 @@ def compress(file: str, splats: int, settings: dict) -> dict:
     ]
 
     def work(progress: Progress) -> dict:
-        prepared = run(
+        prepared = progress.run(
             [
                 "node",
                 f"{SPLAT_TOOLS}/models/compressor/prepare.mjs",
@@ -71,7 +69,7 @@ def compress(file: str, splats: int, settings: dict) -> dict:
                 if kept <= MOST_SPLATS_FOR_ADAPTIVE
                 else "--decimate"
             )
-            run(
+            progress.run(
                 [
                     SPLAT_TRANSFORM,
                     *("-w", "-g", "cpu", "kept.ply"),
@@ -81,29 +79,23 @@ def compress(file: str, splats: int, settings: dict) -> dict:
             )
 
         progress.begin("Writing the file")
-        with ThreadPoolExecutor() as both:
-            sog = both.submit(
-                run,
-                [SPLAT_TRANSFORM, "-w", "-g", "cpu", small, "result.sog"],
-                NOT_WRITTEN,
-            )
-            view = both.submit(
-                run,
-                [
-                    "node",
-                    f"{SPLAT_TOOLS}/shared/splat_tools/view.mjs",
-                    small,
-                    "result-view",
-                ],
-                NOT_WRITTEN,
-            )
-            sog.result()
-            written = json.loads(view.result().splitlines()[-1])["splats"]
+        progress.run(
+            [SPLAT_TRANSFORM, "-w", "-g", "cpu", small, "result.sog"], NOT_WRITTEN
+        )
+        viewed = progress.run(
+            [
+                "node",
+                f"{SPLAT_TOOLS}/shared/splat_tools/view.mjs",
+                "result.sog",
+                "result-view",
+            ],
+            NOT_WRITTEN,
+        )
         publish("result-view", "result-view")
         return {
             "result": "result.sog",
             "bytes": publish("result.sog", "result.sog"),
-            "splats": written,
+            "splats": json.loads(viewed.splitlines()[-1])["splats"],
         }
 
-    return finish_job(steps, work)
+    return finish_job(steps, most_seconds, work)

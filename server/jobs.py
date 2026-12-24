@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from server.files import LIFETIME, file_of, refuse_large_file
 from server.money import (
+    GRACE_SECONDS,
     Expense,
     ledger_key,
     reserve,
@@ -26,12 +27,12 @@ from server.records import (
     runs,
     uploads,
 )
+from shared.jobs import TOO_SLOW
 
 RUNS_PER_HOUR = 10
 LONGEST_WAIT_FOR_A_MACHINE = timedelta(minutes=10)
 OPEN_STATES = ("queued", "running")
 STOPPED = "The run stopped because of a problem on our side. Please try again."
-TOO_SLOW = "This run took too long and was stopped. Try a smaller file."
 NO_SUCH_JOB = "There is no such run. It may be older than 7 days."
 
 
@@ -59,8 +60,12 @@ class PlannedJob(BaseModel):
         return usd_per_second(self.start.cores, self.start.memory_gib)
 
     @property
-    def timeout(self) -> int:
+    def most_seconds(self) -> int:
         return max(120, round(3 * self.seconds))
+
+    @property
+    def timeout(self) -> int:
+        return self.most_seconds + GRACE_SECONDS
 
 
 def sample_key(model: str, sample: str) -> str:
@@ -119,7 +124,8 @@ def start(person: str, planned: PlannedJob) -> dict:
         job_ids = records.get(f"jobs:{person}", [])
         if person != EVERYONE:
             refuse_too_many_runs(job_ids, started_at)
-        reserve(job_id, started_at, planned.timeout * planned.usd_per_second)
+        longest = planned.timeout + GRACE_SECONDS
+        reserve(job_id, started_at, longest * planned.usd_per_second)
         try:
             call = spawn(job_id, planned)
         except modal.exception.Error as error:
@@ -193,6 +199,7 @@ def spawn(job_id: str, planned: PlannedJob) -> modal.FunctionCall:
             file=planned.file["stored_as"],
             splats=planned.file["splats"],
             settings=planned.settings,
+            most_seconds=planned.most_seconds,
         )
     )
 
@@ -226,7 +233,7 @@ def refreshed(job: dict) -> dict:
     try:
         answer = call.get(timeout=0)
     except modal.exception.FunctionTimeoutError:
-        answer = {"error": TOO_SLOW, "seconds": job["timeout"]}
+        answer = {"error": TOO_SLOW, "seconds": job["timeout"] + GRACE_SECONDS}
     except (
         modal.exception.FunctionCallError,
         modal.exception.RemoteError,

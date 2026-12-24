@@ -3,7 +3,14 @@ from pathlib import Path
 
 import modal
 
-from server.money import CHECK_CORES, CHECK_GIB, CHECK_TIMEOUT, WEB_CORES, WEB_GIB
+from server.money import (
+    CHECK_CORES,
+    CHECK_GIB,
+    CHECK_TIMEOUT,
+    GRACE_SECONDS,
+    WEB_CORES,
+    WEB_GIB,
+)
 from server.records import APP, UPLOADS, uploads
 from shared.splat_tools.image import SPLAT_TOOLS, splat_image, with_scripts
 
@@ -51,7 +58,7 @@ def web() -> Callable:
     image=checker_image,
     cpu=(CHECK_CORES, CHECK_CORES),
     memory=(CHECK_GIB * 1024, CHECK_GIB * 1024),
-    timeout=CHECK_TIMEOUT,
+    timeout=CHECK_TIMEOUT + GRACE_SECONDS,
     max_containers=5,
     scaledown_window=2,
     restrict_modal_access=True,
@@ -69,6 +76,7 @@ def check_splats(stored_as: str, most_splats: int) -> dict:
         said = run_locked(
             ["node", script, f"/input/{stored_as}", str(most_splats)],
             "This file could not be read. Please try another one.",
+            CHECK_TIMEOUT - billed_seconds(),
         )
         answer = json.loads(said.splitlines()[-1])
     except JobFailed as failure:

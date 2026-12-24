@@ -2,6 +2,16 @@
 
 Add an entry when you decide something that the next agent would otherwise have to decide again. Newest date first.
 
+## 2026-12-24: server of the test app
+
+- **The server is a small Modal web server with no database.** Records are in a Modal Dict, uploads and results in two volumes. It must be two, because Modal cannot mount one volume twice in one function: the job sees the folder of its input read-only and may write only to the folder of its run.
+- **Files of strangers are opened only in a container of their own.** It has no network and no access to Modal, and the program that reads the file runs as the user `nobody` without the keys that Modal puts into every container.
+- **Floaters are removed on the processor.** The filter of splat-transform needs a graphics card with Vulkan, which Modal does not offer on our plan. `models/compressor/floaters.mjs` follows the same rule with the same default numbers. On four scenes with 2,000 to 10,000 splats it kept exactly the splats that the real filter kept.
+- **Above 2,097,152 splats the reduction is `--decimate`, below it is `--decimate-adaptive`.** The adaptive one does not work on bigger files without a graphics card.
+- **A run is never started twice.** Modal starts a container again when it dies. The second start ends the run with a sentence instead, so its cost stays below the money that was held back.
+- **Money is held back before it is spent.** A file and a run hold back the most they can cost, and the time of the web server until midnight counts too. So the app stays below 2 USD per UTC day even when many people start at once.
+- **A link made by the command lasts 7 days, a link made for a QR code 15 minutes.** The second one is shown on a screen and used at once.
+
 ## 2026-12-24: setup
 
 - **One `package.json` and one `pyproject.toml`, both at the root.** Each check is then one command for both languages. There is one app and one Python package, so a workspace would add nothing.

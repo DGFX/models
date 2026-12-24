@@ -49,9 +49,9 @@ async function check() {
 }
 
 function tooMany(splats) {
-  const million = (count) => Number((count / 1e6).toFixed(2));
+  const written = (count) => Number(count).toLocaleString("en");
   return {
-    error: `This file has ${million(splats)} million splats. The limit is ${million(mostSplats)} million.`,
+    error: `This file has ${written(splats)} splats. The limit is ${written(mostSplats)}.`,
   };
 }
 
