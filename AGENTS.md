@@ -51,7 +51,7 @@ The limits are 10 USD for one run and 50 USD per calendar month over all runs.
 
 - Python 3.12 or newer, always through `uv`. Everything must run on Node 22. Do not use `bun`, because some of our agents do not have it on PATH.
 - Code that two models need goes into `shared/`. Everything else stays in the folder of its model.
-- Do not use the folder names `4danyone/`, `common/` and `hub/`. Other open pull requests use them.
+- Leave `4danyone/` as it is, unless your task names it. It is a test wrapper with its own pins around copies of other people's code, and our checks skip it. Do not build our models on it, because parts of it may not be used commercially.
 - In files you write: no em-dashes, no emojis, plain words.
 - End every commit message with this line:
 

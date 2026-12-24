@@ -29,6 +29,7 @@ This repo is where we will train models for 3D work and build one web app to tes
 | `gpu_runs.csv` | The run log: the estimated and the actual cost of every GPU run |
 | `context/DECISIONS.md` | What was decided and why |
 | `scripts/` | The command that sets up the tools of our own agents |
+| `4danyone/` | A test page on Modal for 4DAnyone, a public model from another team. It turns a video of one person into videos from more sides. It is not trained by us, and parts of it may not be used commercially. [4danyone/README.md](4danyone/README.md) shows how to run it |
 
 These do not exist yet. Each one is added together with its first real file.
 

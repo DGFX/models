@@ -5,7 +5,7 @@ Add an entry when you decide something that the next agent would otherwise have 
 ## 2026-12-24: setup
 
 - **One `package.json` and one `pyproject.toml`, both at the root.** Each check is then one command for both languages. There is one app and one Python package, so a workspace would add nothing.
-- **The shared Python package is `shared/`.** The name `common/` is taken by an open pull request.
+- **The shared Python package is `shared/`.** The name `common/` was in use by another pull request at that time.
 - **A model folder has the same name as its research note, in lower case with underscores.** Python cannot import a folder with a dash in its name.
 - **`pnpm test` has no unit tests.** The owner does not want agents to write them. The command checks the run log and builds the web app. Models are proven by the measurements in `GOAL.md`, and the test app gets a check in a real browser when it exists.
 - **The run log is `gpu_runs.csv`.** The estimate is written before the run, so a limit stops a run before it costs money. The limits are checked only for runs without an actual cost. Otherwise one expensive month would make every later pull request fail.
@@ -15,3 +15,4 @@ Add an entry when you decide something that the next agent would otherwise have 
 - **No `packageManager` field in `package.json`.** With a pinned version, pnpm downloads that version of itself before every command, and this hung on our machine. `pnpm-lock.yaml` still pins every package.
 - **Image to splat ships only on `DA3MONO-LARGE` or `DA3METRIC-LARGE`.** Both are Apache-2.0 on their Hugging Face card and in the model table of [the authors' README](https://github.com/ByteDance-Seed/Depth-Anything-3). `DA3-LARGE-1.1` is for comparison only until the authors settle its licence: its card says Apache-2.0, but the same table says CC BY-NC 4.0, which rules out commercial use. Both places were read on 2026-12-24. By that table the two models we may ship do not estimate camera poses, and `DA3-LARGE-1.1` does.
 - **The model card template is `models/model-card-template.md`.** An author sees it in the folder where the new model goes. The state in a card uses the same words as `PLAN.md`.
+- **`4danyone/` stands in the repo as it was tested, and our checks skip it.** It is a wrapper around copies of 4DAnyone and GVHMR with its own pins, so our rules for code do not fit it, and every change would need a new paid test. It is for research only: GVHMR, the Turbo weights (CC BY-NC-SA 4.0) and the SMPL-X body model rule out commercial use. The models hub from pull request 2 was not merged, on the owner's word.
