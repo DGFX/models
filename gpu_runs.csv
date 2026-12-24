@@ -73,3 +73,11 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0082,0.0000,dgfx-models-copy-splatpipe-1224-074908: copy 25 of the 25 wanted scenes
 2026-12-24,training scenes,CPU,0.0005,0.0002,dgfx-models-list-splatpipe-1224-075204: list the files of the SplatPipe captures
 2026-12-24,training scenes,CPU,0.0136,0.0000,dgfx-models-copy-splatpipe-1224-075239: copy 25 of the 25 wanted scenes
+2026-12-24,training scenes,CPU,0.0029,0.0028,dgfx-models-check-cameras-1224-075849: checks the cameras of 25 scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0047,0.0037,dgfx-models-check-cameras-1224-080108: checks the cameras of 44 scenes of tartanair
+2026-12-24,training scenes,CPU,0.0011,0.0010,dgfx-models-check-cameras-1224-080336: checks the cameras of 8 scenes of ppisp
+2026-12-24,training scenes,CPU,0.0011,0.0021,dgfx-models-draw-overlay-1224-080531: draws the overlay sheet of splatpipe
+2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-080821: draws the overlay sheet of ppisp
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-080857: draws the overlay sheet of tartanair
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-audit-list-1224-080934: names of the scene folders
+2026-12-24,training scenes,CPU,0.0094,0.0052,dgfx-models-audit-1224-081003: compares 3077 scene folders with their scene files
