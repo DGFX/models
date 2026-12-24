@@ -98,3 +98,17 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,test app,CPU,0.0184,0.0191,dgfx-models-app-side-views-1224-091116: all camera buttons for four first views of the park scan
 2026-12-24,test app,CPU,0.0148,0.0162,"dgfx-models-fix-check-1224-090617: last faults of the test app in a real browser, before and after"
 2026-12-24,test app,CPU,0.0084,0.0053,"dgfx-models-fix-requests-1224-091112: which files the page asks for while a run is going, before and after"
+2026-12-24,test app,CPU,0.0024,0.0010,dgfx-models-first-view-scans-1224-091445: first view: sheet of 49 scans
+2026-12-24,test app,CPU,0.0024,0.0001,dgfx-models-first-view-scans-1224-091514: first view: sheet of 49 scans
+2026-12-24,test app,CPU,0.0071,0.0058,dgfx-models-first-view-scans-1224-091633: first view: copy of 6 scans
+2026-12-24,test app,CPU,0.0022,0.0003,dgfx-models-first-view-numbers-1224-091926: first view: what cameras see in three scans
+2026-12-24,test app,CPU,0.0022,0.0009,dgfx-models-first-view-numbers-1224-092148: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0007,dgfx-models-first-view-numbers-1224-092244: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0011,dgfx-models-first-view-numbers-1224-092349: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0026,dgfx-models-first-view-numbers-1224-092523: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0010,dgfx-models-first-view-numbers-1224-092654: first view: numbers that tell a place from an object
+2026-12-24,test app,CPU,0.0022,0.0025,dgfx-models-first-view-numbers-1224-092838: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0026,dgfx-models-first-view-numbers-1224-093123: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0035,dgfx-models-first-view-numbers-1224-093409: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0059,0.0018,dgfx-models-first-view-browser-1224-093652: first view: old and new view in a real browser
+2026-12-24,test app,CPU,0.0150,0.0248,dgfx-models-first-view-browser-1224-093803: first view: old and new view in a real browser
