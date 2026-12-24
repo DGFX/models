@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DGFX models</title>
+<style>
+body { font: 18px/1.5 system-ui; max-width: 26em; margin: 20vh auto; padding: 0 1em; color-scheme: light dark }
+button { font: inherit; padding: .5em 1em }
+</style>
+<p id="says">{sentence}</p>
+<p><a href="/">Already signed in? Open the app</a></p>
+<p><button type="button" hidden>Sign in on this device</button></p>
+<script>
+const token = location.hash.slice(1)
+const button = document.querySelector("button")
+button.hidden = location.pathname !== "/sign-in" || !token
+button.onclick = async () => {
+  const answer = await fetch("/api/sign-in", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ token }),
+  })
+  if (answer.ok) location.replace("/")
+  else document.querySelector("#says").textContent = (await answer.json()).error
+}
+</script>
+</html>

@@ -17,6 +17,7 @@ modal-spend = "shared.spend:main"
 
 [dependency-groups]
 dev = [
+    "fastapi>=0.120",
     "ruff>=0.17.8",
     "ty>=1.5.0",
 ]
