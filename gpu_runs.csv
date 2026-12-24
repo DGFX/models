@@ -31,3 +31,22 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0063,0.0053,"dgfx-models-uco3d-measure-1224-073043: time of each part of an uCO3D object, the up directions and the known painted frames"
 2026-12-24,training scenes,CPU,0.0021,0.0056,"dgfx-models-uco3d-measure-1224-073928: the faster code of uCO3D against the old one, and the up directions"
 2026-12-24,training scenes,CPU,0.0021,0.0024,"dgfx-models-uco3d-measure-1224-074326: the faster code of uCO3D against the old one, and the up directions"
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-074806: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0004,0.0000,dgfx-models-copy-uco3d-1224-074846: copy 1 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-074931: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0015,0.0013,dgfx-models-copy-uco3d-1224-074947: copy 5 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0016,0.0004,dgfx-models-uco3d-preflight-1224-075123: are all files of the chosen uCO3D objects in the archives
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-075542: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0015,0.0012,dgfx-models-copy-uco3d-1224-075558: copy 5 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-075659: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0015,0.0000,dgfx-models-copy-uco3d-1224-075729: copy 5 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0011,0.0012,dgfx-models-uco3d-look-1224-075748: pictures of the first uCO3D objects with the splats on the masks
+2026-12-24,training scenes,CPU,0.0119,0.0039,dgfx-models-uco3d-masks-1224-080041: do the masks of uCO3D stay on one thing
+2026-12-24,training scenes,CPU,0.0158,0.0028,"dgfx-models-uco3d-close-1224-080258: photos of uCO3D from close up, and the time of videos of other sizes"
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-080634: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0013,0.0000,dgfx-models-copy-uco3d-1224-080649: copy 5 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0016,,dgfx-models-uco3d-choose-again-1224-080741: choose the uCO3D objects again and compare
+2026-12-24,training scenes,CPU,0.0032,0.0016,dgfx-models-uco3d-choose-again-1224-080946: choose the uCO3D objects again and compare
+2026-12-24,training scenes,CPU,0.0021,0.0006,dgfx-models-uco3d-bad-1224-081007: the cameras and masks of bad uCO3D objects
+2026-12-24,training scenes,CPU,0.0021,0.0005,dgfx-models-uco3d-bad-1224-081110: the cameras and masks of bad uCO3D objects
+2026-12-24,training scenes,CPU,0.0032,0.0021,dgfx-models-uco3d-choose-again-1224-081202: choose the uCO3D objects again and compare
