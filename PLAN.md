@@ -8,6 +8,7 @@ Read this first after a restart. There is one row per piece of work, in the orde
 | Work | State | Next step | Spent (USD) |
 |---|---|---|---|
 | setup | done | None | 0 |
+| training scenes | in progress | Copy the training data onto one Modal volume, check the cameras, and commit the list of scenes with its three splits | 0 |
 | shared base | planned | Start after the setup is merged. Get the scope from the next task, then build it in `shared/` | 0 |
 | test app | planned | Start after the shared base. Replace the page in `web/` with the app | 0 |
 | splat to dataset | planned | Write `research/splat_to_dataset.md`: papers, public baselines, data and licences | 0 |

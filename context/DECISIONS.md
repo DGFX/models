@@ -2,6 +2,19 @@
 
 Add an entry when you decide something that the next agent would otherwise have to decide again. Newest date first.
 
+## 2026-12-24: training scenes
+
+- **One volume, `dgfx-models-training-scenes`, with one layout for all sources.** [docs/training-scenes.md](../docs/training-scenes.md) describes it. It is a Modal volume of version 2, because many containers write to it at the same time.
+- **The code is in `data/`, one file per source.** The data never touches our machines, only Modal reads and writes it. Archives are read where they are and never stored.
+- **The split is only in the list.** The scene file on the volume does not repeat it, so the two cannot disagree.
+- **Photos are JPEG with quality 95 and full colour resolution.** A photo that is already a JPEG of at most 1,024 px is copied as it is. Depth is a 32-bit float TIFF, which OpenCV and Pillow read back bit for bit and which is a third smaller than NumPy's own format.
+- **Single photos come from `Spawning/megalith-cc0`.** The list `madebyollin/megalith-10m` has no licence column, so nobody can tell which rows are CC0. The other list holds only the CC0 rows of the same photos, with the licence and a checksum for each one.
+- **uCO3D: a good object** has a splat score and a camera score above 1 and a PSNR above 30. **A bad one** has a splat score below -0.12, which is the worst tenth, and a camera score above 0.9. So the splat is bad and the cameras are still right.
+- **uCO3D: a whole kind belongs to one split.** Locked are guitar, hair_dryer, pineapple, skateboard and stapler_stapling_machine. They come from five groups and have no kind that looks almost the same. Of each kind we take 17 good and 3 bad objects.
+- **Wanderland scenes with the tag `nvs_split_assignment_error` go to `val`, and the roles of their photos are `unknown`.** Nobody can say which of their photos the splat has already seen.
+- **SplatPipe: at most 400 photos of one capture, evenly spread.** Some captures have up to 7,390 frames of a video.
+- **TartanAir: a world is one place, also when it comes as day and night or in several seasons.** We take only one version of such a world, and none in which things move.
+
 ## 2026-12-24: setup
 
 - **One `package.json` and one `pyproject.toml`, both at the root.** Each check is then one command for both languages. There is one app and one Python package, so a workspace would add nothing.

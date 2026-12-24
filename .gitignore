@@ -18,7 +18,9 @@ node_modules/
 # Keys and datasets
 .env*
 /data/*
+!/data/*.py
 !/data/DATASETS.md
+!/data/scenes.csv
 
 # Weights
 *.bin
