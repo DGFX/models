@@ -288,7 +288,7 @@ class BatchReader:
         seed: int,
         splats: int = 800_000,
         threads: int = 8,
-        ahead: int = 8,
+        ahead: int = 16,
     ) -> None:
         refuse_test_scenes(*folders, *(folder.name for folder in folders))
         order = np.random.default_rng(seed).permutation(len(folders))

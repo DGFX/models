@@ -131,3 +131,4 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,splat reader,CPU,0.0048,0.0032,dgfx-models-splat-reader-look-at-rounding-1224-093349: whether another processor type changes the last bits
 2026-12-24,splat reader,CPU,0.0040,0.0030,dgfx-models-splat-reader-look-at-balance-1224-093846: whether finished heads hold back the directions
 2026-12-24,splat reader,CPU,0.0040,0.0004,dgfx-models-splat-reader-interruption-cpu-1224-094037: a run that dies and goes on
+2026-12-24,splat reader,CPU,0.0063,0.0037,dgfx-models-splat-reader-reader-ahead-1224-095041: how the reader starts with more batches in advance

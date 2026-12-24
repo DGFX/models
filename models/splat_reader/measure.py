@@ -16,7 +16,9 @@ from models.splat_reader.inputs import ANSWERED, neighbour_distance
 from models.splat_reader.network import READER, SplatReader
 from models.splat_reader.store import (
     CROPS_PER_STEP,
+    FIRST_SCENES,
     SHARE_OF_STEPS,
+    STEPS_PER_NEW_SCENE,
     Batch,
     BatchReader,
     decode,
@@ -26,8 +28,8 @@ from shared.checks import Checks
 
 WARM_UP = 5
 STEPS = WARM_UP + 30
-LONG_RUN = 75
-STEPS_PER_LINE = 25
+LONG_RUN = 60
+STEPS_PER_LINE = 20
 MOST_WAITING = 0.05
 RUNS = {"pilot": 5_000, "3 x 3,000": 9_000, "full": 25_000}
 
@@ -156,19 +158,26 @@ def measure_waiting(folders: list[Path], checks: Checks) -> None:
             flush=True,
         )
     last = range(LONG_RUN - STEPS_PER_LINE, LONG_RUN)
+    read_again = time_steps(training, reader, last)
     batches = dict(zip(last, reader.pool.map(reader.read, last), strict=True))
-    from_memory = mean(time_steps(training, batches.__getitem__, last))
-    usual = mean(seconds[-STEPS_PER_LINE:])
-    start = sum(seconds) - LONG_RUN * from_memory
-    print(
-        f"the last {STEPS_PER_LINE} steps: {usual:.3f} s per step with the reader, "
-        f"{from_memory:.3f} s with the same batches from memory\n"
-        f"the first {LONG_RUN} steps took {start:.1f} s longer than from memory"
+    from_memory = time_steps(training, batches.__getitem__, last)
+    joining, joined, ideal = (
+        mean(times[WARM_UP:])
+        for times in (seconds[-STEPS_PER_LINE:], read_again, from_memory)
     )
+    print(
+        f"steps {last[WARM_UP]} to {last[-1]}: {joining:.3f} s per step while new "
+        f"scenes join, {joined:.3f} s when the same data is read again, {ideal:.3f} s "
+        "with batches from memory"
+    )
+    all_joined = STEPS_PER_NEW_SCENE * (len(folders) - FIRST_SCENES)
     for count in (3_000, 5_000, 25_000):
-        rest = count - LONG_RUN
-        lost = start + rest * max(0, usual - from_memory)
-        share = lost / (sum(seconds) + rest * usual)
+        took = (
+            sum(seconds)
+            + (all_joined - LONG_RUN) * joining
+            + (count - all_joined) * joined
+        )
+        share = 1 - count * ideal / took
         checks.expect(
             share < MOST_WAITING,
             f"in a run of {count:,} steps the GPU waits {share:.1%} of the time",
