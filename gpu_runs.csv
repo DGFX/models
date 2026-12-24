@@ -81,3 +81,4 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-080857: draws the overlay sheet of tartanair
 2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-audit-list-1224-080934: names of the scene folders
 2026-12-24,training scenes,CPU,0.0094,0.0052,dgfx-models-audit-1224-081003: compares 3077 scene folders with their scene files
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-081259: draws the overlay sheet of splatpipe
