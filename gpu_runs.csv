@@ -49,3 +49,5 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0006,0.0003,dgfx-models-check-cameras-1224-073654: checks the cameras of 1 scenes of wanderland
 2026-12-24,training scenes,CPU,0.0009,0.0007,dgfx-models-check-cameras-1224-073956: checks the cameras of 5 scenes of wanderland
 2026-12-24,training scenes,CPU,0.0063,0.0036,dgfx-models-check-sides-1224-074008: compares left and right photos of Wanderland
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-audit-list-1224-074827: names of the scene folders
+2026-12-24,training scenes,CPU,0.0102,0.0020,dgfx-models-audit-1224-074857: compares 118 scene folders with their scene files
