@@ -2,14 +2,22 @@
 name = "dgfx-models"
 version = "0.1.0"
 requires-python = ">=3.12"
+dependencies = [
+    "modal>=1.7.1",
+    "numpy>=2.5.5",
+]
 
 [project.scripts]
 gpu-runs = "shared.gpu_runs:main"
+check-files = "shared.check_files:main"
+check-cameras = "shared.check_cameras:main"
+check-on-modal = "shared.check_on_modal:main"
+check-jobs = "shared.check_jobs:main"
+modal-spend = "shared.spend:main"
 
 [dependency-groups]
 dev = [
     "fastapi>=0.120",
-    "modal>=1.7.1",
     "ruff>=0.17.8",
     "ty>=1.5.0",
 ]
@@ -22,5 +30,14 @@ build-backend = "uv_build"
 module-name = "shared"
 module-root = ""
 
+[tool.ty.src]
+exclude = ["4danyone"]
+
+[tool.ruff]
+extend-exclude = ["4danyone"]
+
 [tool.ruff.lint]
 extend-select = ["ANN"]
+
+[tool.ty.analysis]
+allowed-unresolved-imports = ["pycolmap.**"]
