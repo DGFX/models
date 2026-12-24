@@ -12,7 +12,7 @@ Read this first after a restart. There is one row per piece of work, in the orde
 | test app | planned | Start after the shared base. Replace the page in `web/` with the app | 0 |
 | splat to dataset | planned | Write `research/splat_to_dataset.md`: papers, public baselines, data and licences | 0 |
 | compressor | planned | Write `research/compressor.md` | 0 |
-| image to splat (Depth Anything 3 Large) | planned | Write `research/image_to_splat.md`. Start from the weights `depth-anything/DA3-LARGE-1.1`, which are Apache-2.0. The older `DA3-LARGE` is CC BY-NC 4.0, so it rules out commercial use | 0 |
+| image to splat (Depth Anything 3 Large) | planned | Write `research/image_to_splat.md`. Start from the weights `depth-anything/DA3MONO-LARGE` or `depth-anything/DA3METRIC-LARGE`. Use `DA3-LARGE-1.1` for comparison only, because its licence is not settled (see [context/DECISIONS.md](context/DECISIONS.md)) | 0 |
 | fixer with brush | planned | Write `research/fixer_with_brush.md` | 0 |
 | inpainting | planned | Write `research/inpainting.md` | 0 |
 | style changer | planned | Write `research/style_changer.md` | 0 |

@@ -10,7 +10,7 @@ This repo is where we will train models for 3D work and build one web app to tes
 |---|---|---|
 | Splat to dataset | Turn a splat into data to train on | planned |
 | Compressor | Make a splat file smaller | planned |
-| Image to splat | Turn an image into a splat, starting from Depth Anything 3 Large | planned |
+| Image to splat | Turn an image into a splat, starting from a depth model of Depth Anything 3 | planned |
 | Fixer with brush | Repair the parts of a splat that you mark with a brush | planned |
 | Inpainting | Fill in the missing parts of a splat | planned |
 | Style changer | Change the look of a splat | planned |
