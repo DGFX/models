@@ -68,10 +68,7 @@ class FailedScene:
 
 
 def list_folders(path: str) -> list[str]:
-    """Runs outside of Modal. Returns the scenes of a source, finished or not.
-
-    For `/` it returns the sources.
-    """
+    """Runs outside of Modal. Returns the scenes of a source, or the sources for `/`."""
     try:
         entries = volume.listdir(path)
     except NotFoundError:

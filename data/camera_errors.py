@@ -320,10 +320,9 @@ def judge(
 
 
 def check_scene(folder: Path) -> dict:
-    if not (folder / "images").exists():
-        return {"result": "cannot decide", "reason": "no photos", "pairs": 0}
-    if not (folder / "sparse/0").exists():
-        return {"result": "cannot decide", "reason": "no cameras", "pairs": 0}
+    for needed, name in (("images", "photos"), ("sparse/0", "cameras")):
+        if not (folder / needed).exists():
+            return {"result": "cannot decide", "reason": f"no {name}", "pairs": 0}
     scene = read_scene(folder)
     cameras = read_cameras(folder)
     matcher = PhotoMatcher(folder, hides_people=scene.get("mask_white") == "keep")

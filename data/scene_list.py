@@ -140,10 +140,7 @@ def check_locked_scene(scene: Scene) -> Iterator[str]:
 
 
 def check_test_scenes(scenes: Sequence[tuple[int, Scene]]) -> Iterator[str]:
-    """Asks for all scenes at once, because every question reads the whole test list.
-
-    Only when one is refused does it look for that one, half by half.
-    """
+    """Halves the list to find a refused scene. Each question reads all test scenes."""
     try:
         refuse_test_scenes(*(scene["scene"] for _, scene in scenes))
     except LockedSceneError as error:

@@ -109,9 +109,14 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0221,,dgfx-models-check-cameras-1224-082410: checks the cameras of 281 scenes of wanderland
 2026-12-24,training scenes,CPU,0.0009,0.0001,dgfx-models-scene-list-1224-082431: brings the list of scenes up to date
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-082540: draws 1 pictures of the scenes of blendedmvs
+2026-12-24,training scenes,CPU,0.0040,0.0009,dgfx-models-same-place-dolls-1224-082759: trial of the search on four scenes of BlendedMVS
+2026-12-24,training scenes,CPU,0.0395,0.0625,dgfx-models-same-place-1224-082836: searches wanderland for scenes that show the same place
 2026-12-24,training scenes,CPU,0.0369,0.0440,dgfx-models-same-place-1224-083150: searches megalith for scenes that show the same place
 2026-12-24,training scenes,CPU,0.0011,0.0009,dgfx-models-draw-overlay-1224-083504: draws 1 pictures of the scenes of wanderland
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-083613: draws 1 pictures of the scenes of wanderland
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-083634: draws 1 pictures of the scenes of wanderland
 2026-12-24,training scenes,CPU,0.0011,0.0012,dgfx-models-check-cameras-1224-083706: checks the cameras of 8 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0040,0.0009,dgfx-models-same-place-dolls-1224-083708: trial of the search on four scenes of BlendedMVS
+2026-12-24,training scenes,CPU,0.0040,0.0011,dgfx-models-same-place-dolls-1224-083731: trial of the search on four scenes of BlendedMVS
+2026-12-24,training scenes,CPU,0.0040,0.0006,dgfx-models-same-place-dolls-1224-083812: trial of the search on four scenes of BlendedMVS
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-083855: draws 1 pictures of the scenes of wanderland
