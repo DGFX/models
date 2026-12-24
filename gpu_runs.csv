@@ -53,3 +53,11 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,A10,0.0686,0.0289,dgfx-models-try-instantgs-1224-085321: InstantGS quality preset on bonsai and stump
 2026-12-24,shared base,T4,0.0582,0.0171,dgfx-models-check-fitting-1224-090000: the checks of the fitting routine
 2026-12-24,shared base,A10,0.0191,0.0016,dgfx-models-time-ssim-1224-085959: times two ways to compute the loss
+2026-12-24,shared base,A10,0.0492,0.0103,dgfx-models-pilot-fit-1224-090850: pilot of the fitting on a test scene
+2026-12-24,shared base,A10,0.0492,0.0358,dgfx-models-pilot-fit-1224-091030: pilot of the fitting on a test scene
+2026-12-24,shared base,A10,0.2361,0.1543,dgfx-models-pilot-fit-1224-091342: pilot of the fitting on a test scene
+2026-12-24,shared base,T4,0.0466,0.0055,dgfx-models-pilot-limits-1224-091504: how good a fit with a limit gets on a made-up scene
+2026-12-24,shared base,T4,0.0466,0.0409,dgfx-models-pilot-limits-1224-091652: how good a fit with a limit gets on a made-up scene
+2026-12-24,shared base,L4,0.0310,0.0273,dgfx-models-fit-short-1224-092057: short fits of 1 test scenes
+2026-12-24,shared base,A10,0.0394,0.0176,dgfx-models-fit-short-1224-092100: short fits of 1 test scenes
+2026-12-24,shared base,L40S,0.0727,0.0154,dgfx-models-fit-short-1224-092103: short fits of 1 test scenes

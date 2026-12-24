@@ -11,11 +11,11 @@ from typing import Any, NamedTuple
 
 import numpy as np
 import torch
+from fused_ssim import FusedSSIMMap
 from gsplat.init_utils import knn_scale_init
 from gsplat.strategy import DefaultStrategy, MCMCStrategy, Strategy
 from PIL import Image
 from torch import Tensor
-from torch.nn.functional import conv2d
 
 from shared.cameras import Camera
 from shared.modal_jobs import Checkpoint
@@ -79,7 +79,7 @@ def read_photos(folder: Path, cameras: Mapping[str, Camera]) -> list[FitPhoto]:
         with Image.open(folder / name) as picture:
             return FitPhoto(np.asarray(picture.convert("RGB")), cameras[name])
 
-    with ThreadPoolExecutor(8) as pool:
+    with ThreadPoolExecutor(32) as pool:
         return list(pool.map(read, cameras))
 
 
@@ -94,7 +94,7 @@ def splat_from_points(
     if count < 4:
         raise FitError(f"A fit needs at least 4 points to start from, not {count}.")
     opacity, share_of_gap = (0.1, 1) if max_splats is None else (0.5, 0.1)
-    places = torch.tensor(positions, dtype=torch.float32, device="cuda")
+    places = torch.from_numpy(positions.astype(np.float32)).cuda()
     log_sizes = knn_scale_init(places).cpu().numpy() + math.log(share_of_gap)
     harmonics = np.zeros((count, 16, 3))
     harmonics[:, 0] = (colours / 255 - 0.5) / FLAT_WAVE
@@ -155,35 +155,18 @@ def reach_of(photos: Sequence[FitPhoto], positions: np.ndarray) -> float:
     return float(max(1.1 * farthest_eye, 0.5 * typical_depth))
 
 
-def smooth(pictures: Tensor) -> Tensor:
-    distances = torch.arange(-5, 6, device=pictures.device)
-    window = torch.exp(-(distances**2) / (2 * 1.5**2))
-    window = (window / window.sum()).reshape(1, 1, -1, 1)
-    down = conv2d(pictures[:, None], window, padding=(5, 0))
-    return conv2d(down, window.transpose(2, 3), padding=(0, 5))[:, 0]
-
-
-def similarity(ours: Tensor, truth: Tensor) -> Tensor:
-    parts = torch.cat([ours, truth, ours**2, truth**2, ours * truth])
-    our_mean, true_mean, our_square, true_square, product = smooth(parts).chunk(5)
-    squares = our_mean**2 + true_mean**2
-    variances = our_square + true_square - squares
-    covariance = product - our_mean * true_mean
-    return ((2 * our_mean * true_mean + 0.01**2) * (2 * covariance + 0.03**2)) / (
-        (squares + 0.01**2) * (variances + 0.03**2)
-    )
+def errors_per_pixel(ours: Tensor, truth: Tensor) -> Tensor:
+    alike = FusedSSIMMap.apply(0.01**2, 0.03**2, ours[None].contiguous(), truth[None])
+    return 0.8 * (ours - truth).abs() + 0.2 * (1 - alike[0])
 
 
 def photo_loss(ours: Tensor, photo: FitPhoto) -> Tensor:
     ours = ours.permute(2, 0, 1)
     truth = torch.tensor(photo.picture, device=ours.device).permute(2, 0, 1) / 255
     if photo.mask is None:
-        errors = 0.8 * (ours - truth).abs() + 0.2 * (1 - similarity(ours, truth))
-        return errors.mean()
+        return errors_per_pixel(ours, truth).mean()
     inside = torch.tensor(photo.mask, device=ours.device)
-    ours, truth = ours * inside, truth * inside
-    errors = 0.8 * (ours - truth).abs() + 0.2 * (1 - similarity(ours, truth))
-    return errors[:, inside].mean()
+    return errors_per_pixel(ours * inside, truth * inside)[:, inside].mean()
 
 
 def drawn_values(splat: SplatTensors, rows: np.ndarray) -> dict[str, Tensor]:
@@ -396,7 +379,7 @@ class Fit:
                 print(
                     f"step {self.step:,} of {self.steps:,}: {len(self):,} splats, "
                     f"loss {loss.item():.4f}, "
-                    f"{(time.monotonic() - started) / 60:.1f} minutes",
+                    f"{time.monotonic() - started:.1f} seconds",
                     flush=True,
                 )
             if self.checkpoint is not None:

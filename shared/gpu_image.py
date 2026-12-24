@@ -1,6 +1,7 @@
 import modal
 
 GSPLAT_COMMIT = "512d366b67073d77ca099ede742683c165dfc23b"
+FUSED_SSIM_COMMIT = "a7c48d6dd7ac6dc39a7958c7c4452e0b10418f38"
 
 gpu_image = (
     modal.Image.from_registry("nvidia/cuda:13.0.3-devel-ubuntu24.04", add_python="3.13")
@@ -21,4 +22,9 @@ gpu_image = (
         f"git+https://github.com/nerfstudio-project/gsplat@{GSPLAT_COMMIT}"
     )
     .uv_pip_install("pillow==13.0.0")
+    .run_commands(
+        "CC=gcc CXX=g++ CUDA_ARCHITECTURES='75;80;90' "
+        "python -m pip install --no-build-isolation "
+        f"git+https://github.com/rahul-goel/fused-ssim@{FUSED_SSIM_COMMIT}"
+    )
 )

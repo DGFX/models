@@ -18,6 +18,7 @@ check-fitting = "shared.check_fitting:main"
 check-test-scenes = "shared.check_test_scenes:main"
 copy-test-scenes = "shared.copy_test_scenes:main"
 evaluate = "shared.evaluate:main"
+fit-test-scenes = "shared.fit_test_scenes:main"
 check-evaluation = "shared.check_evaluation:main"
 modal-spend = "shared.spend:main"
 
@@ -47,6 +48,7 @@ extend-select = ["ANN"]
 [tool.ty.analysis]
 allowed-unresolved-imports = [
     "PIL.**",
+    "fused_ssim.**",
     "gsplat.**",
     "lpips.**",
     "playwright.**",
