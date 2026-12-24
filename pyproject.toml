@@ -14,6 +14,7 @@ check-cameras = "shared.check_cameras:main"
 check-on-modal = "shared.check_on_modal:main"
 check-jobs = "shared.check_jobs:main"
 modal-spend = "shared.spend:main"
+copy-scenes = "data.sources:main"
 
 [dependency-groups]
 data = [
