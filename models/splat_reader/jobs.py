@@ -326,7 +326,7 @@ COMMANDS: dict[str, Callable[[], Command]] = {
         "interruption-gpu", "ON_GPU", gpu="T4", memory_gib=16
     ),
     "tiny-batch": lambda: stand_ins_of("tiny batch", 2, gpu="T4"),
-    "one-scene": lambda: stand_ins_of("one scene", 3, gpu="A10", memory_gib=16),
+    "one-scene": lambda: stand_ins_of("one scene", 2, gpu="A10"),
 }
 
 

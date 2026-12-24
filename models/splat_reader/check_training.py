@@ -54,7 +54,7 @@ class Lesson:
 
 LESSONS = {
     "tiny batch": Lesson(2, 10, 4_000, 1_000, (0.05, 5, 5, 3, 5, 5, 1)),
-    "one scene": Lesson(1, 1, 200_000, 1_500, (0.1, 5, 5, 3, 10, 10, 1)),
+    "one scene": Lesson(1, 1, 200_000, 1_100, (0.1, 5, 5, 3, 10, 10, 1)),
 }
 ON_CPU = Trial("cpu", TINY, "cpu", torch.float32, 40, 16_000, 27, 5)
 ON_GPU = Trial("cuda", READER, "cuda", torch.float16, 60, 200_000, 41, 3)
