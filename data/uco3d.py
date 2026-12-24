@@ -263,11 +263,12 @@ def list_objects() -> list[ChosenObject]:
     return mix(ChosenObject(*row[:2], bool(row[2]), bool(row[3])) for row in rows)
 
 
-def read_splat(read: Callable[[str], bytes]) -> tuple[Splat, NDArray[np.bool]]:
-    """Unpacks a splat that gsplat 1.3.0 has stored as pictures.
+def read_arrays(content: bytes) -> Mapping[str, NDArray]:
+    return np.load(BytesIO(content), allow_pickle=False)
 
-    The second value says which splats belong to the object.
-    """
+
+def read_splat(read: Callable[[str], bytes]) -> Splat:
+    """Unpacks a splat that gsplat 1.3.0 has stored as pictures."""
     meta = json.loads(read("meta.json"))
     count = meta["means"]["shape"][0]
 
@@ -289,25 +290,21 @@ def read_splat(read: Callable[[str], bytes]) -> tuple[Splat, NDArray[np.bool]]:
         # OpenCV returns blue, green, red and then the fourth channel.
         return channels[:, [2, 1, 0, 3][: channels.shape[1]]]
 
-    def read_arrays(name: str) -> Mapping[str, NDArray]:
-        return np.load(BytesIO(read(name)), allow_pickle=False)
-
     means = read_picture("means_u").astype(np.uint16) << 8 | read_picture("means_l")
     logarithms = scale("means", means, 65535)
-    higher_terms = read_arrays("shN.npz")
+    higher_terms = read_arrays(read("shN.npz"))
     clusters = scale(
         "shN", higher_terms["centroids"], 2 ** meta["shN"]["quantization"] - 1
     )
     view_colour = clusters[higher_terms["labels"]].reshape(count, -1, 3)
     base_colour = scale("sh0", read_picture("sh0"), 255)
-    splat = build_splat(
+    return build_splat(
         positions=np.sign(logarithms) * np.expm1(np.abs(logarithms)),
         log_sizes=scale("scales", read_picture("scales"), 255),
         rotations=scale("quats", read_picture("quats"), 255),
         opacity_logits=scale("opacities", read_picture("opacities"), 255),
         harmonics=np.concatenate([base_colour[:, None], view_colour], axis=1),
     )
-    return splat, read_arrays("fg_mask.npz")["arr"].reshape(count) > 0.5
 
 
 @dataclass(frozen=True, eq=False)
@@ -469,15 +466,24 @@ def find_painted_patch(photo: NDArray) -> Box | None:
 
 
 def draw_left_out(name: str, photo: NDArray, patch: Box) -> NDArray:
-    """Makes a small picture with a frame around the patch."""
-    height, width = photo.shape[:2]
-    shrink = LEFT_OUT_PIXELS / max(height, width)
-    small = cv2.resize(photo, None, fx=shrink, fy=shrink, interpolation=cv2.INTER_AREA)
-    left, top, patch_width, patch_height = (round(side * shrink) for side in patch)
-    corner = left + patch_width + 2, top + patch_height + 2
-    cv2.rectangle(small, (left - 3, top - 3), corner, (0, 0, 255), 1)
-    tile = np.zeros((LEFT_OUT_PIXELS + 16, LEFT_OUT_PIXELS, 3), np.uint8)
-    tile[: small.shape[0], : small.shape[1]] = small
+    """Shows the photo with a frame around the patch, and the patch from close up."""
+    left, top, patch_width, patch_height = patch
+    margin = max(patch_width, patch_height) // 2
+    close_up = photo[
+        max(0, top - margin) : top + patch_height + margin,
+        max(0, left - margin) : left + patch_width + margin,
+    ]
+    framed = photo.copy()
+    corner = left + patch_width, top + patch_height
+    thickness = max(photo.shape) // LEFT_OUT_PIXELS + 1
+    cv2.rectangle(framed, (left, top), corner, (0, 0, 255), thickness)
+    tile = np.zeros((LEFT_OUT_PIXELS + 16, 2 * LEFT_OUT_PIXELS, 3), np.uint8)
+    for start, picture in ((0, framed), (LEFT_OUT_PIXELS, close_up)):
+        scale = LEFT_OUT_PIXELS / max(picture.shape[:2])
+        small = cv2.resize(
+            picture, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA
+        )
+        tile[: small.shape[0], start : start + small.shape[1]] = small
     bottom = 2, LEFT_OUT_PIXELS + 12
     cv2.putText(tile, name, bottom, cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255,) * 3)
     return tile
@@ -489,7 +495,7 @@ def save_left_out(name: str, pictures: Sequence[NDArray], photo_count: int) -> N
     if len(pictures) > photo_count / 2:
         folder /= "more_than_half"
     folder.mkdir(parents=True, exist_ok=True)
-    columns = 10
+    columns = 5
     empty = [np.zeros_like(pictures[0])] * (-len(pictures) % columns)
     tiles = [*pictures, *empty]
     rows = [
@@ -506,9 +512,13 @@ def write_object(name: str, writer: SceneWriter) -> SceneFacts:
     )
     folder = f"{scene['super_category']}/{scene['category']}/{name}"
     splats = open_part("gaussian_splats", scene["splat_part"])
-    writer.write_splat(
-        *read_splat(lambda file: splats.read(f"{folder}/gaussian_splats/{file}"))
-    )
+    splat = read_splat(lambda file: splats.read(f"{folder}/gaussian_splats/{file}"))
+    # About one object in seven comes without the file that marks its own splats.
+    marks = f"{folder}/gaussian_splats/fg_mask.npz"
+    is_object = None
+    if marks in splats.members:
+        is_object = read_arrays(splats.read(marks))["arr"].reshape(-1) > 0.5
+    writer.write_splat(splat, is_object)
     cameras = [parse_camera(frame) for frame in frames]
     write_cameras(writer.folder / "sparse/all", cameras)
 
@@ -541,6 +551,8 @@ def write_object(name: str, writer: SceneWriter) -> SceneFacts:
             )
 
     notes = [f"uCO3D calls this kind {scene['category']}"]
+    if is_object is None:
+        notes.append("the source does not say which splats belong to the object")
     if left_out:
         save_left_out(name, left_out, len(left_out) + len(writer.cameras))
         notes.append(f"{len(left_out)} photos with a painted patch are left out")
@@ -599,9 +611,9 @@ def main(first: int | None) -> None:
     for group, count in sorted(counts.items()):
         print(f"{count:5} {', '.join(group)}")
     expected = {
-        scene.name: Expected(seconds=22, bytes=76e6)
+        scene.name: Expected(seconds=19, bytes=78e6)
         if scene.has_photos
-        else Expected(seconds=5, bytes=58e6)
+        else Expected(seconds=4, bytes=59e6)
         for scene in objects
     }
     copy_scenes("uco3d", copy_object, expected, MACHINE, first)
