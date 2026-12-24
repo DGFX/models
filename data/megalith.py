@@ -1,5 +1,5 @@
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from io import BytesIO
@@ -125,15 +125,15 @@ def choose_candidates(count: int) -> dict[str, list[dict]]:
     raise ValueError({theme: len(rows) for theme, rows in candidates.items()})
 
 
-def find_size(row: dict) -> int | None:
-    """Returns nothing when the photo is gone or is not the one in the list."""
+def find_size(row: dict) -> int | str:
+    """Returns the bytes of a photo, or why it cannot be used."""
     response = session.head(row["url"], timeout=60)
     if response.status_code in (403, 404):
-        return None
+        return "gone"
     response.raise_for_status()
     # The bucket gives the md5 of a file as its tag.
     if response.headers["ETag"].strip('"') != row["hash"]:
-        return None
+        return "not the file of the list"
     return int(response.headers["Content-Length"])
 
 
@@ -143,14 +143,14 @@ def list_photos() -> dict[Photo, Expected]:
     """Returns the wanted photos, the themes in turn."""
     candidates = choose_candidates(PHOTOS_PER_THEME * 4 // 3)
     photos = defaultdict(list)
-    passed_over = 0
+    passed_over = Counter[str]()
     with ThreadPoolExecutor(32) as threads:
         for theme, rows in candidates.items():
             for row, size in zip(rows, threads.map(find_size, rows), strict=True):
                 if len(photos[theme]) == PHOTOS_PER_THEME:
                     break
-                if size is None:
-                    passed_over += 1
+                if isinstance(size, str):
+                    passed_over[size] += 1
                 else:
                     photo = Photo(
                         name=row["id"],
@@ -161,7 +161,7 @@ def list_photos() -> dict[Photo, Expected]:
                         aesthetic_score=row["aesthetic_score"],
                     )
                     photos[theme].append(photo)
-    print(f"passed over {passed_over} photos: gone, or not the file of the list")
+    print(f"photos that were passed over: {dict(passed_over)}")
     in_turn = chain.from_iterable(zip(*photos.values(), strict=True))
     # Measured on 49 photos. A copy has 1,024 px, whatever the size of the original.
     return dict.fromkeys(in_turn, Expected(seconds=2, bytes=0.35e6))

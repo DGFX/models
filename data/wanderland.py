@@ -196,6 +196,7 @@ def only_left(names: Collection[str]) -> list[str]:
 
 
 def do_right_photos_fit(
+    scene: str,
     photos: Mapping[str, NDArray[np.uint8]],
     cameras: Mapping[str, Camera],
     points: tuple[NDArray[np.float32], NDArray[np.uint8]],
@@ -213,7 +214,7 @@ def do_right_photos_fit(
 
     left = measure(only_left(photos))
     right = measure(set(photos) - set(only_left(photos)))
-    print(f"shift of the left photos {left}, of the right photos {right}")
+    print(f"{scene}: shift of the left photos {left}, of the right photos {right}")
     return all(
         shift is not None and shift <= (left[part] or 0) + ALLOWED_SHIFT
         for part, shift in right.items()
@@ -273,7 +274,7 @@ def write_recording(scene: str, writer: SceneWriter) -> SceneFacts:
             photos[name] = correction.correct_photo(photos[name])
             masks[name] = correction.correct_mask(masks[name])
     has_right = do_right_photos_fit(
-        {name: photos[name] for name in roles}, cameras, points
+        scene, {name: photos[name] for name in roles}, cameras, points
     )
     if not has_right:
         roles = roles_of_left
