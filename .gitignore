@@ -21,6 +21,7 @@ node_modules/
 !/data/*.py
 !/data/DATASETS.md
 !/data/scenes.csv
+!/data/test-scenes.json
 
 # Weights
 *.bin

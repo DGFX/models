@@ -10,8 +10,8 @@ Read this first after a restart. There is one row per piece of work, in the orde
 | Work | State | Branch | Next step | Limit (USD) | Spent (USD) |
 |---|---|---|---|---|---|
 | setup | done | | None | 0 | 0 |
-| shared base | in progress | `base/shared` | Files, cameras and jobs on Modal work. Next: renderer, then the evaluation and the test set, then the fitting | 6 | 0.03 |
-| training scenes | in progress | `data/training-scenes` | Copy the sources to the Modal volume, check their cameras and fix the split into `train`, `val` and `locked`. Then our own fits of the same places in several qualities | 6 | 0 |
+| shared base | in progress | `base/shared` | Files, cameras, jobs on Modal and the 15 test scenes work. Next: renderer and evaluation, then the fitting and the splats of the test scenes | 6 | 0.03 |
+| training scenes | in progress | `data/training-scenes` | Copy the sources to the Modal volume, check their cameras and fix the split into `train`, `val` and `locked`. Then our own fits of the same places in several qualities | 7 | 0 |
 | test app | in progress | `web/test-app` | First version with the compressor page. It runs the best public tool until our own model is ready. Then the brush | 1.5 | 0 |
 | splat reader | in progress | `model/splat-reader` | The network that several models share. It says for every splat from where it was photographed, how much it matters and whether it is broken. First the network and its labels on one scene, then a pilot, then the full training | 9 | 0 |
 | splat to dataset | in progress | `model/splat-to-dataset` | The camera picker without training and the whole chain on four scenes. Then the trained picker | 9 | 0 |
