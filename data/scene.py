@@ -1,15 +1,27 @@
 """Writes and reads the files of a scene, see docs/training-scenes.md."""
 
-import struct
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal
 
 import cv2
 import numpy as np
+from numpy.lib.recfunctions import append_fields
 from numpy.typing import NDArray
-from scipy.spatial.transform import Rotation
+
+from shared.cameras import (
+    FEATURE,
+    POINT,
+    SIGHTING,
+    Camera,
+    Lens,
+    Photo,
+    Reconstruction,
+    quaternion_of,
+    write_colmap,
+)
+from shared.splats import Splat, read_ply_header, write_ply
 
 LONGEST_SIDE = 1024
 JPEG_OPTIONS = (
@@ -24,28 +36,6 @@ DEPTH_OPTIONS = (
     cv2.IMWRITE_TIFF_PREDICTOR,
     cv2.IMWRITE_TIFF_PREDICTOR_FLOATINGPOINT,
 )
-COLMAP_SIMPLE_PINHOLE = 0
-COLMAP_PINHOLE = 1
-
-
-@dataclass(frozen=True)
-class Lens:
-    """A pinhole in pixels. The corner of the first pixel is 0, 0, as in COLMAP."""
-
-    width: int
-    height: int
-    fx: float
-    fy: float
-    cx: float
-    cy: float
-
-
-@dataclass(frozen=True)
-class Camera:
-    """`world_to_camera` is 3 x 4 or 4 x 4, with x right, y down and z forward."""
-
-    lens: Lens
-    world_to_camera: NDArray[np.floating]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -119,15 +109,16 @@ class SceneWriter:
         """Writes one photo with everything that belongs to it.
 
         `photo` is the content of a picture file, or pixels as blue, green, red.
-        `camera` belongs to the photo as given, before it is made smaller.
+        `camera` belongs to the photo as given, before it is made smaller. It is
+        written with the name of the photo.
         `mask` is true where it is white. `depth` is 0 where it has no value.
         """
         if not name.endswith(".jpg"):
             raise ValueError(f"{name}: the name of a photo ends with .jpg")
         pixels = decode_photo(name, photo) if isinstance(photo, bytes) else photo
         height, width = pixels.shape[:2]
-        if camera and (camera.lens.width, camera.lens.height) != (width, height):
-            raise ValueError(f"{name}: {width} x {height} px, but {camera.lens}")
+        if camera and (camera.width, camera.height) != (width, height):
+            raise ValueError(f"{name}: {width} x {height} px, but {camera}")
 
         shrink = LONGEST_SIDE / max(width, height)
         if shrink < 1:
@@ -145,18 +136,8 @@ class SceneWriter:
 
         new_height, new_width = pixels.shape[:2]
         if camera:
-            x_scale = new_width / width
-            y_scale = new_height / height
-            lens = replace(
-                camera.lens,
-                width=new_width,
-                height=new_height,
-                fx=camera.lens.fx * x_scale,
-                fy=camera.lens.fy * y_scale,
-                cx=camera.lens.cx * x_scale,
-                cy=camera.lens.cy * y_scale,
-            )
-            self.cameras[name] = replace(camera, lens=lens)
+            fitting = camera.resized(new_width, new_height)
+            self.cameras[name] = replace(fitting, name=name)
         if mask is not None:
             white = cv2.resize(
                 mask.astype(np.uint8) * 255,
@@ -176,156 +157,45 @@ class SceneWriter:
         self, positions: NDArray[np.floating], colours: NDArray[np.uint8]
     ) -> None:
         """`colours` are red, green, blue."""
-        write_ply(
-            self.folder / "points.ply",
-            {
-                **dict(zip("xyz", positions.T, strict=True)),
-                **dict(zip(("red", "green", "blue"), colours.T, strict=True)),
-            },
-        )
+        places = [(name, "<f4") for name in "xyz"]
+        channels = [(name, "u1") for name in ("red", "green", "blue")]
+        table = np.empty(len(positions), np.dtype(places + channels))
+        columns = [*positions.T, *colours.T]
+        for (name, _), column in zip(places + channels, columns, strict=True):
+            table[name] = column
+        write_ply(self.folder / "points.ply", Splat(table))
 
     def write_splat(
-        self,
-        *,
-        positions: NDArray[np.floating],
-        sh0: NDArray[np.floating],
-        sh_rest: NDArray[np.floating],
-        opacities: NDArray[np.floating],
-        scales: NDArray[np.floating],
-        rotations: NDArray[np.floating],
-        is_object: NDArray[np.bool] | None = None,
+        self, splat: Splat, is_object: NDArray[np.bool] | None = None
     ) -> None:
-        """All values are as in a trained splat file: opacities before the sigmoid,
-        scales as logarithms, rotations with w first, and `sh_rest` with one row per
-        splat that holds all values of red, then green, then blue.
-        """
-        columns = {
-            **dict(zip("xyz", positions.T, strict=True)),
-            **{f"f_dc_{i}": column for i, column in enumerate(sh0.T)},
-            **{f"f_rest_{i}": column for i, column in enumerate(sh_rest.T)},
-            "opacity": opacities,
-            **{f"scale_{i}": column for i, column in enumerate(scales.T)},
-            **{f"rot_{i}": column for i, column in enumerate(rotations.T)},
-        }
         if is_object is not None:
-            columns["object"] = is_object.astype(np.uint8)
-        write_ply(self.folder / "splat.ply", columns)
-
-
-def write_ply(path: Path, columns: Mapping[str, NDArray]) -> None:
-    types = {
-        name: "u1" if column.dtype == np.uint8 else "<f4"
-        for name, column in columns.items()
-    }
-    vertices = np.empty(
-        len(next(iter(columns.values()))), np.dtype(list(types.items()))
-    )
-    for name, column in columns.items():
-        vertices[name] = column
-    properties = [
-        f"property {'uchar' if kind == 'u1' else 'float'} {name}"
-        for name, kind in types.items()
-    ]
-    header = [
-        "ply",
-        "format binary_little_endian 1.0",
-        f"element vertex {len(vertices)}",
-        *properties,
-        "end_header\n",
-    ]
-    with path.open("wb") as output:
-        output.write("\n".join(header).encode())
-        output.write(vertices.data)
+            flags = is_object.astype(np.uint8)
+            splat = replace(
+                splat,
+                table=append_fields(splat.table, "object", flags, usemask=False),
+            )
+        write_ply(self.folder / "splat.ply", splat)
 
 
 def count_vertices(path: Path) -> int:
-    if not path.exists():
-        return 0
-    with path.open("rb") as ply:
-        for line in ply:
-            if line.startswith(b"element vertex"):
-                return int(line.split()[2])
-            if line.startswith(b"end_header"):
-                break
-    raise ValueError(f"{path} has no vertices")
+    return read_ply_header(path).elements[0].count if path.exists() else 0
 
 
-def write_cameras(folder: Path, cameras: Mapping[str, Camera]) -> None:
-    """Writes a binary COLMAP model. `cameras` are by the name of the photo."""
+def write_cameras(folder: Path, cameras: Iterable[Camera]) -> None:
+    """Writes a binary COLMAP model without points, with the photos in order."""
     lens_ids: dict[Lens, int] = {}
-    images = []
-    for image_id, (name, camera) in enumerate(sorted(cameras.items()), start=1):
-        lens_id = lens_ids.setdefault(camera.lens, len(lens_ids) + 1)
-        rotation = Rotation.from_matrix(camera.world_to_camera[:3, :3])
-        images.append(
-            struct.pack(
-                "<i7di",
-                image_id,
-                *rotation.as_quat(canonical=True, scalar_first=True),
-                *camera.world_to_camera[:3, 3],
-                lens_id,
-            )
-            + name.encode()
-            + b"\0"
-            + struct.pack("<Q", 0)
+    photos = {}
+    by_name = sorted(cameras, key=lambda camera: camera.name)
+    for photo_id, camera in enumerate(by_name, start=1):
+        numbers = (*camera.focal, *camera.centre)
+        lens = Lens("PINHOLE", camera.width, camera.height, numbers)
+        photos[photo_id] = Photo(
+            name=camera.name,
+            lens=lens_ids.setdefault(lens, len(lens_ids) + 1),
+            rotation=quaternion_of(camera.world_to_camera[:3, :3]),
+            translation=tuple(camera.world_to_camera[:3, 3].tolist()),
+            features=np.zeros(0, FEATURE),
         )
-    lenses = [
-        struct.pack(
-            "<2i2Q4d",
-            lens_id,
-            COLMAP_PINHOLE,
-            lens.width,
-            lens.height,
-            lens.fx,
-            lens.fy,
-            lens.cx,
-            lens.cy,
-        )
-        for lens, lens_id in lens_ids.items()
-    ]
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "cameras.bin").write_bytes(
-        struct.pack("<Q", len(lenses)) + b"".join(lenses)
-    )
-    (folder / "images.bin").write_bytes(
-        struct.pack("<Q", len(images)) + b"".join(images)
-    )
-    (folder / "points3D.bin").write_bytes(struct.pack("<Q", 0))
-
-
-def read_cameras(folder: Path) -> dict[str, Camera]:
-    """Reads a binary COLMAP model without its points."""
-    content = (folder / "cameras.bin").read_bytes()
-    (lens_count,) = struct.unpack_from("<Q", content)
-    position = 8
-    lenses = {}
-    for _ in range(lens_count):
-        lens_id, model, width, height = struct.unpack_from("<2i2Q", content, position)
-        position += 24
-        if model == COLMAP_PINHOLE:
-            fx, fy, cx, cy = struct.unpack_from("<4d", content, position)
-            position += 32
-        elif model == COLMAP_SIMPLE_PINHOLE:
-            fx, cx, cy = struct.unpack_from("<3d", content, position)
-            fy = fx
-            position += 24
-        else:
-            raise ValueError(f"{folder}: camera model {model} is not a pinhole")
-        lenses[lens_id] = Lens(width, height, fx, fy, cx, cy)
-
-    content = (folder / "images.bin").read_bytes()
-    (image_count,) = struct.unpack_from("<Q", content)
-    position = 8
-    cameras = {}
-    for _ in range(image_count):
-        _, *pose, lens_id = struct.unpack_from("<i7di", content, position)
-        name_end = content.index(b"\0", position + 64)
-        name = content[position + 64 : name_end].decode()
-        (point_count,) = struct.unpack_from("<Q", content, name_end + 1)
-        position = name_end + 9 + point_count * 24
-        world_to_camera = np.eye(4)
-        rotation = Rotation.from_quat(pose[:4], scalar_first=True)
-        world_to_camera[:3, :3] = rotation.as_matrix()
-        world_to_camera[:3, 3] = pose[4:]
-        cameras[name] = Camera(lenses[lens_id], world_to_camera)
-    return cameras
+    lenses = {lens_id: lens for lens, lens_id in lens_ids.items()}
+    no_points = np.zeros(0, POINT), np.zeros(0, SIGHTING)
+    write_colmap(folder, Reconstruction(lenses, photos, *no_points))
