@@ -1,0 +1,263 @@
+"""Reads and checks the list of all training scenes, see docs/training-scenes.md."""
+
+import csv
+import sys
+from collections import defaultdict
+from collections.abc import Iterator, Mapping, Sequence
+from pathlib import Path
+
+SCENE_LIST = Path("data/scenes.csv")
+COUNTS = ("photos", "masks", "depth_maps", "splats", "points")
+COLUMNS = (
+    "source",
+    "scene",
+    "licence",
+    "kind",
+    "place",
+    "split",
+    *COUNTS,
+    "caption",
+    "defects",
+    "tier",
+    "photo_roles",
+)
+LICENCES = {
+    "blendedmvs": "CC BY 4.0",
+    "megalith": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "ppisp": "CC BY 4.0",
+    "splatpipe": "CC BY 4.0",
+    "tartanair": "CC BY 4.0",
+    "uco3d": "CC BY 4.0",
+    "wanderland": "Apache-2.0",
+}
+ALLOWED = {
+    "kind": ("object", "room", "building", "street", "nature", "single photo"),
+    "split": ("train", "val", "locked"),
+    "caption": ("yes", "no"),
+    "tier": ("", "showcase", "evaluation_ready", "training_ready"),
+    "photo_roles": ("", "known", "unknown"),
+}
+# Mip-NeRF 360, Eyeful Tower and Zip-NeRF, see "Test only" in data/DATASETS.md.
+TEST_SCENES = {
+    *("bicycle", "bonsai", "counter", "flowers", "garden", "kitchen", "room"),
+    *("stump", "treehill"),
+    *("apartment", "eyeful_room", "lounge_room", "meeting_room", "office1a"),
+    *("office1b", "office1c", "office2", "office_view1", "office_view2"),
+    *("playroom", "playroom_med", "raf_emptyroom", "raf_furnishedroom"),
+    *("riverview", "seating_area", "table", "vr_room", "workshop", "workshop2"),
+    *("alameda", "berlin", "london", "nyc"),
+}
+CAPTURES_WITHOUT_CAMERAS = (
+    "stones",
+    "roomy",
+    "video-construction",
+    "mtfconst",
+    "hallway-two",
+)
+WANDERLAND_TAGS_NOT_LOCKED = {
+    "nvs_split_assignment_error",
+    "nvs_missing_test_trajectory",
+    "pose_scale",
+    "bad_mask",
+}
+
+type Scene = Mapping[str, str]
+
+
+def read_scene_list() -> dict[int, dict[str, str]]:
+    """Returns the scenes by their line in the file."""
+    with SCENE_LIST.open(newline="") as table:
+        rows = csv.DictReader(table, strict=True)
+        if tuple(rows.fieldnames or ()) != COLUMNS:
+            sys.exit(f"{SCENE_LIST}: the first line has to be {','.join(COLUMNS)}")
+        scenes = {}
+        for scene in rows:
+            if None in scene or None in scene.values():
+                sys.exit(
+                    f"{SCENE_LIST} line {rows.line_num}: "
+                    f"this line does not have {len(COLUMNS)} columns"
+                )
+            scenes[rows.line_num] = scene
+        return scenes
+
+
+def defects_of(scene: Scene) -> set[str]:
+    return set(filter(None, scene["defects"].split("; ")))
+
+
+def name_of(scene: Scene) -> str:
+    return f"{scene['source']}/{scene['scene']}"
+
+
+def check_scene(scene: Scene) -> Iterator[str]:
+    """Checks what one row can tell on its own."""
+    source = scene["source"]
+    if source not in LICENCES:
+        yield f"the source {source!r} is not allowed, only {', '.join(LICENCES)}"
+    elif scene["licence"] != LICENCES[source]:
+        yield f"the licence is {scene['licence']!r} instead of {LICENCES[source]!r}"
+    if scene["scene"].lower() in TEST_SCENES:
+        yield "this is a test scene, and models never train on test scenes"
+    if not scene["scene"]:
+        yield "the scene has no name"
+    if not scene["place"]:
+        yield "the place is missing"
+    for column, allowed in ALLOWED.items():
+        if scene[column] not in allowed:
+            choice = ", ".join(value or "nothing" for value in allowed)
+            yield f"{column} is {scene[column]!r}, but only these are allowed: {choice}"
+    for column in COUNTS:
+        if not (scene[column].isascii() and scene[column].isdecimal()):
+            yield f"{column} is {scene[column]!r} instead of a number"
+    if (source, scene["split"], scene["photo_roles"]) == (
+        "wanderland",
+        "train",
+        "unknown",
+    ):
+        yield "the roles of its photos are unknown, so it cannot be in train"
+    if scene["split"] == "locked":
+        yield from check_locked_scene(scene)
+
+
+def check_locked_scene(scene: Scene) -> Iterator[str]:
+    match scene["source"]:
+        case "wanderland":
+            if scene["tier"] not in ("showcase", "evaluation_ready"):
+                yield (
+                    f"a locked Wanderland scene cannot have the tier {scene['tier']!r}"
+                )
+            for tag in sorted(defects_of(scene) & WANDERLAND_TAGS_NOT_LOCKED):
+                yield f"a locked Wanderland scene cannot have the tag {tag}"
+        case "splatpipe":
+            if scene["scene"].startswith(CAPTURES_WITHOUT_CAMERAS):
+                yield "a locked SplatPipe capture needs cameras, and this one has none"
+        case "tartanair":
+            if scene["kind"] != "room":
+                yield "a locked TartanAir world has to be indoors, so its kind is room"
+
+
+def check_each_scene_once(scenes: Mapping[int, Scene]) -> Iterator[str]:
+    first_lines: dict[str, int] = {}
+    for line, scene in scenes.items():
+        first_line = first_lines.setdefault(name_of(scene), line)
+        if first_line != line:
+            yield (
+                f"line {line}, {name_of(scene)}: "
+                f"this scene is already in line {first_line}"
+            )
+
+
+def check_places(scenes: Mapping[int, Scene]) -> Iterator[str]:
+    first_of_place: dict[str, tuple[int, Scene]] = {}
+    for line, scene in scenes.items():
+        if not scene["place"]:
+            continue
+        first_line, first = first_of_place.setdefault(scene["place"], (line, scene))
+        if scene["split"] != first["split"]:
+            yield (
+                f"line {line}, {name_of(scene)}: the split is {scene['split']!r}, but "
+                f"the place {scene['place']!r} has {first['split']!r} "
+                f"in line {first_line}"
+            )
+
+
+def check_numbers(scenes: Sequence[Scene]) -> Iterator[str]:
+    """Checks how many scenes each split has, see "Splits" in the docs."""
+
+    def select(source: str, *splits: str) -> list[Scene]:
+        return [
+            scene
+            for scene in scenes
+            if scene["source"] == source and scene["split"] in splits
+        ]
+
+    def places(selected: Sequence[Scene]) -> int:
+        return len({scene["place"] for scene in selected})
+
+    def tagged(selected: Sequence[Scene], tag: str) -> int:
+        return sum(tag in defects_of(scene) for scene in selected)
+
+    wanderland = select("wanderland", "locked")
+    wanderland_not_train = select("wanderland", "val", "locked")
+    splatpipe = select("splatpipe", "locked")
+    uco3d = select("uco3d", "locked")
+    tartanair = select("tartanair", "locked")
+    megalith_val = select("megalith", "val")
+    for name, count, wanted in (
+        ("locked Wanderland scenes", len(wanderland), 20),
+        ("locked SplatPipe captures", len(splatpipe), 4),
+        ("locked uCO3D objects", len(uco3d), 100),
+        ("kinds of locked uCO3D objects", places(uco3d), 5),
+        ("locked BlendedMVS places", places(select("blendedmvs", "locked")), 6),
+        ("locked TartanAir worlds", places(tartanair), 2),
+        ("locked PPISP scenes", len(select("ppisp", "locked")), 0),
+        ("locked Megalith photos", len(select("megalith", "locked")), 100),
+        ("Megalith photos in val", len(megalith_val), 100),
+    ):
+        if count != wanted:
+            yield f"there are {count} {name} instead of {wanted}"
+
+    rooms = sum(scene["kind"] == "room" for scene in splatpipe)
+    untagged = sum(not defects_of(scene) for scene in wanderland_not_train)
+    outside = "Wanderland scenes outside train"
+    for name, count, least in (
+        (
+            "locked Wanderland scenes with the tag floaters",
+            tagged(wanderland, "floaters"),
+            6,
+        ),
+        ("locked Wanderland scenes with the tag holes", tagged(wanderland, "holes"), 4),
+        (
+            f"{outside} with the tag floaters",
+            tagged(wanderland_not_train, "floaters"),
+            35,
+        ),
+        (f"{outside} with the tag holes", tagged(wanderland_not_train, "holes"), 20),
+        (f"{outside} without a tag", untagged, 35),
+        ("rooms among the locked SplatPipe captures", rooms, 3),
+    ):
+        if count < least:
+            yield f"there are only {count} {name}, but at least {least} are needed"
+
+    paths_of_world = defaultdict[str, int](int)
+    for scene in tartanair:
+        paths_of_world[scene["place"]] += 1
+    for world, paths in paths_of_world.items():
+        if paths != 2:
+            yield f"the locked TartanAir world {world!r} has {paths} paths instead of 2"
+
+    # "About" in the request: 10 % more or less for Wanderland, 8 to 12 % for val.
+    train = len(select("wanderland", "train"))
+    if not 144 <= train <= 176:
+        yield f"there are {train} Wanderland scenes in train instead of about 160"
+    others = [
+        scene for scene in scenes if scene["source"] not in ("wanderland", "megalith")
+    ]
+    val = sum(scene["split"] == "val" for scene in others)
+    if not 0.08 * len(others) <= val <= 0.12 * len(others):
+        yield (
+            f"{val} of the {len(others)} scenes that are not from Wanderland or "
+            "Megalith are in val instead of about one in ten"
+        )
+
+
+def main() -> None:
+    if not SCENE_LIST.exists():
+        print(f"{SCENE_LIST} does not exist yet, so there is nothing to check")
+        return
+    scenes = read_scene_list()
+    problems = [
+        f"line {line}, {name_of(scene)}: {problem}"
+        for line, scene in scenes.items()
+        for problem in check_scene(scene)
+    ]
+    problems += check_each_scene_once(scenes)
+    problems += check_places(scenes)
+    problems += check_numbers(list(scenes.values()))
+    if problems:
+        sys.exit("\n".join(f"{SCENE_LIST}: {problem}" for problem in problems))
+    print(f"{SCENE_LIST}: {len(scenes)} scenes, no problem found")
+
+
+if __name__ == "__main__":
+    main()
