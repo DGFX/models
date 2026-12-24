@@ -86,6 +86,7 @@ Every program draws the same file a little differently, so a number without its 
 - Train with `classic` or `antialiased` and note it in the file with `splat.with_drawing("antialiased")`.
 - Judge with `web-viewer` what people will see in the browser.
 - Compare two methods only when both were drawn with the same setting.
+- A splat that comes too near to the camera is not drawn. `classic` drops it below a distance of 0.01, `web-viewer` below 0.1, `antialiased` and `converter` below 0.2, all in units of the scene. In a very small scan, 0.2 can cut something off that `classic` still draws.
 - The antialiased mark is a comment in a PLY and a bit in an `.spz`. Brush, Postshot and the converter use it, and we read and write it too. Radix 0.0.2 sets the bit in every `.spz` it writes, however the splat was trained. For such a file `as-trained` can be wrong.
 
 How far the settings are apart, as PSNR in dB at 1280 x 960. A higher number means that they are closer:
@@ -115,6 +116,40 @@ What a setting costs, for 932,560 splats at 1280 x 960 on a T4:
 ![Two scans drawn by the converter, by Radix and by us, with the differences](renderer-check.webp)
 
 Scans: `hornedlizard` and `racoonfamily` from the [spz repository](https://github.com/nianticlabs/spz) of Niantic Labs, MIT.
+
+## Fitting
+
+`Fit` turns photos with cameras into a splat. It trains with gsplat on an NVIDIA GPU, in the image `gpu_image`.
+
+```python
+from pathlib import Path
+
+from shared.fitting import Fit, read_photos, splat_from_points
+from shared.splats import write_ply
+
+photos = read_photos(scene.photos, scene.cameras)
+start = splat_from_points(scene.points["position"], scene.points["colour"], 1_000_000)
+fit = Fit(photos, start, steps=15_000, max_splats=1_000_000)
+fit.train()
+write_ply(Path("garden.ply"), fit.splat())
+```
+
+| Argument | What it is |
+|---|---|
+| `photos` | a list of `FitPhoto(picture, camera)`. The picture has 8 bits per colour and the size of its camera. Two more fields are optional: `weight`, where a photo with 2 counts twice as much as one with 1, and `mask`, which is true for the pixels that count |
+| `start` | the splats to start from. `splat_from_points` makes them from 3D points with colours. A finished splat works too |
+| `steps` | how long to train. The learning rates and the growth of the number of splats stretch with it. The default is 30,000, as in the published results |
+| `max_splats` | the most splats that the result may have. Without it the number grows by the published rule, and nobody knows the end beforehand |
+| `frozen` | one true or false per splat of `start`. Frozen splats stay the same bit for bit |
+| `trained` | the values that may change: `positions`, `sizes`, `rotations`, `opacities` and `harmonics`, which are the colours. The default is all of them |
+| `checkpoint` | a `Checkpoint` from `shared/modal_jobs.py`. The fit saves itself there, and after a stop the same call goes on from there |
+
+- **To add splats beside others that must not change,** hand over all splats as `start`, mark the others as `frozen` and set `max_splats`. The frozen ones come first in the result, in their old order and with all their extra values.
+- **To train only some values,** name them in `trained`, for example `["harmonics"]`. Then no splat is added, removed or moved to another row, and all other values stay the same bit for bit.
+- The fit draws with the setting of `start`, which is `classic` or `antialiased`, and notes it in the result. For the second one, hand over `start.with_drawing("antialiased")`.
+- The scale of the scene does not matter. The routine takes it from the places of the cameras.
+- If there are no points, start from random places in the scene, as `random_start` in `shared/check_fitting.py` does.
+- Input that cannot work ends in a `FitError` with one sentence.
 
 ## Test scenes
 
@@ -307,6 +342,7 @@ Each command compares our code with something from outside and prints one line p
 | `uv run check-cameras` | camera files of two real scenes, written by COLMAP and Nerfstudio | here |
 | `uv run check-on-modal` | the same two checks, and COLMAP itself reading our files | Modal, less than 0.02 USD |
 | `uv run check-renderer` | answers known by hand, pictures drawn by the official converter and by the web viewer Radix, two real scans | Modal, less than 0.10 USD |
+| `uv run check-fitting` | the loss of gsplat's own trainer, a made-up scene that is known exactly, frozen splats and values bit for bit, a fit that stops and goes on | Modal, less than 0.03 USD |
 | `uv run check-test-scenes` | the committed checksums of all test scenes, the held-out photos that the sources name, a scene damaged on purpose, training code that asks for a test scene | Modal, less than 0.02 USD |
 | `uv run check-evaluation` | torchmetrics as gsplat uses it, scikit-image, answers known by hand, and the whole command on real photos | Modal, less than 0.05 USD |
 | `uv run check-jobs` | a run that dies, a run that never ends, runs above the limits | Modal, less than 0.01 USD |

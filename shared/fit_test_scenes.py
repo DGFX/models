@@ -346,7 +346,7 @@ def main() -> None:
     fitting = tasks.add_parser("fit", help="fit scenes and keep the splats")
     fitting.add_argument("method", choices=[*GSPLAT_RECIPES, "large"])
     fitting.add_argument("scenes", nargs="*", help="all scenes when none is named")
-    fitting.add_argument("--gpu", default="A10")
+    fitting.add_argument("--gpu", help="L4 for `large`, L40S for the other methods")
     comparing = tasks.add_parser("compare", help="draw and measure finished fits")
     comparing.add_argument("output", type=Path, help="the local folder for the result")
     comparing.add_argument("methods", nargs="+", help="the first one counts as ours")
@@ -357,7 +357,8 @@ def main() -> None:
     names = options.scenes or list(read_scene_list()["scenes"])
     match options.task:
         case "fit":
-            fit_scenes(options.method, names, options.gpu)
+            card = "L4" if options.method == "large" else "L40S"
+            fit_scenes(options.method, names, options.gpu or card)
         case "compare":
             compare(options.output, options.methods, names)
         case "publish":

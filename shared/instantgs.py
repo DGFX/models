@@ -106,10 +106,11 @@ def fit_with_instantgs(scene: TestScene, folder: Path, preset: str) -> InstantFi
             "scenes. Use shared/fitting.py."
         )
     write_photos_to_fit(scene, folder / "scene")
-    settings = settings_of_the_authors(scene, preset)
+    whole_splats = ["--compact_box_mult", "1"]
     subprocess.run(
         [PYTHON, "-u", "train.py", "-s", folder / "scene", "-m", folder / "result"]
-        + settings,
+        + settings_of_the_authors(scene, preset)
+        + whole_splats,
         cwd=CODE,
         check=True,
     )

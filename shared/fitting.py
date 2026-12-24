@@ -12,9 +12,9 @@ from typing import Any, NamedTuple
 import numpy as np
 import torch
 from fused_ssim import FusedSSIMMap
-from gsplat.init_utils import knn_scale_init
 from gsplat.strategy import DefaultStrategy, MCMCStrategy, Strategy
 from PIL import Image
+from scipy.spatial import KDTree
 from torch import Tensor
 
 from shared.cameras import Camera
@@ -94,13 +94,13 @@ def splat_from_points(
     if count < 4:
         raise FitError(f"A fit needs at least 4 points to start from, not {count}.")
     opacity, share_of_gap = (0.1, 1) if max_splats is None else (0.5, 0.1)
-    places = torch.from_numpy(positions.astype(np.float32)).cuda()
-    log_sizes = knn_scale_init(places).cpu().numpy() + math.log(share_of_gap)
+    distances, _ = KDTree(positions).query(positions, k=4, workers=-1)
+    gaps = np.sqrt((distances[:, 1:] ** 2).mean(axis=1)).clip(min=1e-7)
     harmonics = np.zeros((count, 16, 3))
     harmonics[:, 0] = (colours / 255 - 0.5) / FLAT_WAVE
     return build_splat(
         positions,
-        np.repeat(log_sizes[:, None], 3, axis=1),
+        np.repeat(np.log(share_of_gap * gaps)[:, None], 3, axis=1),
         random.random((count, 4)),
         np.full(count, math.log(opacity / (1 - opacity))),
         harmonics,

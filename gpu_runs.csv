@@ -61,3 +61,23 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,L4,0.0310,0.0273,dgfx-models-fit-short-1224-092057: short fits of 1 test scenes
 2026-12-24,shared base,A10,0.0394,0.0176,dgfx-models-fit-short-1224-092100: short fits of 1 test scenes
 2026-12-24,shared base,L40S,0.0727,0.0154,dgfx-models-fit-short-1224-092103: short fits of 1 test scenes
+2026-12-24,shared base,T4,0.0582,0.0215,dgfx-models-check-fitting-1224-092719: the checks of the fitting routine
+2026-12-24,shared base,L40S,0.5088,0.2619,dgfx-models-fit-reference-1224-092722: reference fits of 2 test scenes
+2026-12-24,shared base,L4,0.0747,0.0264,dgfx-models-fit-large-1224-092723: large fits of 2 test scenes
+2026-12-24,shared base,L40S,1.1630,0.9112,dgfx-models-fit-published-1224-092726: published fits of 2 test scenes
+2026-12-24,shared base,L4,0.0310,0.0146,dgfx-models-fit-short-1224-093058: short fits of 1 test scenes
+2026-12-24,shared base,A10,0.0394,0.0127,dgfx-models-fit-short-1224-093101: short fits of 1 test scenes
+2026-12-24,shared base,L40S,0.0727,0.1211,dgfx-models-fit-short-1224-093104: short fits of 1 test scenes
+2026-12-24,shared base,T4,0.0358,0.0099,dgfx-models-draw-test-scenes-1224-093349: draws the held-out views of 2 test scenes
+2026-12-24,shared base,T4,0.0528,0.0196,dgfx-models-evaluate-1224-093506: measures 106 pictures
+2026-12-24,shared base,L40S,0.0727,0.0140,dgfx-models-fit-short-1224-093539: short fits of 1 test scenes
+2026-12-24,shared base,L40S,0.1090,0.1212,dgfx-models-time-parts-1224-093600: times the parts of a fit outside the training
+2026-12-24,shared base,L4,0.0934,0.0438,"dgfx-models-try-instantgs-cut-1224-094131: measures InstantGS with its own renderer, with and without cut edges"
+2026-12-24,shared base,L4,0.0934,0.0545,"dgfx-models-try-instantgs-cut-1224-094359: measures InstantGS with its own renderer, with and without cut edges"
+2026-12-24,shared base,CPU,0.0084,0.0012,dgfx-models-time-cold-reads-1224-094811: times how fast photos come from a volume the first time
+2026-12-24,shared base,T4,0.0582,0.0167,dgfx-models-check-fitting-1224-094946: the checks of the fitting routine
+2026-12-24,shared base,L4,0.1121,0.0543,dgfx-models-fit-large-1224-094951: large fits of 3 test scenes
+2026-12-24,shared base,T4,0.0582,0.0325,dgfx-models-pilot-spread-1224-095401: how far apart equal fits with a limit end
+2026-12-24,shared base,L4,0.2803,0.1642,dgfx-models-fit-large-1224-095411: large fits of 12 test scenes
+2026-12-24,shared base,T4,0.0578,0.0098,dgfx-models-draw-test-scenes-1224-095412: draws the held-out views of 2 test scenes
+2026-12-24,shared base,T4,0.0939,0.0340,dgfx-models-evaluate-1224-095535: measures 212 pictures

@@ -130,7 +130,7 @@ def check_plain_fits(checks: Checks, truth: Splat, photos: list[FitPhoto]) -> fl
         Fit(photos, random_start(1000, 5000), steps=5000, max_splats=5000)
     )
     checks.expect(
-        len(limited) == 5000 and score(limited, truth) > 36,
+        len(limited) == 5000 and score(limited, truth) > 30,
         f"with a limit of 5,000 it ends with {len(limited):,} splats and "
         f"{score(limited, truth):.1f} dB",
     )

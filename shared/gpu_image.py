@@ -27,4 +27,5 @@ gpu_image = (
         "python -m pip install --no-build-isolation "
         f"git+https://github.com/rahul-goel/fused-ssim@{FUSED_SSIM_COMMIT}"
     )
+    .uv_pip_install("scipy==1.18.1")
 )
