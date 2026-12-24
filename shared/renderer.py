@@ -7,6 +7,10 @@ import numpy as np
 import torch
 from gsplat import rasterization
 from gsplat.cuda._wrapper import (
+    fully_fused_projection,
+    isect_offset_encode,
+    isect_tiles,
+    rasterize_to_pixels,
     rasterize_top_contributing_gaussian_ids,
     spherical_harmonics,
 )
@@ -20,6 +24,8 @@ from shared.splats import POSITION, ROTATION, SIZE, Splat, SplatFileError
 
 AS_TRAINED = "as-trained"
 TILE = 8
+GSPLAT_TILE = 16
+WIDEST = 512 / math.sqrt(8)
 MAX_PIECE = 2**25
 
 
@@ -153,6 +159,22 @@ def world_to_camera(splat: SplatTensors, camera: Camera) -> Tensor:
     return splat.positions.new_tensor(camera.world_to_camera)
 
 
+def lens_of(splat: SplatTensors, camera: Camera) -> Tensor:
+    return splat.positions.new_tensor(
+        [
+            [camera.focal[0], 0, camera.centre[0]],
+            [0, camera.focal[1], camera.centre[1]],
+            [0, 0, 1],
+        ]
+    )
+
+
+def padded(values: Tensor) -> Tensor:
+    count = values.shape[1]
+    compiled = max(count, 3) if count <= 4 else 8 * math.ceil(count / 8)
+    return pad(values, (0, compiled - count))
+
+
 def draw_with_gsplat(
     splat: SplatTensors,
     camera: Camera,
@@ -162,21 +184,14 @@ def draw_with_gsplat(
     blur: float,
     near: float,
 ) -> Drawn:
-    lens = splat.positions.new_tensor(
-        [
-            [camera.focal[0], 0, camera.centre[0]],
-            [0, camera.focal[1], camera.centre[1]],
-            [0, 0, 1],
-        ]
-    )
     pictures, alphas, meta = rasterization(
         splat.positions,
         splat.rotations,
         splat.sizes,
         splat.opacities,
-        pad(values, (0, -values.shape[1] % 8)),
+        padded(values),
         world_to_camera(splat, camera)[None],
-        lens[None],
+        lens_of(splat, camera)[None],
         camera.width,
         camera.height,
         near_plane=near,
@@ -200,6 +215,78 @@ def draw_with_gsplat(
     )
     rows = pad(meta["gaussian_ids"], (0, 1), value=-1)[places[0].long()]
     return blended, rows, weights[0]
+
+
+def limit_sizes(inverses: Tensor, longest: float) -> Tensor:
+    xx, xy, yy = inverses.unbind(-1)
+    middle = (xx + yy) / 2
+    spread = (((xx - yy) / 2) ** 2 + xy**2).clamp(min=1e-12).sqrt()
+    long, short = middle - spread, middle + spread
+    new_long, new_short = (axis.clamp(min=1 / longest**2) for axis in (long, short))
+    stretch = (new_short - new_long) / (2 * spread)
+    rest = new_long - stretch * long
+    return torch.stack([stretch * xx + rest, stretch * xy, stretch * yy + rest], dim=-1)
+
+
+def draw_like_web_viewer(
+    splat: SplatTensors, camera: Camera, values: Tensor, strongest: int
+) -> Drawn:
+    size = (camera.width, camera.height)
+    opacities = splat.opacities.clamp(max=1)
+    radii, centres, _, inverses, kept = fully_fused_projection(
+        splat.positions,
+        None,
+        splat.rotations,
+        splat.sizes,
+        world_to_camera(splat, camera)[None],
+        lens_of(splat, camera)[None],
+        *size,
+        eps2d=0.3,
+        near_plane=0.1,
+        calc_compensations=True,
+        opacities=opacities,
+    )
+    half_size = centres.new_tensor(size) / 2
+    is_near = ((centres - half_size).abs() <= 1.4 * half_size).all(-1, keepdim=True)
+    distances = (splat.positions - splat.positions.new_tensor(camera.position)).norm(
+        dim=1
+    )
+    shapes = centres, limit_sizes(inverses, WIDEST), opacities * kept
+    columns, lines = (math.ceil(length / GSPLAT_TILE) for length in size)
+    _, places, rows = isect_tiles(
+        centres,
+        radii * is_near,
+        distances[None],
+        GSPLAT_TILE,
+        columns,
+        lines,
+        conics=shapes[1],
+        opacities=shapes[2],
+    )
+    lists = isect_offset_encode(places, 1, columns, lines), rows
+    pictures, alphas = zip(
+        *(
+            rasterize_to_pixels(
+                *shapes[:2],
+                padded(piece)[None],
+                shapes[2],
+                *size,
+                GSPLAT_TILE,
+                *lists,
+            )
+            for piece in values.split(32, dim=1)
+        ),
+        strict=True,
+    )
+    picture = torch.cat(pictures, dim=-1)[0, :, :, : values.shape[1]]
+    blended = torch.cat([picture, alphas[0][0]], dim=-1)
+    if strongest == 0:
+        nothing = (camera.height, camera.width, 0)
+        return blended, rows.new_empty(nothing), blended[..., :0]
+    chosen, weights = rasterize_top_contributing_gaussian_ids(
+        *shapes, *lists, *size, GSPLAT_TILE, strongest
+    )
+    return blended, chosen[0].long(), weights[0]
 
 
 def project(
@@ -239,7 +326,7 @@ def web_viewer_footprints(splat: SplatTensors, camera: Camera) -> Footprints:
     blurred = projection.ellipses.widened(0.3)
     opacities = splat.opacities[projection.rows].clamp(max=1)
     opacities = opacities * kept_light(projection.ellipses, blurred)
-    drawn = blurred.limited(512 / math.sqrt(8))
+    drawn = blurred.limited(WIDEST)
     half_size = opacities.new_tensor([camera.width, camera.height]) / 2
     is_near = (projection.centres - half_size).abs() <= 1.4 * half_size
     footprints = Footprints(
@@ -403,6 +490,7 @@ def draw_by_rule(
 DRAWINGS: dict[str, Callable[[SplatTensors, Camera, Tensor, int], Drawn]] = {
     "classic": partial(draw_with_gsplat, mode="classic", blur=0.3, near=0.01),
     "antialiased": partial(draw_with_gsplat, mode="antialiased", blur=0.1, near=0.2),
+    "web-viewer-fast": draw_like_web_viewer,
     "web-viewer": partial(
         draw_by_rule,
         find_footprints=web_viewer_footprints,
@@ -430,6 +518,24 @@ def seen_normals(splat: SplatTensors, eye: Tensor) -> Tensor:
     normals = axes[torch.arange(len(axes), device=axes.device), :, shortest]
     faces_away = ((eye - splat.positions) * normals).sum(1, True) < 0
     return torch.where(faces_away, -normals, normals)
+
+
+def blend(
+    splat: SplatTensors, camera: Camera, values: Tensor, drawing: str = AS_TRAINED
+) -> Tensor:
+    drawing = splat.trained_with if drawing == AS_TRAINED else drawing
+    return DRAWINGS[drawing](splat, camera, values, 0)[0]
+
+
+def render_colour(
+    splat: SplatTensors,
+    camera: Camera,
+    drawing: str = AS_TRAINED,
+    background: Sequence[float] = (0, 0, 0),
+) -> Tensor:
+    colours = seen_colours(splat, world_to_camera(splat, camera))
+    colour, alpha = blend(splat, camera, colours, drawing).split([3, 1], dim=-1)
+    return colour + (1 - alpha) * colour.new_tensor(background)
 
 
 def render(

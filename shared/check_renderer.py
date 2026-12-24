@@ -10,7 +10,7 @@ import urllib.request
 from collections.abc import Sequence
 from dataclasses import replace
 from io import BytesIO
-from itertools import combinations
+from itertools import combinations, product
 from pathlib import Path
 
 import modal
@@ -27,6 +27,7 @@ SAMPLES = (
     "467602e5fb483717f1b83a7cc3b63a11d1f1b6ab/samples"
 )
 SHEET = Path(__file__).with_name("renderer-check.webp")
+FAST_ENOUGH = 40
 
 app = modal.App()
 image = (
@@ -49,7 +50,14 @@ with image.imports():
     from playwright.sync_api import Route, sync_playwright
     from torch.nn.functional import pad
 
-    from shared.renderer import DRAWINGS, Rendering, SplatTensors, render, to_tensors
+    from shared.renderer import (
+        DRAWINGS,
+        Rendering,
+        SplatTensors,
+        render,
+        render_colour,
+        to_tensors,
+    )
 
 
 def look_at(
@@ -136,6 +144,11 @@ def check_by_hand(checks: Checks) -> None:
                 "their centre, have the colour, alpha, depth, features, weights and "
                 f"rows worked out by hand (largest error {error:.1e})",
             )
+        alone = render_colour(to_tensors(splat), camera, drawing, background.tolist())
+        checks.expect(
+            (alone - view.colour).abs().max().item() < 1e-6,
+            f"{drawing}: render_colour draws the same colours as render",
+        )
         normal = render(to_tensors(flat), camera, drawing).normals[20, 30].tolist()
         checks.expect(
             np.allclose(normal, (0, math.sin(turned), -math.cos(turned)), atol=1e-4),
@@ -272,7 +285,12 @@ def check_against_programs(
                 setting: pixels(render(splat, camera, setting)) for setting in DRAWINGS
             }
             scores = {setting: psnr(ours[setting], theirs) for setting in DRAWINGS}
-            others = max(scores[setting] for setting in DRAWINGS if setting != drawing)
+            fast = f"{drawing}-fast"
+            others = max(
+                score
+                for setting, score in scores.items()
+                if setting not in (drawing, fast)
+            )
             difference = np.abs(ours[drawing] - theirs)
             checks.expect(
                 scores[drawing] > 45 and scores[drawing] > others + 6,
@@ -281,6 +299,12 @@ def check_against_programs(
                 f"{others:.1f} dB, and {(difference.max(axis=2) > 2 / 255).mean():.2%} "
                 "of the pixels are more than 2 of 255 off",
             )
+            if fast in scores:
+                checks.expect(
+                    scores[fast] > FAST_ENOUGH and scores[fast] > others,
+                    f"{fast}: {name}, {camera.name}, has {scores[fast]:.1f} dB "
+                    "against the same picture",
+                )
             strips.append(
                 np.hstack([theirs, ours[drawing], (difference * 10).clip(0, 1)])
             )
@@ -379,9 +403,10 @@ def measure_distances(name: str, splat: SplatTensors, cameras: list[Camera]) -> 
 
 def measure_speed(splat: SplatTensors, camera: Camera) -> None:
     print(
-        "| Setting | Draw (ms) | Draw and train (ms) | Memory (GB) |\n|---|---|---|---|"
+        "| Setting | What | Draw (ms) | Draw and train (ms) | Memory (GB) |\n"
+        "|---|---|---|---|---|"
     )
-    for drawing in DRAWINGS:
+    for drawing, draw in product(DRAWINGS, (render, render_colour)):
         harmonics = splat.harmonics.clone().requires_grad_()
         positions = splat.positions.clone().requires_grad_()
         trained = replace(splat, harmonics=harmonics, positions=positions)
@@ -389,14 +414,15 @@ def measure_speed(splat: SplatTensors, camera: Camera) -> None:
         for _ in range(3):
             torch.cuda.synchronize()
             begin = time.perf_counter()
-            view = render(trained, camera, drawing)
+            view = draw(trained, camera, drawing)
             torch.cuda.synchronize()
             drawn = time.perf_counter()
-            view.colour.square().mean().backward()
+            colour = view.colour if isinstance(view, Rendering) else view
+            colour.square().mean().backward()
             torch.cuda.synchronize()
             trained_at = time.perf_counter()
         print(
-            f"| {drawing} | {1000 * (drawn - begin):.0f} "
+            f"| {drawing} | {draw.__name__} | {1000 * (drawn - begin):.0f} "
             f"| {1000 * (trained_at - begin):.0f} "
             f"| {torch.cuda.max_memory_allocated() / 1e9:.1f} |",
             flush=True,

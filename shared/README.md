@@ -71,6 +71,17 @@ render(splat, camera, features=marks).features.sum().backward()
 pixels_filled = marks.grad[:, 0]
 ```
 
+Two calls draw less and are about twice as fast, which counts when you train:
+
+```python
+from shared.renderer import blend, render_colour
+
+colour = render_colour(splat, camera, "web-viewer-fast", background=(1, 1, 1))
+blended = blend(splat, camera, marks, "web-viewer-fast")
+```
+
+`render_colour` gives the same colours as `render` and nothing else. `blend` draws only your own values. The last number of each pixel is the alpha.
+
 ### Drawing settings
 
 Every program draws the same file a little differently, so a number without its drawing setting says nothing.
@@ -81,10 +92,11 @@ Every program draws the same file a little differently, so a number without its 
 | `classic` | gsplat as it comes. Makes every splat wider by 0.3 square pixels and keeps its opacity, so small and far splats look stronger |
 | `antialiased` | The antialiased mode of gsplat, wider by 0.1 square pixels. The opacity goes down by as much as the splat got larger |
 | `web-viewer` | Radix 0.0.2 (`@sparkjsdev/radix`), which shows splats in the browser. Wider by 0.3 square pixels, and the opacity goes down. Opacity above 1 counts as 1 |
+| `web-viewer-fast` | The rules of `web-viewer` drawn by gsplat, about as fast as `classic`. gsplat drops faint splats a little earlier and lets no splat cover more than 99% of a pixel |
 | `converter` | splat-transform 3.13.1. Opacity above 1, which it writes when it merges splats, becomes a solid core. Draws files with the antialiased mark by the rule of `antialiased` and all others by the rule of `classic` |
 
-- Train with `classic` or `antialiased` and note it in the file with `splat.with_drawing("antialiased")`.
-- Judge with `web-viewer` what people will see in the browser.
+- Train with `classic` or `antialiased` and note it in the file with `splat.with_drawing("antialiased")`. Train with `web-viewer-fast` when the file is made for the browser only.
+- Judge with `web-viewer` what people will see in the browser, never with `web-viewer-fast`.
 - Compare two methods only when both were drawn with the same setting.
 - The antialiased mark is a comment in a PLY and a bit in an `.spz`. Brush, Postshot and the converter use it, and we read and write it too. Radix 0.0.2 sets the bit in every `.spz` it writes, however the splat was trained. For such a file `as-trained` can be wrong.
 
@@ -98,19 +110,23 @@ How far the settings are apart, as PSNR in dB at 1280 x 960. A higher number mea
 | `antialiased` and `web-viewer` | 44.0 / 42.6 | 19.1 / 17.9 | 35.5 / 22.5 | 23.3 / 16.4 |
 | `antialiased` and `converter` | 39.1 / 34.3 | 28.2 / 27.0 | 42.1 / 27.5 | 32.5 / 19.9 |
 | `web-viewer` and `converter` | 38.1 / 34.3 | 21.7 / 20.4 | 33.9 / 19.8 | 25.1 / 18.2 |
+| `web-viewer` and `web-viewer-fast` | not measured | not measured | 51.4 / 52.0 | 49.7 / 48.0 |
 
 "Merged" files were made smaller by the converter and are the only ones here with opacity above 1.
 
+`web-viewer` sorts the splats by their distance from the camera and gsplat by their depth. That is most of the difference between the two. On two outdoor scenes with 1.8 and 2.0 million splats, eight views at 800 x 800, `classic` is 25 to 30 dB away from `web-viewer`. The opacity rule of `web-viewer` changes this to 26 to 31 dB, and the sorting to 46 to 49 dB, which is `web-viewer-fast`.
+
 What a setting costs, for 932,560 splats at 1280 x 960 on a T4:
 
-| Setting | Draw | Draw and train | Memory |
-|---|---|---|---|
-| `classic` | 23 ms | 56 ms | 0.9 GB |
-| `antialiased` | 23 ms | 56 ms | 1.1 GB |
-| `web-viewer` | 382 ms | 1,286 ms | 3.1 GB |
-| `converter` | 626 ms | 2,277 ms | 4.1 GB |
+| Setting | `render` | `render` and train | `render_colour` | `render_colour` and train | Memory |
+|---|---|---|---|---|---|
+| `classic` | 24 ms | 61 ms | 11 ms | 37 ms | 1.0 GB |
+| `antialiased` | 24 ms | 60 ms | 11 ms | 37 ms | 1.1 GB |
+| `web-viewer-fast` | 26 ms | 65 ms | 12 ms | 41 ms | 1.2 GB |
+| `web-viewer` | 382 ms | 1,286 ms | not measured | not measured | 3.1 GB |
+| `converter` | 626 ms | 2,277 ms | not measured | not measured | 4.1 GB |
 
-`uv run check-renderer` prints both tables and compares `converter` and `web-viewer` with pictures of the two programs. Each row of this sheet shows the picture of the program, ours, and the difference times ten:
+`uv run check-renderer` prints both tables and compares `converter`, `web-viewer` and `web-viewer-fast` with pictures of the two programs. Each row of this sheet shows the picture of the program, ours, and the difference times ten:
 
 ![Two scans drawn by the converter, by Radix and by us, with the differences](renderer-check.webp)
 
