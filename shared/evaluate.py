@@ -32,7 +32,7 @@ WEIGHT_FILES = {
     for folder in ("lpips/weights/v0.1", "torchmetrics/functional/image/lpips_models")
     for network, checksum in LPIPS_WEIGHTS.items()
 }
-image = (
+packages = (
     modal.Image.debian_slim(python_version="3.13")
     .uv_pip_install(
         "torch==2.16.0",
@@ -52,8 +52,8 @@ image = (
         f'for path in {list(WEIGHT_FILES)}]"',
         "python -c \"import lpips; [lpips.LPIPS(net=n) for n in ('alex', 'vgg')]\"",
     )
-    .add_local_python_source("shared")
 )
+image = packages.add_local_python_source("shared")
 with image.imports():
     import torch
 

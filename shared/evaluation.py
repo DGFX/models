@@ -18,7 +18,7 @@ METRICS = {
     "ssim_in_mask": ("SSIM in mask", ".4f"),
     "lpips_alex_in_mask": ("LPIPS alex in mask", ".4f"),
     "lpips_vgg_in_mask": ("LPIPS vgg in mask", ".4f"),
-    "agreement_psnr": ("Agreement, dB", ".2f"),
+    "agreement_psnr": ("Agreement (dB)", ".2f"),
     "agreement_share": ("Seen twice", ".1%"),
     "agreement_conflicts": ("Conflicts", ".1%"),
 }
@@ -459,7 +459,7 @@ def model_card_table(result: Mapping[str, Any]) -> str:
         lines.append("")
     lines += ["Worst views of ours, worst first:", ""]
     lines += [
-        f"{number}. {label}: <what went wrong>"
+        f"{number}. {label}: (write here what went wrong)"
         for number, label in enumerate(result["worst_first"][:3], 1)
     ]
     return "\n".join([*lines, ""])

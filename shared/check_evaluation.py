@@ -12,7 +12,7 @@ import numpy as np
 
 from shared.cameras import Camera, Photo, Reconstruction, pinhole_cameras, read_colmap
 from shared.checks import Checks
-from shared.evaluate import evaluate, image, measure
+from shared.evaluate import evaluate, measure, packages
 from shared.evaluation import (
     Evaluation,
     EvaluationError,
@@ -29,14 +29,14 @@ VOLUME = f"{PROJECT}-check-evaluation"
 METHODS = {
     "start": Method("Untrained start: the input photo", None),
     "baseline": Method("Baseline: the input photo moved with one depth", "stand-in"),
-    "ours": Method("Ours: the input photo moved with COLMAP's points", "stand-in", 0),
+    "ours": Method("Ours: the input photo moved with COLMAP's points", "stand-in"),
 }
 BY_HAND = -20 * np.log10(51 / 255)
 
 app = modal.App()
-check_image = image.uv_pip_install(
+check_image = packages.uv_pip_install(
     "remotezip==0.12.6", "scikit-image==0.26.0", "scipy==1.18.1"
-)
+).add_local_python_source("shared")
 volume = modal.Volume.from_name(VOLUME, create_if_missing=True, version=2)
 with check_image.imports():
     import skimage
@@ -178,7 +178,7 @@ def camera_at(position: tuple[float, float, float], turn: float) -> Camera:
         [np.sin(turn), 0, np.cos(turn)],
     ]
     world_to_camera[:3, 3] = -world_to_camera[:3, :3] @ position
-    return Camera("", 320, 240, (300, 300), (160, 120), world_to_camera)
+    return Camera("", 320, 240, (300.0, 300.0), (160.0, 120.0), world_to_camera)
 
 
 def ball_from_inside(camera: Camera) -> tuple[np.ndarray, np.ndarray]:
@@ -284,6 +284,7 @@ def small_test_set(folder: Path) -> Evaluation:
     save_picture(folder / "off-by-51.png", grey + 51)
     save_picture(folder / "off-by-102.png", grey + 102)
     save_picture(folder / "small.png", grey[:40])
+    save_picture(folder / "small-mask.png", np.full((40, 96), 255, np.uint8))
     save_picture(folder / "empty-mask.png", np.zeros((64, 96), np.uint8))
     save_picture(
         folder / "see-through.png", np.dstack([grey, np.full((64, 96), 9, np.uint8)])
@@ -361,7 +362,7 @@ def check_broken_test_sets(
         "a view without a truth": json.dumps(without_truth).encode(),
         "a truth that is not there": with_first(truth="absent.png"),
         "a truth that is broken": with_first(truth="cut-off.png"),
-        "a mask of another size": with_first(mask="small.png"),
+        "a mask of another size": with_first(mask="small-mask.png"),
         "a mask without a pixel": with_first(mask="empty-mask.png"),
         "an unknown distance": with_first(distance="close"),
         "the same view twice": write_evaluation(

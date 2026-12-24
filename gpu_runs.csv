@@ -28,3 +28,4 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,CPU,0.0211,0.0042,dgfx-models-check-test-scenes-1224-072035: compares 15 test scenes with the list
 2026-12-24,shared base,CPU,0.0428,0.0226,"dgfx-models-check-evaluation-1224-070830: metrics against outside truth, and a stand-in for a model on real photos"
 2026-12-24,shared base,CPU,0.0428,0.0045,"dgfx-models-check-evaluation-1224-071129: metrics against outside truth, and a stand-in for a model on real photos"
+2026-12-24,shared base,CPU,0.0428,0.0093,"dgfx-models-check-evaluation-1224-071823: metrics against outside truth, and a stand-in for a model on real photos"
