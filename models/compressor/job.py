@@ -39,9 +39,9 @@ app = modal.App(
 def compress(file: str, splats: int, settings: dict, most_seconds: float) -> dict:
     wanted = settings["splats"]
     steps = [
-        Step("Removing floaters", 6 + splats * 30e-6),
-        Step("Reducing the splats", 2 + splats * 60e-6),
-        Step("Writing the file", 4 + min(wanted, splats) * 12e-6),
+        Step("Removing floaters", 2 + splats * 18e-6),
+        Step("Reducing the splats", 2 + max(splats - wanted, 0) * 105e-6),
+        Step("Writing the file", 2 + min(wanted, splats) * 10e-6),
     ]
 
     def work(progress: Progress) -> dict:

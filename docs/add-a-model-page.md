@@ -13,7 +13,7 @@ One file gives a model its page: `models/<model>/page.json`. The server reads it
 | `settings` | A list. Each setting has an `id`, a `label`, a `type` and a `default`. A `number` also has `min`, `max` and `step`. A `choice` has `choices`, each with a `value` and a `label`. A `switch` needs nothing more |
 | `samples` | A list with `id`, `name`, `credit` and `credit_url`. The file comes from one of two places: `script` is a Node script in this repo that writes a PLY file to the path it gets, `download` has the `url` of a PLY file and its `sha256`. `settings` are the settings of the finished run where they differ from the defaults. `camera` is optional: `position` and `target`, three numbers each, in the coordinates of the file |
 | `numbers` | Measured results of our model as a list of `label` and `value` |
-| `job` | `app` and `function` on Modal, the `cores` and `memory_gib` that the function asks for, and `seconds` for the forecast: `start`, `per_million_splats` of the input, and `per_million_of` a number setting |
+| `job` | `app` and `function` on Modal, the `cores` and `memory_gib` that the function asks for, and `seconds` for the forecast: `start`, `per_million_splats` of the input, and `per_million_of` a number setting, below zero when a higher number is less work |
 
 A page without `job` says that the model does not exist yet.
 
