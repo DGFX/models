@@ -142,6 +142,79 @@ Name the GPU, cores and memory in the `Job` and not in `@app.function`. A long j
 
 The sum covers one Modal workspace. Runs on another account do not count, so stay on the account that is active.
 
+## Evaluation
+
+One command measures every model, so that all model cards use the same numbers:
+
+```sh
+uv run evaluate <volume> <folder> <output>
+```
+
+It reads the pictures from a folder on a Modal volume, measures them on a T4 and writes the result into a local folder. The start, the cost limits and the run log are those of `run_job`.
+
+### What goes in
+
+Write the pictures to the volume of your model and put `evaluation.json` beside them. This code writes the file, and all paths in it count from its folder:
+
+```python
+from shared.evaluation import Evaluation, Method, View, write_evaluation
+
+evaluation = Evaluation(
+    work="compressor",
+    held_out="every 8th photo",
+    credit="Photos: Mip-NeRF 360 by Jonathan T. Barron and others, CC BY 4.0",
+    methods={
+        "start": Method("Untrained start", drawing="classic"),
+        "baseline": Method("SPZ 4.0, MIT", drawing="classic"),
+        "ours": Method("Ours", drawing="classic", usd_per_run=0.002),
+    },
+    views=(
+        View(
+            scene="counter",
+            name="DSCF5857",
+            distance="near",
+            truth="counter/DSCF5857.JPG",
+            pictures={
+                "start": "counter/DSCF5857-start.png",
+                "baseline": "counter/DSCF5857-baseline.png",
+                "ours": "counter/DSCF5857-ours.png",
+            },
+            depths={"ours": "counter/DSCF5857-ours.npy"},
+            camera=camera,
+        ),
+    ),
+)
+(folder / "evaluation.json").write_bytes(write_evaluation(evaluation))
+```
+
+| Name | What it is |
+|---|---|
+| `work` | the name of the row in `PLAN.md` |
+| `methods` | `ours` is required. `baseline` gets its own column on the picture sheets. Other names are free |
+| `drawing` | the drawing setting that made the pictures, or `None` if no splat was drawn |
+| `distance` | `near` or `far`, seen from what the model got as input. Both get their own table and sheets |
+| `truth` | the held-out photo. `None` on purpose if there is none. The view then counts only for the agreement |
+| `pictures` | one picture per method, 8 bits per colour, in the size of the truth, without see-through pixels. `None` if the method made none, which counts as a failure |
+| `depths` | optional, for the agreement: a `.npy` file with one number per pixel, the distance along the z axis of the camera in the units of the cameras. 0 or not a number means unknown |
+| `camera` | a `Camera` in the size of the picture, needed for the agreement. Use `camera.resized` if the pictures are smaller than the photos. The cameras of `open_test_scene` already have the size of the photos |
+| `input` | optional: the photo that the model got, shown on the sheets |
+| `mask` | optional: a grey picture in the size of the truth, white where the model had to work |
+| `splat` | optional: the name of the splat that was drawn. Needed only if a scene has several, for example one per input photo, because views of different splats are not compared with each other |
+
+### What comes out
+
+- `result.json`: every number per view, per scene and over all scenes, the sample size of each number, the failures with their reasons, the drawing settings, the versions and what each number means.
+- `table.md`: the tables for the model card, with the sample size, the difference to each other method and its range over the scenes, the failures and the three worst views. You write what went wrong in them.
+- `sheet-near-1.jpg`, `sheet-far-1.jpg` and so on: input, ours, baseline and truth, 1,600 pixels wide and under 300 KB. The first sheet shows the three worst views of ours. The next ones show the worst view of every other scene, and more views if there are few scenes. A line shows the edge of the mask in every picture but the input, which may come from another camera. Pictures of the scenes flowers and treehill never go into git.
+
+### How to read the numbers
+
+- PSNR, SSIM and `lpips_alex` are the numbers that gsplat publishes. `lpips_vgg` is the one in the published tables of Gaussian splatting, which leave the colours at 0 to 1 for it. Compare a number only with one that was made the same way.
+- Inside a mask, only the pixels inside count. The truth is put in place of everything outside first, because SSIM and LPIPS also look at the surroundings of a pixel.
+- The agreement moves each pixel into the nearest other view of the same splat. `Agreement` compares the colours where both views see the same surface. `Conflicts` is the part of the pixels where the other view looks through that surface. `Seen twice` is the part of the picture that could be compared. A blurred picture agrees easily, so never read the agreement alone.
+- A mean goes first over the views of a scene and then over the scenes. It counts only views where every method delivered, so that a method cannot gain by failing on hard views.
+- A broken, missing or wrongly sized picture of a method is a failure of that method, and the run goes on. A problem with the truth, the input, the mask or `evaluation.json` ends the run in one sentence.
+
 ## Checks
 
 Each command compares our code with something from outside and prints one line per statement.
@@ -152,4 +225,5 @@ Each command compares our code with something from outside and prints one line p
 | `uv run check-cameras` | camera files of two real scenes, written by COLMAP and Nerfstudio | here |
 | `uv run check-on-modal` | the same two checks, and COLMAP itself reading our files | Modal, less than 0.02 USD |
 | `uv run check-test-scenes` | the committed checksums of all test scenes, the held-out photos that the sources name, a scene damaged on purpose, training code that asks for a test scene | Modal, less than 0.02 USD |
+| `uv run check-evaluation` | torchmetrics as gsplat uses it, scikit-image, answers known by hand, and the whole command on real photos | Modal, less than 0.05 USD |
 | `uv run check-jobs` | a run that dies, a run that never ends, runs above the limits | Modal, less than 0.01 USD |
