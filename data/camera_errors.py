@@ -151,16 +151,19 @@ def find_pair(
 
 
 def match_photos(
-    cameras: list[Camera], indexes: Iterable[int], matcher: PhotoMatcher
+    cameras: list[Camera],
+    indexes: Iterable[int],
+    matcher: PhotoMatcher,
+    enough_pairs: int,
 ) -> tuple[list[PhotoPair], list[str]]:
-    """Stops at ten pairs. The names are of the photos that match no other photo."""
+    """The names are of the photos that match no other photo."""
     pairs, unmatched = [], set()
     for index in indexes:
         if pair := find_pair(cameras, index, matcher):
             pairs.append(pair)
         else:
             unmatched.add(cameras[index].name)
-        if len(pairs) == 10:
+        if len(pairs) == enough_pairs:
             break
     return pairs, sorted(unmatched - get_names(pairs))
 
@@ -449,7 +452,6 @@ def judge_up(stored: Sequence[float], photos_up: np.ndarray) -> dict:
 @dataclass(frozen=True)
 class ComparedPhotos:
     all_pairs: list[PhotoPair]
-    pairs: list[PhotoPair]
     named: dict[str, list[str]]
     matcher: PhotoMatcher
 
@@ -457,33 +459,42 @@ class ComparedPhotos:
         doubtful = {*self.named["wrong_photos"], *self.named["unclear_photos"]}
         return [pair for pair in pairs if doubtful.isdisjoint(get_names([pair]))]
 
+    def judge_cameras(self) -> dict:
+        pairs = self.without_doubtful(self.all_pairs)
+        return judge_part(pairs, get_view_errors, (FLIPPED, INVERTED))
+
 
 def compare_photos(folder: Path, scene: dict, cameras: list[Camera]) -> ComparedPhotos:
-    """Ten photos are enough for most scenes. When they leave too few pairs, up to 40
-    others are tried, and weak features count too."""
+    """Ten photos are enough when the cameras fit them. If not, up to 40 others are
+    compared as well, and weak features count too. Before cameras are called wrong,
+    twice as many pairs have a say."""
     hides_people = scene.get("mask_white") == "keep"
     evenly_spread = np.unique(np.linspace(0, len(cameras) - 1, 10).astype(int))
     others = np.setdiff1d(np.arange(len(cameras)), evenly_spread)
     more = np.random.default_rng(0).permutation(others)[:40]
 
-    def compare(indexes: Iterable[int], matcher: PhotoMatcher) -> ComparedPhotos:
-        pairs, unmatched = match_photos(cameras, indexes, matcher)
+    def compare(
+        indexes: Iterable[int], matcher: PhotoMatcher, enough_pairs: int
+    ) -> ComparedPhotos:
+        pairs, unmatched = match_photos(cameras, indexes, matcher, enough_pairs)
         doubtful = find_doubtful_photos(folder, cameras, pairs, matcher)
         named = {**doubtful, "unmatched_photos": unmatched}
-        found = ComparedPhotos(pairs, [], named, matcher)
-        return replace(found, pairs=found.without_doubtful(pairs))
+        return ComparedPhotos(pairs, named, matcher)
 
-    compared = compare(evenly_spread, PhotoMatcher(folder, hides_people, 2000, 0.04))
-    if len(compared.pairs) >= MIN_PAIRS:
+    usual = PhotoMatcher(folder, hides_people, 2000, 0.04)
+    compared = compare(evenly_spread, usual, enough_pairs=10)
+    fits = compared.judge_cameras()["fits"]
+    if fits == "yes":
         return compared
     strong = PhotoMatcher(folder, hides_people, 4000, 0.02)
-    return compare([*evenly_spread, *more], strong)
+    enough_pairs = 20 if fits == "no" else 10
+    return compare([*evenly_spread, *more], strong, enough_pairs)
 
 
 def judge_photos(folder: Path, scene: dict, cameras: list[Camera]) -> dict:
     compared = compare_photos(folder, scene, cameras)
-    pairs = compared.pairs
-    parts = {"cameras": judge_part(pairs, get_view_errors, (FLIPPED, INVERTED))}
+    pairs = compared.without_doubtful(compared.all_pairs)
+    parts = {"cameras": compared.judge_cameras()}
     if (folder / "depth").exists():
         depth_maps = {
             pair.first.name: read_depth(folder, pair.first.name) for pair in pairs

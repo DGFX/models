@@ -121,3 +121,15 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0116,0.0035,dgfx-models-check-cameras-1224-085750: checks the cameras of 43 scenes of uco3d
 2026-12-24,training scenes,CPU,0.0103,0.0036,dgfx-models-check-trial-1224-090050: tries the camera check on 12 cases
 2026-12-24,training scenes,CPU,0.0063,0.0003,dgfx-models-up-scan-1224-090212: compares the up direction of all Wanderland scenes with their photos
+2026-12-24,training scenes,CPU,0.0274,0.0082,dgfx-models-check-cameras-1224-090254: checks the cameras of 110 scenes of blendedmvs
+2026-12-24,training scenes,CPU,0.0070,0.0051,dgfx-models-check-cameras-1224-090303: checks the cameras of 25 scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0116,0.0051,dgfx-models-check-cameras-1224-090312: checks the cameras of 44 scenes of tartanair
+2026-12-24,training scenes,CPU,0.0019,0.0009,dgfx-models-check-cameras-1224-090322: checks the cameras of 8 scenes of ppisp
+2026-12-24,training scenes,CPU,0.0570,0.1065,dgfx-models-check-cameras-1224-090604: checks the cameras of 281 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0037,0.0029,dgfx-models-photo-look-1224-090622: compares four doubtful photos with their partners
+2026-12-24,training scenes,CPU,0.0030,0.0004,dgfx-models-photo-look-1224-090700: compares four doubtful photos with their partners
+2026-12-24,training scenes,CPU,0.0009,0.0004,dgfx-models-scene-list-1224-091701: brings the list of scenes up to date
+2026-12-24,training scenes,CPU,0.0142,0.0092,dgfx-models-wanderland-look-1224-091750: compares left and right photos of the Wanderland scenes with odd cameras
+2026-12-24,training scenes,CPU,0.0234,0.0218,dgfx-models-check-trial-1224-092026: tries the camera check on 26 cases
+2026-12-24,training scenes,CPU,0.0028,0.0077,dgfx-models-check-cameras-1224-092334: checks the cameras of 10 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0011,0.0014,dgfx-models-check-cameras-1224-092344: checks the cameras of 3 scenes of splatpipe

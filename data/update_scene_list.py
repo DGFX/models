@@ -34,7 +34,7 @@ def read_row(name: str) -> dict[str, str] | None:
     scene = read_scene(SCENES / name)
     tier = re.search(r"/\d+_(showcase|evaluation_ready|training_ready)/", scene["url"])
     roles = set(scene["roles"].values())
-    parts = scene.get("camera_check", {}).get("parts", {})
+    parts = (scene.get("camera_check") or {}).get("parts", {})
     return {
         "source": scene["source"],
         "scene": scene["scene"],
