@@ -2,6 +2,10 @@
 name = "dgfx-models"
 version = "0.1.0"
 requires-python = ">=3.12"
+dependencies = [
+    "modal>=1.7.1",
+    "numpy>=2.5.5",
+]
 
 [project.scripts]
 gpu-runs = "shared.gpu_runs:main"
