@@ -28,9 +28,13 @@ server_image = (
     .uv_pip_install("fastapi==0.168.4")
     .add_local_python_source("server", "shared")
 )
-web_image = server_image.add_local_dir(
-    REPO / "models", "/root/models", ignore=["**/*", "!*/page.json"]
-).add_local_dir(REPO / "web/dist", DIST)
+web_image = (
+    server_image.add_local_dir(
+        REPO / "models", "/root/models", ignore=["**/*", "!*/page.json"]
+    )
+    .add_local_dir(REPO / "web/dist", DIST)
+    .add_local_file(REPO / "server/closed.html", "/root/server/closed.html")
+)
 checker_image = with_scripts(splat_image, "shared/splat_tools").add_local_python_source(
     "server", "shared"
 )

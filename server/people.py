@@ -6,6 +6,7 @@ from secrets import token_urlsafe
 from server.problem import Problem
 from server.records import EVERYONE, now, records
 
+SESSION_COOKIE = "__Host-session"
 OWNER = "owner"
 COMMAND_LINK_LIFETIME = timedelta(days=7)
 DEVICE_LINK_LIFETIME = timedelta(minutes=15)

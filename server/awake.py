@@ -6,6 +6,7 @@ from uuid import uuid4
 from fastapi import FastAPI
 from fastapi.concurrency import run_in_threadpool
 
+from server.meter import traffic
 from server.money import WEB_CORES, WEB_GIB, settle, usd_per_second
 from server.records import now
 from shared.app_jobs import billed_seconds
@@ -34,4 +35,5 @@ async def count_time_awake(_: FastAPI) -> AsyncGenerator[None]:
     paying = asyncio.create_task(pay_every_minute())
     yield
     paying.cancel()
+    await traffic.give_back()
     await run_in_threadpool(pay_time_awake)

@@ -45,6 +45,8 @@ def is_over(key: str, at: datetime, shown: set[str]) -> bool:
         return record["expires_at"] <= at
     if kind == "job" and record["state"] in OPEN_STATES:
         refreshed(record)
+    if kind == "traffic":
+        return name < f"{at:%Y-%m-%d}"
     if kind == "sample":
         return key not in shown
     if kind in ("file", "job"):

@@ -29,9 +29,9 @@ The pages of the test app start every run through this interface. It is plain HT
 
    `state` is `queued`, `running`, `done` or `failed`. `progress` goes from 0 to 1. `error` is one sentence for people. `usd` and `seconds` are the real numbers of this run and come when it ends. `url` is the file to download, and `view_url` is a copy made for viewers, in SPZ or compressed PLY. A job on a sample also has the `camera` of the sample in `input`: `position` and `target`, three numbers each, in the coordinates of the file. Files and results go away at `deleted_at`.
 
-**Limits.** 500 MB and 3 million splats for a file, 10 runs per hour and one at a time for a person, 2 USD per UTC day for the whole app.
+**Limits.** 500 MB and 3 million splats for a file, 10 runs per hour and one at a time for a person, 2 USD per UTC day for the whole app. Traffic counts too, with one share for visitors who are not signed in and one for people who are.
 
-An error has a status code of 400 or higher and `{"error": "One sentence for people."}`. When the money of the day is used up, the answer also has `opens_at`.
+An error has a status code of 400 or higher and `{"error": "One sentence for people."}`. When the money of the day is used up, the answer is 429 and also has `opens_at`. When the traffic of the day is used up, every address answers like that, except `POST /api/sign-in`, and a page answers with the same sentence as HTML.
 
 `GET /api/models` needs no sign-in. It answers a list in the order of the start page. An entry is the `page.json` of the model as written, plus its `id`, and each sample has its finished job as `job`, or `null`. A model has something to run when its entry has a `job`.
 

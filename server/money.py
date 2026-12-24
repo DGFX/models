@@ -15,6 +15,12 @@ CHECK_TIMEOUT = 90
 GRACE_SECONDS = 30
 
 
+TRAFFIC_GIB_USD = 0.04
+SHARE_OF_TRAFFIC_USD = {"strangers": 0.25, "people": 0.35}
+UNPAID_ANSWERS_PER_SECOND = 5
+UNPAID_ANSWERS_USD = 0.04
+
+
 class Expense(TypedDict):
     day: str
     usd: float
@@ -70,7 +76,8 @@ def held_today(ledger: dict[str, Expense], today: datetime) -> float:
 def left_today(ledger: dict[str, Expense], today: datetime) -> float:
     until_midnight = (next_midnight(today) - today).total_seconds()
     web_until_midnight = until_midnight * usd_per_second(WEB_CORES, WEB_GIB)
-    return DAY_LIMIT_USD - held_today(ledger, today) - web_until_midnight
+    traffic = sum(SHARE_OF_TRAFFIC_USD.values()) + UNPAID_ANSWERS_USD
+    return DAY_LIMIT_USD - held_today(ledger, today) - web_until_midnight - traffic
 
 
 def next_midnight(today: datetime) -> datetime:
