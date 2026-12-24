@@ -20,7 +20,14 @@ from shared.cameras import Camera
 from shared.checks import Checks
 from shared.gpu_image import gpu_image
 from shared.modal_jobs import Job, paid, run_job
-from shared.splats import Splat, SplatFileError, build_splat, read_ply, write_ply
+from shared.splats import (
+    FLAT_WAVE,
+    Splat,
+    SplatFileError,
+    build_splat,
+    read_ply,
+    write_ply,
+)
 
 SAMPLES = (
     "https://raw.githubusercontent.com/nianticlabs/spz/"
@@ -88,7 +95,7 @@ def check_by_hand(checks: Checks) -> None:
         np.full((3, 3), math.log(0.08)),
         np.tile([1.0, 0, 0, 0], (3, 1)),
         np.array([0, 0, math.log(0.6 / 0.4)]),
-        ((colours - 0.5) / 0.28209479177387814)[:, None],
+        ((colours - 0.5) / FLAT_WAVE)[:, None],
     )
     camera = Camera("", 61, 45, (50.0, 50.0), (30.5, 20.5), np.eye(4))
     away = replace(camera, world_to_camera=np.diag([-1.0, 1, -1, 1]))

@@ -2,6 +2,7 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, fields
 from functools import partial
+from typing import Any
 
 import numpy as np
 import torch
@@ -153,35 +154,34 @@ def world_to_camera(splat: SplatTensors, camera: Camera) -> Tensor:
     return splat.positions.new_tensor(camera.world_to_camera)
 
 
+def seen_by(camera: Camera, like: Tensor) -> dict[str, Any]:
+    lens = [
+        [camera.focal[0], 0, camera.centre[0]],
+        [0, camera.focal[1], camera.centre[1]],
+        [0, 0, 1],
+    ]
+    return {
+        "viewmats": like.new_tensor(camera.world_to_camera)[None],
+        "Ks": like.new_tensor(lens)[None],
+        "width": camera.width,
+        "height": camera.height,
+    }
+
+
 def draw_with_gsplat(
     splat: SplatTensors,
     camera: Camera,
     values: Tensor,
     strongest: int,
-    mode: str,
-    blur: float,
-    near: float,
+    rasterize: Callable[..., tuple[Tensor, Tensor, dict[str, Any]]],
 ) -> Drawn:
-    lens = splat.positions.new_tensor(
-        [
-            [camera.focal[0], 0, camera.centre[0]],
-            [0, camera.focal[1], camera.centre[1]],
-            [0, 0, 1],
-        ]
-    )
-    pictures, alphas, meta = rasterization(
+    pictures, alphas, meta = rasterize(
         splat.positions,
         splat.rotations,
         splat.sizes,
         splat.opacities,
         pad(values, (0, -values.shape[1] % 8)),
-        world_to_camera(splat, camera)[None],
-        lens[None],
-        camera.width,
-        camera.height,
-        near_plane=near,
-        eps2d=blur,
-        rasterize_mode=mode,
+        **seen_by(camera, splat.positions),
     )
     blended = torch.cat([pictures[0, :, :, : values.shape[1]], alphas[0]], dim=-1)
     if strongest == 0:
@@ -400,9 +400,19 @@ def draw_by_rule(
     return picture(blended), picture(rows), picture(weights)
 
 
+RASTERIZERS = {
+    "classic": partial(
+        rasterization, rasterize_mode="classic", eps2d=0.3, near_plane=0.01
+    ),
+    "antialiased": partial(
+        rasterization, rasterize_mode="antialiased", eps2d=0.1, near_plane=0.2
+    ),
+}
 DRAWINGS: dict[str, Callable[[SplatTensors, Camera, Tensor, int], Drawn]] = {
-    "classic": partial(draw_with_gsplat, mode="classic", blur=0.3, near=0.01),
-    "antialiased": partial(draw_with_gsplat, mode="antialiased", blur=0.1, near=0.2),
+    **{
+        name: partial(draw_with_gsplat, rasterize=rasterize)
+        for name, rasterize in RASTERIZERS.items()
+    },
     "web-viewer": partial(
         draw_by_rule,
         find_footprints=web_viewer_footprints,

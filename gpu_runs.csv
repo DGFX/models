@@ -48,3 +48,8 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,CPU,0.0190,0.0004,dgfx-models-check-files-and-cameras-1224-082724: the checks of the file and camera code
 2026-12-24,shared base,T4,0.0857,0.0622,dgfx-models-check-renderer-1224-082947: the checks of the renderer
 2026-12-24,shared base,CPU,0.0119,0.0008,"dgfx-models-check-clone-1224-083703: a stranger clones, installs and checks the repo"
+2026-12-24,shared base,A10,0.0686,0.0216,dgfx-models-try-instantgs-1224-084110: first fit with InstantGS
+2026-12-24,shared base,CPU,0.0013,0.0004,dgfx-models-measure-scenes-1224-084501: reads the cameras of the test scenes
+2026-12-24,shared base,A10,0.0686,0.0289,dgfx-models-try-instantgs-1224-085321: InstantGS quality preset on bonsai and stump
+2026-12-24,shared base,T4,0.0582,0.0171,dgfx-models-check-fitting-1224-090000: the checks of the fitting routine
+2026-12-24,shared base,A10,0.0191,0.0016,dgfx-models-time-ssim-1224-085959: times two ways to compute the loss
