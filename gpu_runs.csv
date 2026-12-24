@@ -29,3 +29,11 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-072401: choose the objects of uCO3D, or read the choice from the volume"
 2026-12-24,training scenes,CPU,0.0004,0.0000,dgfx-models-copy-uco3d-1224-072427: copy 1 of the 1300 wanted scenes
 2026-12-24,training scenes,CPU,0.0063,0.0051,"dgfx-models-check-three-sources-1224-073410: one scene of SplatPipe, TartanAir and PPISP and a long capture against the volume"
+2026-12-24,training scenes,CPU,0.0149,0.0130,dgfx-models-copy-tartanair-1224-074010: copy 44 of the 44 wanted scenes
+2026-12-24,training scenes,CPU,0.0041,0.0030,dgfx-models-copy-ppisp-1224-074012: copy 8 of the 8 wanted scenes
+2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-list-splatpipe-1224-074013: list the files of the SplatPipe captures
+2026-12-24,training scenes,CPU,0.0082,0.0140,dgfx-models-copy-splatpipe-1224-074149: copy 25 of the 25 wanted scenes
+2026-12-24,training scenes,CPU,0.0149,0.0000,dgfx-models-copy-tartanair-1224-074818: copy 44 of the 44 wanted scenes
+2026-12-24,training scenes,CPU,0.0005,0.0002,dgfx-models-list-splatpipe-1224-074820: list the files of the SplatPipe captures
+2026-12-24,training scenes,CPU,0.0041,0.0000,dgfx-models-copy-ppisp-1224-074813: copy 8 of the 8 wanted scenes
+2026-12-24,training scenes,CPU,0.0082,0.0000,dgfx-models-copy-splatpipe-1224-074908: copy 25 of the 25 wanted scenes

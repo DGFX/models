@@ -208,8 +208,9 @@ def expect(name: str) -> Expected:
     sizes = [capture.files[path].size or 0 for path in wanted if path in capture.files]
     if capture.splat:
         sizes.append(capture.splat.size or 0)
-    # Measured: small files take almost as long as large ones.
-    return Expected(seconds=0.03 * len(sizes), bytes=sum(sizes))
+    # Measured: small files take almost as long as large ones, and the scenes on the
+    # volume are a third as large as the download, because many photos get smaller.
+    return Expected(seconds=0.05 * len(sizes), bytes=0.32 * sum(sizes))
 
 
 @app.function()
