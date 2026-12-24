@@ -2,6 +2,14 @@
 
 Add an entry when you decide something that the next agent would otherwise have to decide again. Newest date first.
 
+## 2026-12-24: what we build, and in which order
+
+- **The three models for Sorcery are light that behaves, living splats and the smart camera.** We compared twelve ideas by five points: the value for a person who edits a scan in the browser, how it looks in a short video, whether we can train it, the licences of the data, and cost. Light that behaves won because every light effect needs the direction of the surface and a colour without old light, and both are only guessed today. Living splats has the strongest short video, and we found no method that looks at a finished scan and says within seconds what moves. The smart camera has free training labels, and it opens a scan upright. The full comparison comes into `research/editor_three.md` with the first of the three.
+- **Phone video to splat is the first follow-up and not one of the three.** Its value is the highest of all, but in the papers its trained part gains little, and that part is our fill and repair model.
+- **Selecting an object by click or text comes without training.** Untrained methods are already strong. It is built as a part of inpainting.
+- **Two shared networks carry most of the models.** The splat reader answers questions about every splat of a scan. The fill and repair model is one open image model with one LoRA. To train each of them once costs less than to start every model from zero.
+- **All models share one split into `train`, `val` and `locked`, by scene.** A model opens `locked` once, for its own final table.
+
 ## 2026-12-24: files, cameras and jobs
 
 - **We read and write PLY ourselves, and every other splat format goes through splat-transform.** Its PLY writer computes every opacity anew, which changed 66 % of them by up to 1.2e-7. A model that must prove that it left splats alone can therefore only use our reader and writer.

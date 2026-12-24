@@ -2,19 +2,23 @@
 
 This repo is where we will train models for 3D work and build one web app to test them. Most of the planned models work on Gaussian splats, which are 3D scenes made of many small soft blobs of colour.
 
-**Real state: the setup and a part of the shared code exist. Every model is planned and none is trained.** The web app is one page that says so.
+**Real state: the setup and a part of the shared code exist. Work on the first models has started and none is trained.** The web app is one page that says so.
 
 ## Planned models
 
 | Model | What it should do | State |
 |---|---|---|
-| Splat to dataset | Turn a splat into data to train on | planned |
-| Compressor | Make a splat file smaller | planned |
+| Splat to dataset | Turn a splat into data to train on | in progress |
+| Compressor | Make a splat file smaller | in progress |
 | Image to splat | Turn an image into a splat, starting from a depth model of Depth Anything 3 | planned |
 | Fixer with brush | Repair the parts of a splat that you mark with a brush | planned |
 | Inpainting | Fill in the missing parts of a splat | planned |
 | Style changer | Change the look of a splat | planned |
-| Three models for Sorcery | Not chosen yet | planned |
+| Light that behaves | Find the direction of every surface and take the old light out of the colours, so that new light looks right | planned |
+| Living splats | Make water, leaves, cloth, fire and steam in a finished scan move in a loop | planned |
+| Smart camera | Set a scan upright and find camera moves that stay where it looks good | planned |
+
+The last three are for Sorcery. Most models share two networks, the splat reader and the fill and repair model, which have their own rows in the plan.
 
 [GOAL.md](GOAL.md) says when a model is done. [PLAN.md](PLAN.md) has the next step and the money spent for each piece of work.
 
