@@ -2,7 +2,7 @@
 
 This repo is where we will train models for 3D work and build one web app to test them. Most of the planned models work on Gaussian splats, which are 3D scenes made of many small soft blobs of colour.
 
-**Real state: only the setup exists. Every model is planned and none is trained.** The web app is one page that says so.
+**Real state: the setup and the training data exist. Every model is planned and none is trained.** The web app is one page that says so.
 
 ## Planned models
 
@@ -25,7 +25,8 @@ This repo is where we will train models for 3D work and build one web app to tes
 | `shared/` | The Python package that all models will share. So far it has one command, which adds up the run log |
 | `web/` | The web app, in TypeScript and React |
 | `models/model-card-template.md` | The template for a model card |
-| `data/DATASETS.md` | The datasets our models may use, with source, licence and size, and the ones they may not use. The data itself never goes into git |
+| `data/` | [DATASETS.md](data/DATASETS.md) names the datasets our models may use and the ones they may not use. [scenes.csv](data/scenes.csv) lists every training scene. The Python files copy them to a Modal volume. The data itself never goes into git |
+| `docs/training-scenes.md` | What the training scenes look like, how many there are and how to add a source |
 | `gpu_runs.csv` | The run log: the estimated and the actual cost of every GPU run |
 | `context/DECISIONS.md` | What was decided and why |
 | `scripts/` | The command that sets up the tools of our own agents |
