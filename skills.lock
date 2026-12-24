@@ -15,7 +15,9 @@
     "tsl",
     "typescript-best-practices",
     "unslop",
-    "verify-levels"
+    "verify-levels",
+    "design-taste",
+    "apple-web-app"
   ],
   "trees": {
     "ai-model-to-modal-demo": {
@@ -24,6 +26,27 @@
       "gitTree": "2dc653777c69dc2dede6e745e321566873d102ea",
       "files": {
         "SKILL.md": "aaf7b792e2c1f0951d826813789c1592fffae21608be0a573fa98725b21d36ff"
+      }
+    },
+    "apple-web-app": {
+      "dest": "skills/apple-web-app",
+      "source": "engineering/apple-web-app",
+      "gitTree": "a17d064d42300ffc62a54c256cfda2b6dd6f2b82",
+      "files": {
+        "SKILL.md": "2c2e22cd141fdf552750974bd70f2944ea229e55a4bb429bb6950902d823e9d2",
+        "references/conformance-checklist.md": "595857df2d314c3aa166e1c5128ef44ac1dbdae823115d4b35615e30538602a0",
+        "references/head-and-icons.md": "afd637c2c92e840d362b04e9df04a95ff4218db1f1d9fed2e58224d2a5238a78",
+        "references/install-ux.md": "6dc8aa0115929c2d7e0427f491679c37b2e70f4da852ad02aa99268ef38017cf",
+        "references/ios-26-notes.md": "bcd19d4755757ef971716268228f347ef96ac13327279d301c4e1965a11650b8",
+        "references/ios-devices.md": "02a0e691c14e0ca9e91faf1f9713ba2913575ef23f398212c3d4daff61987ba6",
+        "references/layout-and-touch.md": "7f214beeba36e5133df72f8d018573a260188eff7345172dc073f43d747a7e98",
+        "references/macos-add-to-dock.md": "cd3391133ee4a162cf8e8e60ec6f9270d9289c9cc516452e8dccbaddd77832a3",
+        "references/maintenance.md": "95a68714ec6edb2e4e3699a1436d38745ed3e29a8cb2239736242ec684196472",
+        "references/overlays-and-keyboard.md": "8d6a4a7cb68fb500c7319ff69d4fcbb14fb6e8fad9d3ab80d4c51bfacb049261",
+        "references/sources.md": "7342d91a843eb09b507f58cb7b70d9827d69e7a491e0747231d2d5816058c81b",
+        "references/splash-screens.md": "57c83a84ed2087a171c2ade95f8aa280eeeb76432d84dbb89cafe9d854e5061f",
+        "references/tailwind-css.md": "4477d6b3ebe4046760e6c198e899c89d9aa87d40ad90086e7d3211cb378fc3b5",
+        "references/theme-color-and-status-bar.md": "f0a24fed64f2001a1c835705094cdb4631115230e2c1912654aa7e54cdbace39"
       }
     },
     "clean-code": {
@@ -42,6 +65,28 @@
         "rules/process.md": "5a3067e5d8d1e51de0befac692e164d1a8b72771dd86836555b2f7b0857256a6",
         "rules/state.md": "6c6ba7ecb0f297cfb3dc7469b6df28c1d12dfe6354beddcccf2f50fba86adff1",
         "rules/tests.md": "dfc5415455867a2b59e8ba61ff6a293ef25b633767b97f844bbbf1726a7774ea"
+      }
+    },
+    "design-taste": {
+      "dest": "skills/design-taste",
+      "source": "design-motion/design-taste",
+      "gitTree": "289cd579d4accd962fe7076adba05b2730fc3fd8",
+      "files": {
+        "SKILL.md": "ea9cbf4993baf2e101a409c4f6a82f7da9e6aea723e8c1f8a032e0d6cfc18be4",
+        "references/audit.md": "efdf059b099c4025cbdf34477aaac0e4f1cc9058fa61076a9ce0e91e609b6a81",
+        "references/distil-site.md": "ca6cac875e50f2649eb60bf8462930717da4667b341b4ce38a89af6e4e6c7dea",
+        "references/feedback-2026-11-20.md": "0bf3bf5585114828caba7b731a83d97bb73fff33a21dd7b991e2544f5360955b",
+        "references/feedback-2026-11-22.md": "eca381c957a22424280526ba0935ff51f9723ad3617c40a3740aa45b7de2c50e",
+        "references/feedback-2026-11-23.md": "bc8068b0d125708249cd7959dca4b6c776bdba8fb99e59c537af853d38e94366",
+        "references/grid-example.md": "52bcfc50bba2cb687f10626ae306107bb707636678cff38dae347165ba6e937e",
+        "references/hero-example.md": "876c8b54f1cb930e0dca2305cdaf98087c757443d48d8ba96e8d9b8d52ceb6e1",
+        "references/reference-sites.md": "e96415cf5420a6df1c2490f66a5dafaad58ec80e2b907a8665df1bcbb529fc59",
+        "references/specimen.html": "2484e9e86efaf587c462112042fe449f1eeddb44a261b541d6eaba43761f2fd6",
+        "references/type-scale.md": "61507367cb370b4f02fe734300a19d1c790577d6693465a6f3a4c54acd04a6ed",
+        "scripts/audit.mjs": "4347d5d12f1ce800ff94e530aad2448f2f01b6e00b67a13651b50ce2dbb48883",
+        "scripts/check-entry.mjs": "59112c601502b626df46a281d82eb81bb1832148b793c68b4ff46aa257e09b37",
+        "scripts/css.mjs": "b67ec12a31c271f4c3a9c840cbb3884f64087e402e7f6b4190b998e58079e60a",
+        "scripts/study.mjs": "0358fa8e41da9fb0a5c7dd67fc66ad1db6e2086af8594c03ded6f8499c5b00e1"
       }
     },
     "dominik-mode": {
