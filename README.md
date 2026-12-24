@@ -26,10 +26,11 @@ The last three are for Sorcery. Most models share two networks, the splat reader
 
 | Path | What it holds |
 |---|---|
-| `shared/` | The Python package that all models share. So far it reads and writes splats and cameras, and runs jobs on Modal within a cost limit. [shared/README.md](shared/README.md) shows how to use it |
+| `shared/` | The Python package that all models share. So far it reads and writes splats and cameras, opens the test scenes, and runs jobs on Modal within a cost limit. [shared/README.md](shared/README.md) shows how to use it |
 | `web/` | The web app, in TypeScript and React |
 | `models/model-card-template.md` | The template for a model card |
 | `data/DATASETS.md` | The datasets our models may use, with source, licence and size, and the ones they may not use. The data itself never goes into git |
+| `data/test-scenes.json` | The 15 test scenes that all models are measured on: source, licence, photos and checksums. The scenes are on a Modal volume and are never used for training |
 | `gpu_runs.csv` | The run log: the expected and the actual cost of every run on Modal |
 | `context/DECISIONS.md` | What was decided and why |
 | `scripts/` | The command that sets up the tools of our own agents |
