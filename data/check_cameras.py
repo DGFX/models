@@ -75,8 +75,9 @@ def print_check(name: str, camera_check: dict) -> None:
 
 
 @app.local_entrypoint()
-def main(source: str, scenes: str = "") -> None:
-    """Checks the scenes that have no check yet, or the ones named in --scenes a,b"""
+def main(source: str, scenes: str = "", write: bool = False) -> None:
+    """Checks the scenes that have no check yet, or the ones named in --scenes a,b.
+    Only --write puts the results into the scene files."""
     names = scenes.split(",") if scenes else list_unchecked.remote(source)
     if not names:
         sys.exit(f"{source} has no finished scene without a check")
@@ -93,7 +94,7 @@ def main(source: str, scenes: str = "") -> None:
             checks[name] = camera_check
             print_check(name, camera_check)
     finally:
-        if checks:
+        if write and checks:
             write_checks.remote(source, checks)
     print(f"\n{len(checks)} of {len(names)} scenes checked")
     if failed:
