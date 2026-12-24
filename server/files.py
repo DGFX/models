@@ -1,16 +1,17 @@
 import time
 from collections.abc import AsyncIterator, Collection
 from datetime import timedelta
-from pathlib import Path, PurePath
+from pathlib import PurePath
 
 import modal
 
-from server.money import reserve, settle, usd_per_second
+from server.money import CHECK_TIMEOUT, CHECK_USD_PER_SECOND, reserve, settle
 from server.pages import Page
 from server.problem import Problem
 from server.records import (
     APP,
     EVERYONE,
+    UPLOADS,
     new_id,
     now,
     one_at_a_time,
@@ -19,11 +20,6 @@ from server.records import (
 )
 
 LIFETIME = timedelta(days=7)
-UPLOADS = Path("/uploads")
-CHECK_CORES = 2
-CHECK_GIB = 4
-CHECK_TIMEOUT = 110
-CHECK_USD_PER_SECOND = usd_per_second(CHECK_CORES, CHECK_GIB)
 UNREADABLE = "This file could not be read. Please try another one."
 NO_SUCH_FILE = "There is no such file. It may be older than 7 days."
 

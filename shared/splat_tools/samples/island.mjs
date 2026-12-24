@@ -217,15 +217,18 @@ function addCliff() {
     const down = random() ** 0.8;
     const rough =
       noise(Math.cos(angle) * 4 + 9, down * 5, Math.sin(angle) * 4 + 9) - 0.5;
-    const radius = ISLAND * (1 - 0.72 * down ** 1.7) * (1 + 0.16 * rough);
+    const radius =
+      ISLAND *
+      (1.01 - 0.72 * down ** 1.7) *
+      (1 + 0.16 * rough * smooth(0, 0.15, down));
     const x = radius * Math.cos(angle);
     const z = radius * Math.sin(angle);
-    const y = -0.08 - 1.75 * down + 0.08 * rough;
+    const y = -0.27 - 1.6 * down + 0.05 * rough;
     const layer = noise(1, (y + 0.06 * rough) * 9, 3);
     const colour = mix(
       mix([0.4, 0.31, 0.24], [0.72, 0.6, 0.47], layer),
-      [0.3, 0.36, 0.2],
-      0.7 * (1 - smooth(0, 0.12, down)),
+      [0.78, 0.68, 0.48],
+      0.8 * (1 - smooth(0, 0.1, down)),
     );
     add({
       at: [x, y, z],
@@ -551,9 +554,9 @@ function addTree(x, z, tall, leaf) {
   });
   const crowns = Array.from({ length: 9 }, () => ({
     at: [
-      x + normal() * 0.19 * tall,
+      x + normal() * 0.13 * tall,
       foot + tall * between(0.6, 1.05),
-      z + normal() * 0.19 * tall,
+      z + normal() * 0.13 * tall,
     ],
     radius: tall * between(0.17, 0.27),
   }));
@@ -602,21 +605,22 @@ function addBox({ low, high, count, colourAt, size }) {
 }
 
 function addWord(word) {
-  const cell = 0.082;
+  const cell = 0.095;
   const step = 5 * cell;
-  const start = -1.28;
+  const start = -2.02;
   [...word].forEach((letter, place) => {
     GLYPHS[letter].forEach((row, line) => {
       [...row].forEach((dot_, column) => {
         if (dot_ === "0") return;
         const x = start + place * step + column * cell;
-        const y = groundHeight(start + place * step, -1.95) + (4 - line) * cell;
+        const y = groundHeight(-1.1, -1.95) - 0.02 + (4 - line) * cell;
         addBox({
           low: [x, y, -2.02],
-          high: [x + cell, y + cell, -1.88],
-          count: 260,
-          size: 0.0085,
-          colourAt: () => [0.98, 0.72, 0.12],
+          high: [x + cell, y + cell, -1.86],
+          count: 380,
+          size: 0.0075,
+          colourAt: (at) =>
+            at[2] === -2.02 ? [1.15, 0.86, 0.2] : [0.62, 0.27, 0.06],
         });
       });
     });

@@ -9,6 +9,9 @@ CPU_CORE_SECOND_USD = 0.0000131
 MEMORY_GIB_SECOND_USD = 0.00000222
 WEB_CORES = 0.5
 WEB_GIB = 0.5
+CHECK_CORES = 2
+CHECK_GIB = 4
+CHECK_TIMEOUT = 110
 
 
 class Expense(TypedDict):
@@ -19,6 +22,9 @@ class Expense(TypedDict):
 
 def usd_per_second(cores: float, gib: float) -> float:
     return cores * CPU_CORE_SECOND_USD + gib * MEMORY_GIB_SECOND_USD
+
+
+CHECK_USD_PER_SECOND = usd_per_second(CHECK_CORES, CHECK_GIB)
 
 
 def ledger_key(day: datetime) -> str:

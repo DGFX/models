@@ -3,12 +3,14 @@ import time
 from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import UTC, datetime
+from pathlib import Path
 from uuid import uuid4
 
 import modal
 
 APP = "dgfx-models-web"
 EVERYONE = "everyone"
+UPLOADS = Path("/uploads")
 
 records = modal.Dict.from_name(f"{APP}-records", create_if_missing=True)
 uploads = modal.Volume.from_name(f"{APP}-files", create_if_missing=True, version=2)

@@ -32,8 +32,8 @@
       "credit_url": "https://github.com/DGFX/models/blob/main/shared/splat_tools/samples/island.mjs",
       "script": "shared/splat_tools/samples/island.mjs",
       "camera": {
-        "position": [0, -1.7, -7],
-        "target": [0, -0.5, 0]
+        "position": [0, -2, -8.6],
+        "target": [0, -0.6, 0]
       }
     }
   ],
