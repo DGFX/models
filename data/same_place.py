@@ -2,7 +2,6 @@
 
 import csv
 import os
-import time
 from argparse import ArgumentParser
 from collections.abc import Mapping, Sequence
 from concurrent.futures import Executor, ThreadPoolExecutor
@@ -193,7 +192,6 @@ def find_pairs(
     source: str, scenes: Sequence[str], photos_per_scene: int, shown: int
 ) -> list[ScenePair]:
     cv2.setNumThreads(1)
-    started = time.monotonic()
     folder = SCENES / source
     # More threads than cores, because they also wait for the volume. Each one needs up
     # to 250 MB for a photo of 1024 px.
@@ -211,7 +209,6 @@ def find_pairs(
             for scene, found in reading.items()
             if (usable := list(filter(None, found)))
         }
-    read = time.monotonic()
     words = choose_words([photo for scene in photos for photo in photos[scene]])
     summaries = {
         scene: np.stack([summarise(photo, words) for photo in photos[scene]])
@@ -257,12 +254,8 @@ def find_pairs(
         best = sorted(zip(points, pairs, strict=True), reverse=True)[:shown]
         found = list(threads.map(look_closer, [pair for _, pair in best]))
 
-    matched = time.monotonic()
-    print(
-        f"{len(photos)} scenes, {sum(map(len, photos.values()))} photos: "
-        f"{read - started:.0f} s for reading, "
-        f"{matched - read:.0f} s for {len(pairs)} pairs of scenes"
-    )
+    count = sum(map(len, photos.values()))
+    print(f"{len(photos)} scenes, {count} photos, {len(pairs)} pairs of scenes matched")
     return sorted(found, key=lambda pair: (pair.photos, pair.points), reverse=True)
 
 
