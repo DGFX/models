@@ -67,3 +67,31 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,test app,CPU,0.0774,0.0438,dgfx-models-app-in-a-browser-1224-085224: both scans from all sides and one full run in a real browser
 2026-12-24,test app,CPU,0.0190,0.0213,dgfx-models-app-big-file-1224-090037: a whole scan of 464 MB as the file of a person
 2026-12-24,test app,CPU,0.0221,0.0220,dgfx-models-app-first-view-1224-090037: first view of the park scan and the automatic view of a whole scan
+2026-12-24,fill and repair model,CPU,0.2300,0.0277,"dgfx-models-fill-and-repair: three runs before run_job existed: one photo of every BlendedMVS place, the published weights, a first try at the made-up examples"
+2026-12-24,fill and repair model,CPU,0.0079,0.0051,dgfx-models-examples-1224-072736: ten made-up pairs per job
+2026-12-24,fill and repair model,CPU,0.0037,0.0011,dgfx-models-look-at-examples-1224-072932: sheets of the made-up pairs
+2026-12-24,fill and repair model,CPU,0.0106,0.0089,"dgfx-models-check-measuring-1224-073106: planted shifts, zooms and colours"
+2026-12-24,fill and repair model,CPU,0.0106,0.0145,"dgfx-models-check-measuring-1224-073510: planted shifts, zooms and colours"
+2026-12-24,fill and repair model,A10,0.0784,0.0512,"dgfx-models-smoke-1224-073530: every code path with a tiny random model: edges, speed, look"
+2026-12-24,fill and repair model,A10,0.0784,0.0448,"dgfx-models-smoke-1224-074001: every code path with a tiny random model: step, resume, overfit"
+2026-12-24,fill and repair model,A10,0.0261,0.0266,dgfx-models-smoke-1224-074451: every code path with a tiny random model: edges
+2026-12-24,fill and repair model,L40S,0.1154,0.0516,"dgfx-models-speed-1224-074450: seconds, memory and USD"
+2026-12-24,fill and repair model,L40S,0.1923,0.0157,dgfx-models-check-resume-1224-074804: a run killed twice
+2026-12-24,fill and repair model,L40S,0.0769,0.0300,"dgfx-models-check-step-1224-074801: our step, stock step"
+2026-12-24,fill and repair model,A10,0.0654,0.0590,"dgfx-models-speed-1224-074804: seconds, memory and USD"
+2026-12-24,fill and repair model,A10,0.0871,0.0885,dgfx-models-first-look-1224-074807: the untrained model
+2026-12-24,fill and repair model,A100-40GB,0.1671,0.1206,dgfx-models-probe-a100-40gb-1224-080033: seconds and memory of a few training samples in three settings
+2026-12-24,fill and repair model,A10,0.0523,0.0432,"dgfx-models-smoke-1224-080032: every code path with a tiny random model: resume, overfit"
+2026-12-24,fill and repair model,L40S,0.1538,0.1526,dgfx-models-probe-l40s-1224-080039: seconds and memory of a few training samples in three settings
+2026-12-24,fill and repair model,L40S,0.1923,0.1812,dgfx-models-overfit-1224-080623: one made-up pair per job
+2026-12-24,fill and repair model,L40S,0.1923,0.0178,dgfx-models-check-resume-1224-080627: a run killed twice
+2026-12-24,fill and repair model,A100-40GB,0.2089,0.1821,dgfx-models-first-steps-1224-080630: seconds and memory
+2026-12-24,fill and repair model,H100,0.1536,0.0781,dgfx-models-probe-h100-1224-080632: seconds and memory of a few training samples in three settings
+2026-12-24,fill and repair model,L40S,0.0385,0.0025,dgfx-models-encode-time-1224-080636: what encoding a picture and reading a pair takes
+2026-12-24,fill and repair model,L40S,0.1154,0.0443,"dgfx-models-speed-1224-081545: seconds, memory and USD"
+2026-12-24,fill and repair model,L40S,0.1154,0.1122,dgfx-models-check-saved-1224-081546: saved weights load
+2026-12-24,fill and repair model,A10,0.0436,0.0283,dgfx-models-try-overfit-1224-081553: how well 220 samples know their pairs
+2026-12-24,fill and repair model,L40S,0.1923,0.2336,dgfx-models-first-steps-1224-081958: seconds and memory
+2026-12-24,fill and repair model,L40S,0.2307,0.2128,dgfx-models-overfit-1224-081959: one made-up pair per job
+2026-12-24,fill and repair model,CPU,0.0106,0.0037,dgfx-models-loader-test-1224-082907: 240 pairs to read them from cold containers
+2026-12-24,fill and repair model,CPU,0.0317,0.0122,dgfx-models-loader-test-1224-083027: how fast cold containers read training pairs
