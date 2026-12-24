@@ -264,12 +264,11 @@ def check_agreement(
     checks.expect(
         ball["agreement_psnr"] > 45
         and ball["agreement_conflicts"] == 0
-        and turned["agreement_conflicts"] > 0.2,
+        and turned["agreement_psnr"] < 15,
         "two turned cameras inside a painted ball, with depth computed by formula, "
         f"agree with {ball['agreement_psnr']:.1f} dB and "
         f"{ball['agreement_conflicts']:.0%} conflicts. With one rotation the wrong "
-        f"way round it is {turned.get('agreement_psnr', 0):.1f} dB and "
-        f"{turned['agreement_conflicts']:.0%}",
+        f"way round it is {turned['agreement_psnr']:.1f} dB",
     )
 
 

@@ -111,7 +111,13 @@ def draw_tile(
 def draw_sheet(title: str, columns: Sequence[str], rows: Sequence[SheetRow]) -> bytes:
     gap = 8
     width = (SHEET_WIDTH - gap * (len(columns) + 1)) // len(columns)
-    drawn = [[draw_tile(tile, row.mask, width) for tile in row.tiles] for row in rows]
+    drawn = [
+        [
+            draw_tile(tile, None if column == "Input" else row.mask, width)
+            for column, tile in zip(columns, row.tiles, strict=True)
+        ]
+        for row in rows
+    ]
     heights = [max(tile.height for tile in tiles) for tiles in drawn]
     sheet = Image.new(
         "RGB", (SHEET_WIDTH, 60 + sum(height + 34 for height in heights)), "white"
