@@ -1,1 +1,3 @@
 started,work,gpu,estimate_usd,actual_usd,note
+2026-12-24,test app,T4 and CPU,0.10,0.084,Probe: splat-transform finds no Vulkan device on a T4 and is too slow on software Vulkan
+2026-12-24,test app,CPU,0.70,,Build and prove the test app: sample scene and test runs of the compressor job
