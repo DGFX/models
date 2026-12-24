@@ -71,6 +71,21 @@ FIRST_SCENES = (
     "1HHOlA_OVT8uLx8n8ifkrCKN5fA4Yx2E9",  # the most to download
 )
 
+# Our camera check found 10 to 49 px between the photos of the first eight. The photos
+# of the last two share too little, so nothing proves their cameras.
+WITHOUT_RIGHT_CAMERAS = (
+    "1160-uaebkLWzoBR7OBT-N-GgzY25LvBl",
+    "12rj2QV_eWP55pO5EO5Q4NIEuh9rdj2CU",
+    "14ERV3epFP1HQn4_N5ihWVs619-UWtcvM",
+    "1LNsWEfN7zxCk-nucJAUYt-LGSpFDehea",
+    "1MZa7ZCvvr1VknD7qhsf4xmOHxB59JC0Y",
+    "1Mjyj3Fk5083i0j54y1nLOW4VAMGN2DyN",
+    "1TSRYJudJ4LfafiMabRZluhZLmOy2rOpf",
+    "1bcXHl3zreQHakoBCSzcl-1vzo0SmEG1t",
+    "10lc59fSv-yyzGQHu4WOd8phl5Kv4JSb_",
+    "14EautMCmTTZwmCG16gn0bvinRVXrb94C",
+)
+
 # Each pair is one recording that is in the release under two names.
 SAME_RECORDING = (
     ("1m1m4wMs5z06JW7Yqo6_TwR5kpTvXmti9", "1YY3lCpTdoiMv1pobFOCNCActX_CmLUNK"),
@@ -104,6 +119,7 @@ def read_manifest() -> dict[str, dict[str, str]]:
         for row in csv.DictReader(content.decode().splitlines())
         if row["release_version"] == "v1"
         and not {"pose_scale", "bad_mask"} & set(row["quality_tags"].split("|"))
+        and row["scene_id"] not in WITHOUT_RIGHT_CAMERAS
     ]
     rows.sort(
         key=lambda row: (
@@ -351,7 +367,7 @@ def write_recording(scene: str, writer: SceneWriter) -> SceneFacts:
         licence="Apache-2.0",
         credit="Wanderland, Liu et al., arXiv 2511.20620",
         units="metres",
-        # The photos of all 281 scenes say so: in this world y points down.
+        # The photos of every scene with a level camera say so: y points down here.
         up=(0, -1, 0),
         defects=tags,
         notes=notes,
