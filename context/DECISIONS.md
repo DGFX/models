@@ -2,6 +2,19 @@
 
 Add an entry when you decide something that the next agent would otherwise have to decide again. Newest date first.
 
+## 2026-12-24: evaluation
+
+- **One command, `uv run evaluate`, reads finished pictures from a Modal volume.** It knows nothing about splats or renderers, so models that make pictures without a splat can use it too. The drawing setting is a required name per method and lands in the result.
+- **`lpips_vgg` keeps the colours at 0 to 1.** That is a known slip in the first code for Gaussian splatting, but every published table since then has it. `lpips_alex` scales them to -1 to 1, as the authors of LPIPS intend and as gsplat does.
+- **Inside a mask, the truth replaces everything outside before SSIM and LPIPS look at the picture.** Otherwise an error next to the mask would change the number for the inside.
+- **Agreement comes with a share of conflicts.** The colours can be compared only where both depths match. Colours alone would hide a surface that jumps from view to view, because those pixels would drop out.
+- **Means go over scenes, and only over views where every method delivered.** The template for model cards asks for the same photos in every row. The failures stand beside the mean, so nothing is hidden.
+- **Equal pictures get 100 dB.** The true value is infinite, which has no mean and no place in JSON.
+- **Pictures are files with 8 bits per colour.** By calculation, rounding to 8 bits lowers a PSNR of 30 dB by less than 0.01 dB.
+- **The LPIPS weights are saved anew while the image is built.** `lpips` 0.1.4 and `torchmetrics` 1.9.0 ship them in a format that torch 2.16 refuses. Their checksums are pinned, and torch keeps its protection for every other file.
+- **The check uses photos of Mip-NeRF 360 and a stand-in instead of a model.** The stand-in moves one photo into other views with the depth of COLMAP's points. It has real errors, depth and cameras, and needs no training.
+- **Licences of what we added, all only installed on Modal:** `torch` BSD-3-Clause with parts under Apache-2.0, MIT and similar licences, NVIDIA's CUDA packages under NVIDIA's own terms, `torchvision` BSD-3-Clause, `torchmetrics` Apache-2.0, `lpips` BSD-2-Clause, `pillow` MIT-CMU. Only for the check: `scikit-image` BSD-3-Clause, `scipy` BSD-3-Clause, `remotezip` MIT.
+
 ## 2026-12-24: test scenes
 
 - **The test set is 15 scenes on the volume `dgfx-models-test-scenes`, and [data/test-scenes.json](../data/test-scenes.json) describes all of it.** The file is both the order for the copy and its receipt. A copy that differs from the committed checksums does not change the file.
