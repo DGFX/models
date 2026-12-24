@@ -1,7 +1,7 @@
 """Corrects the photos of the right camera of Wanderland and measures how they fit.
 
 The source flattened the fisheye photos of both cameras with the lens of the left
-one. The right photos are therefore turned by 2 to 7 degrees against their cameras.
+one. The right photos are therefore turned by 1 to 9 degrees against their cameras.
 """
 
 import json
@@ -14,7 +14,7 @@ from numpy.typing import NDArray
 from scipy.spatial.transform import Rotation
 from scipy.stats import trim_mean
 
-from data.scene import Camera, Lens
+from shared.cameras import Camera
 
 # Lanczos looks 4 pixels far.
 REACH = 4
@@ -69,22 +69,33 @@ def get_directions(rays: NDArray[np.float64]) -> NDArray[np.float64]:
     return directions / np.linalg.norm(directions, axis=1, keepdims=True)
 
 
+def find_shared_lens(cameras: Iterable[Camera]) -> Camera:
+    """Returns one of the cameras, after a check that all have the same lens."""
+    lenses = {
+        (camera.width, camera.height, camera.focal, camera.centre): camera
+        for camera in cameras
+    }
+    if len(lenses) != 1:
+        raise ValueError(f"the photos have {len(lenses)} lenses instead of one")
+    return next(iter(lenses.values()))
+
+
 @dataclass(frozen=True)
 class Correction:
     """Where each new pixel is in the photo of the source, and the new camera."""
 
     columns: NDArray[np.float32]
     rows: NDArray[np.float32]
-    lens: Lens
+    focal: tuple[float, float]
     turn: NDArray[np.float64]
 
     @classmethod
-    def between(cls, lens: Lens, left: Fisheye, right: Fisheye) -> "Correction":
-        rows, columns = np.indices((lens.height, lens.width))
+    def between(cls, flat: Camera, left: Fisheye, right: Fisheye) -> "Correction":
+        rows, columns = np.indices((flat.height, flat.width))
         centres = np.column_stack([columns.ravel(), rows.ravel()]) + 0.5
-        middle = np.array([lens.cx, lens.cy])
+        middle = np.array(flat.centre)
 
-        stored = (centres - middle) / [lens.fx, lens.fy]
+        stored = (centres - middle) / flat.focal
         true = right.straighten(left.bend(stored))
         # This turn keeps the new photo as close as possible to the stored one.
         turn = Rotation.align_vectors(get_directions(true), get_directions(stored))[0]
@@ -92,23 +103,27 @@ class Correction:
 
         # A slightly narrower view leaves no pixel without a source.
         for zoom in np.arange(1, 1.2, 0.0025):
-            focal = np.array([lens.fx, lens.fy]) * zoom
+            focal = np.array(flat.focal) * zoom
             rays = add_depth((centres - middle) / focal) @ turn.T
             found = left.straighten(right.bend(rays[:, :2] / rays[:, 2:]))
-            source = found * [lens.fx, lens.fy] + middle - 0.5
-            last = np.array([lens.width, lens.height]) - 1 - REACH
+            source = found * flat.focal + middle - 0.5
+            last = np.array([flat.width, flat.height]) - 1 - REACH
             if np.all((source >= REACH) & (source <= last)):
-                shape = lens.height, lens.width
+                shape = flat.height, flat.width
                 return cls(
                     source[:, 0].reshape(shape).astype(np.float32),
                     source[:, 1].reshape(shape).astype(np.float32),
-                    replace(lens, fx=float(focal[0]), fy=float(focal[1])),
+                    (float(focal[0]), float(focal[1])),
                     turn,
                 )
         raise ValueError("the lenses are too different to correct the right photos")
 
     def correct_camera(self, camera: Camera) -> Camera:
-        return Camera(self.lens, self.turn.T @ camera.world_to_camera[:3])
+        turn = np.eye(4)
+        turn[:3, :3] = self.turn.T
+        return replace(
+            camera, focal=self.focal, world_to_camera=turn @ camera.world_to_camera
+        )
 
     def correct_photo(self, photo: NDArray[np.uint8]) -> NDArray[np.uint8]:
         return cv2.remap(photo, self.columns, self.rows, cv2.INTER_LANCZOS4).astype(
@@ -131,13 +146,13 @@ def draw_points(
     in_front = seen[:, 2] > 0.3
     seen, shades = seen[in_front], shades[in_front]
     depth = seen[:, 2]
-    scale = DRAWN_SIDE / camera.lens.width
-    columns = (seen[:, 0] / depth * camera.lens.fx + camera.lens.cx) * scale
-    rows = (seen[:, 1] / depth * camera.lens.fy + camera.lens.cy) * scale
+    scale = DRAWN_SIDE / camera.width
+    columns = (seen[:, 0] / depth * camera.focal[0] + camera.centre[0]) * scale
+    rows = (seen[:, 1] / depth * camera.focal[1] + camera.centre[1]) * scale
     inside = (np.minimum(columns, rows) >= 0) & (np.maximum(columns, rows) < DRAWN_SIDE)
     columns, rows = columns[inside].astype(int), rows[inside].astype(int)
     depth, shades = depth[inside], shades[inside]
-    radii = (POINT_SIZE / depth * camera.lens.fx * scale / 2).astype(int).clip(0, 4)
+    radii = (POINT_SIZE / depth * camera.focal[0] * scale / 2).astype(int).clip(0, 4)
 
     squares = []
     for radius in range(5):

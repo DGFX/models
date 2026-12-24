@@ -2,6 +2,7 @@ import csv
 import tarfile
 from collections.abc import Collection, Mapping
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -13,7 +14,10 @@ from numpy.typing import NDArray
 
 from data.copying import (
     SCENES,
+    WORK,
     CopiedScene,
+    Expected,
+    FailedScene,
     Machine,
     copy_scene,
     copy_scenes,
@@ -27,27 +31,44 @@ from data.download import (
     save_file,
 )
 from data.scene import (
-    Camera,
     SceneFacts,
     SceneWriter,
     decode_photo,
-    read_cameras,
+    spread,
     write_cameras,
 )
 from data.wanderland_right_camera import (
     Correction,
+    find_shared_lens,
     find_shifts,
     measure_misfit,
     read_fisheyes,
 )
+from shared.cameras import (
+    Camera,
+    Reconstruction,
+    pinhole_cameras,
+    read_lenses_binary,
+    read_photos_binary,
+)
+from shared.modal_jobs import Job, paid, run_job
 
 REPOSITORY = "ai4ce/wanderland"
 REVISION = "2ef8b26ff077af751bb37440b5d8fc6b27f8acbc"
-MACHINE = Machine(cpu=2, memory_gib=4, max_containers=10)
+MACHINE = Machine(cores=2, memory_gib=6, max_containers=10)
 WANTED_POINTS = 4_000_000
 # In pixels of a photo that is 800 wide. After the correction, 11 measured scenes had
 # right photos at most 2.5 worse than the left ones.
 ALLOWED_SHIFT = 5
+
+# A trial with `--first 5` meets every hard case.
+FIRST_SCENES = (
+    "1UOx184Z-XeVgbnuTlNx32yXsaJ1e1z4X",  # showcase
+    "11RJ4JOdXaDyGqkcyILY-RlltY3pnbPwO",  # indoors
+    "1X-FTet-MHC1ORsj3PgB3hIT5WNYNHasx",  # nvs_split_assignment_error
+    "1r5lUqnh3oG7GxQ0BoBlQ6a8er5UgOxZb",  # floaters
+    "1HHOlA_OVT8uLx8n8ifkrCKN5fA4Yx2E9",  # the most to download
+)
 
 # Each pair is one recording that is in the release under two names.
 SAME_RECORDING = (
@@ -62,14 +83,12 @@ SAME_RECORDING = (
     ("1fP2d_Jk3pnvBKHMZHD7GL4FGl4T3stvn", "11Agoaz0TrX32bq-fgfCTaedtIabItGnc"),
 )
 
-app = modal.App(
-    "dgfx-models-copy-wanderland", image=image, volumes={str(SCENES): volume}
-)
+app = modal.App(image=image, volumes={str(SCENES): volume})
 
 
 @cache
 def read_manifest() -> dict[str, dict[str, str]]:
-    """Returns the rows of the wanted scenes, the best tier first."""
+    """Returns the rows of the wanted scenes, after the first ones the best tier."""
     content = read_file(
         RemoteFile(
             f"https://huggingface.co/datasets/{REPOSITORY}/resolve/{REVISION}/"
@@ -85,15 +104,13 @@ def read_manifest() -> dict[str, dict[str, str]]:
         if row["release_version"] == "v1"
         and not {"pose_scale", "bad_mask"} & set(row["quality_tags"].split("|"))
     ]
-    rows.sort(key=lambda row: tiers.index(row["quality_tier"]))
+    rows.sort(
+        key=lambda row: (
+            row["scene_id"] not in FIRST_SCENES,
+            tiers.index(row["quality_tier"]),
+        )
+    )
     return {row["scene_id"]: row for row in rows}
-
-
-def spread(photos: Collection[str], count: int) -> list[str]:
-    """The names start with the side of the camera and go on with the time."""
-    ordered = sorted(photos)
-    picks = np.linspace(0, len(ordered) - 1, min(count, len(ordered)))
-    return [ordered[pick] for pick in picks.round().astype(int)]
 
 
 def read_members(archive: Path, names: Collection[str]) -> dict[str, bytes]:
@@ -107,9 +124,12 @@ def read_members(archive: Path, names: Collection[str]) -> dict[str, bytes]:
 
 
 def get_voxels(positions: NDArray[np.float32], voxel: float) -> NDArray[np.int64]:
-    cells = ((positions - positions.min(axis=0)) / voxel).astype(np.int64)
-    _, rows, layers = cells.max(axis=0) + 1
-    return (cells[:, 0] * rows + cells[:, 1]) * layers + cells[:, 2]
+    voxels = np.zeros(len(positions), np.int64)
+    # One axis at a time, because the biggest scene has 81 million points.
+    for places in positions.T:
+        cells = ((places - places.min()) / voxel).astype(np.int64)
+        voxels = voxels * (cells.max() + 1) + cells
+    return voxels
 
 
 def thin(positions: NDArray[np.float32]) -> NDArray[np.int64]:
@@ -134,10 +154,12 @@ def read_points(laser: Path) -> tuple[NDArray[np.float32], NDArray[np.uint8]]:
         header = b""
         while not header.endswith(b"end_header\n"):
             header += ply.readline()
-        points = np.fromfile(
+        points = np.memmap(
             ply,
             [(axis, "<f8") for axis in "xyz"]
             + [(colour, "u1") for colour in ("red", "green", "blue")],
+            mode="r",
+            offset=len(header),
         )
     if f"element vertex {len(points)}\n".encode() not in header:
         raise ValueError(f"{laser.name}: {len(points)} points, but {header.decode()}")
@@ -147,6 +169,15 @@ def read_points(laser: Path) -> tuple[NDArray[np.float32], NDArray[np.uint8]]:
         positions, points = positions[kept], points[kept]
     colours = [points[colour] for colour in ("red", "green", "blue")]
     return positions, np.stack(colours, axis=1)
+
+
+def read_cameras(lenses: bytes, photos: bytes) -> dict[str, Camera]:
+    without_points = np.empty(0), np.empty(0)
+    return pinhole_cameras(
+        Reconstruction(
+            read_lenses_binary(lenses), read_photos_binary(photos), *without_points
+        )
+    )
 
 
 def get_roles(
@@ -203,17 +234,15 @@ def write_recording(scene: str, writer: SceneWriter) -> SceneFacts:
     roles = get_roles(train, val, are_known=are_known)
     roles_of_left = get_roles(only_left(train), only_left(val), are_known=are_known)
     fisheyes = read_fisheyes(read_file(files[f"{path}/transforms.json"]))
+    cameras = read_cameras(
+        read_file(files[f"{path}/sparse/0/cameras.bin"]),
+        read_file(files[f"{path}/sparse/0/images.bin"]),
+    )
     with TemporaryDirectory() as temporary:
         downloads = Path(temporary)
         targets = {
-            name: downloads / Path(name).name
-            for name in (
-                "raw_pcd.ply",
-                "images.tar.gz",
-                "images_mask.tar.gz",
-                "sparse/0/cameras.bin",
-                "sparse/0/images.bin",
-            )
+            name: downloads / name
+            for name in ("raw_pcd.ply", "images.tar.gz", "images_mask.tar.gz")
         }
         # One scene has no splat.
         if f"{path}/3dgs.ply" in files:
@@ -226,7 +255,6 @@ def write_recording(scene: str, writer: SceneWriter) -> SceneFacts:
             for save in saves:
                 save.result()
 
-        cameras = read_cameras(downloads)
         names = {*roles, *roles_of_left}
         contents = read_members(downloads / "images.tar.gz", names)
         photos = {name: decode_photo(name, contents[name]) for name in names}
@@ -236,8 +264,9 @@ def write_recording(scene: str, writer: SceneWriter) -> SceneFacts:
         }
         points = read_points(downloads / "raw_pcd.ply")
 
-    [lens] = {camera.lens for camera in cameras.values()}
-    correction = Correction.between(lens, fisheyes["left"], fisheyes["right"])
+    correction = Correction.between(
+        find_shared_lens(cameras.values()), fisheyes["left"], fisheyes["right"]
+    )
     for name in set(cameras) - set(only_left(cameras)):
         cameras[name] = correction.correct_camera(cameras[name])
         if name in photos:
@@ -263,7 +292,10 @@ def write_recording(scene: str, writer: SceneWriter) -> SceneFacts:
     writer.write_points(*points)
     write_cameras(
         writer.folder / "sparse/all",
-        {name.replace(".png", ".jpg"): camera for name, camera in cameras.items()},
+        [
+            replace(camera, name=name.replace(".png", ".jpg"))
+            for name, camera in cameras.items()
+        ],
     )
 
     notes = [
@@ -314,38 +346,41 @@ def write_recording(scene: str, writer: SceneWriter) -> SceneFacts:
     )
 
 
-@app.function(cpu=1, memory=1024, timeout=300, max_containers=1, scaledown_window=2)
-def list_recordings() -> dict[str, float]:
-    """Returns the wanted scenes and the bytes to download for each."""
+@app.function()
+@paid
+def list_recordings() -> dict[str, Expected]:
     files = list_hugging_face_files(REPOSITORY, REVISION, "data/v1")
-    needed = ("3dgs.ply", "raw_pcd.ply", "images.tar.gz")
-    return {
-        scene: sum(
-            files[path].size or 0
-            for name in needed
-            if (path := f"{row['data_path']}/{name}") in files
+
+    def get_size(row: Mapping[str, str], name: str) -> int:
+        file = files.get(f"{row['data_path']}/{name}")
+        return file.size or 0 if file else 0
+
+    expected = {}
+    for scene, row in read_manifest().items():
+        splat = get_size(row, "3dgs.ply")
+        rest = get_size(row, "raw_pcd.ply") + get_size(row, "images.tar.gz")
+        # Measured on five scenes: 200 photos and 4 million points are 0.1 GB.
+        expected[scene] = Expected(
+            seconds=20 + (splat + rest) / 64e6, bytes=splat + 0.1e9
         )
-        for scene, row in read_manifest().items()
-    }
+    return expected
 
 
-@app.function(
-    cpu=MACHINE.cpu,
-    memory=int(MACHINE.memory_gib * 1024),
-    max_containers=MACHINE.max_containers,
-    timeout=1200,
-    scaledown_window=2,
-)
-def copy_recording(scene: str) -> CopiedScene | None:
-    return copy_scene("wanderland", scene, write_recording, MACHINE)
+@app.function()
+@paid
+def copy_recording(scene: str) -> CopiedScene | FailedScene | None:
+    return copy_scene("wanderland", scene, write_recording)
 
 
-@app.local_entrypoint()
-def main(first: int | None = None, scenes: str = "") -> None:
-    """`scenes` are names with a comma between them. Only these are copied then."""
-    wanted = list_recordings.remote()
-    if scenes:
-        chosen = scenes.split(",")
-        wanted = {scene: wanted[scene] for scene in [*chosen, *wanted]}
-        first = len(chosen)
-    copy_scenes(copy_recording, wanted, MACHINE, first)
+def main(first: int | None) -> None:
+    listing = Job(
+        name="list-wanderland",
+        work=WORK,
+        note="list the scenes of Wanderland",
+        expected_minutes=0.3,
+        max_minutes=5,
+        cores=1,
+        memory_gib=1,
+    )
+    (scenes,) = run_job(listing, list_recordings, [()])
+    copy_scenes("wanderland", copy_recording, scenes, MACHINE, first)

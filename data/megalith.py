@@ -13,7 +13,10 @@ import pyarrow.parquet as pq
 
 from data.copying import (
     SCENES,
+    WORK,
     CopiedScene,
+    Expected,
+    FailedScene,
     Machine,
     copy_scene,
     copy_scenes,
@@ -22,10 +25,11 @@ from data.copying import (
 )
 from data.download import RemoteFile, list_hugging_face_files, read_file, session
 from data.scene import LONGEST_SIDE, SceneFacts, SceneWriter
+from shared.modal_jobs import Job, paid, run_job
 
 REPOSITORY = "Spawning/megalith-cc0"
 REVISION = "3aa3a5760d944af63939db9eaf94fdd6c68af888"
-MACHINE = Machine(cpu=0.5, memory_gib=0.5, max_containers=10)
+MACHINE = Machine(cores=0.5, memory_gib=0.5, max_containers=10)
 PHOTOS_PER_THEME = 600
 
 PERSON = (
@@ -59,7 +63,7 @@ NOT_A_PLAIN_PHOTO = re.compile(
     r"map|sign|mural|page|text|statues?|sculptures?|screen|collage|model|miniature)\b"
 )
 
-app = modal.App("dgfx-models-copy-megalith", image=image, volumes={str(SCENES): volume})
+app = modal.App(image=image, volumes={str(SCENES): volume})
 
 
 @dataclass(frozen=True)
@@ -132,9 +136,10 @@ def find_size(row: dict) -> int | None:
     return int(response.headers["Content-Length"])
 
 
-@app.function(cpu=2, memory=4096, timeout=300, max_containers=1, scaledown_window=2)
-def list_photos() -> dict[Photo, float]:
-    """Returns the wanted photos, the themes in turn, and the bytes of each."""
+@app.function()
+@paid
+def list_photos() -> dict[Photo, Expected]:
+    """Returns the wanted photos, the themes in turn."""
     candidates = choose_candidates(PHOTOS_PER_THEME * 4 // 3)
     photos = defaultdict(list)
     with ThreadPoolExecutor(32) as threads:
@@ -151,7 +156,8 @@ def list_photos() -> dict[Photo, float]:
                     )
                     photos[theme].append(photo)
     in_turn = chain.from_iterable(zip(*photos.values(), strict=True))
-    return {photo: photo.file.size or 0 for photo in in_turn}
+    # Measured on 49 photos. A copy has 1,024 px, whatever the size of the original.
+    return dict.fromkeys(in_turn, Expected(seconds=2, bytes=0.35e6))
 
 
 def write_photo(photo: Photo, writer: SceneWriter) -> SceneFacts:
@@ -174,22 +180,23 @@ def write_photo(photo: Photo, writer: SceneWriter) -> SceneFacts:
     )
 
 
-@app.function(
-    cpu=MACHINE.cpu,
-    memory=int(MACHINE.memory_gib * 1024),
-    max_containers=MACHINE.max_containers,
-    timeout=300,
-    scaledown_window=2,
-)
-def copy_photo(photo: Photo) -> CopiedScene | None:
+@app.function()
+@paid
+def copy_photo(photo: Photo) -> CopiedScene | FailedScene | None:
     return copy_scene(
-        "megalith",
-        photo.name,
-        lambda _, writer: write_photo(photo, writer),
-        MACHINE,
+        "megalith", photo.name, lambda _, writer: write_photo(photo, writer)
     )
 
 
-@app.local_entrypoint()
-def main(first: int | None = None) -> None:
-    copy_scenes(copy_photo, list_photos.remote(), MACHINE, first)
+def main(first: int | None) -> None:
+    listing = Job(
+        name="list-megalith",
+        work=WORK,
+        note="choose the photos of Megalith",
+        expected_minutes=2,
+        max_minutes=8,
+        cores=2,
+        memory_gib=4,
+    )
+    (photos,) = run_job(listing, list_photos, [()])
+    copy_scenes("megalith", copy_photo, photos, MACHINE, first)
