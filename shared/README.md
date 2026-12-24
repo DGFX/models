@@ -164,9 +164,9 @@ evaluation = Evaluation(
     held_out="every 8th photo",
     credit="Photos: Mip-NeRF 360 by Jonathan T. Barron and others, CC BY 4.0",
     methods={
-        "start": Method("Untrained start", drawing="as trained"),
-        "baseline": Method("SPZ 4.0, MIT", drawing="as trained"),
-        "ours": Method("Ours", drawing="as trained", usd_per_run=0.002),
+        "start": Method("Untrained start", drawing="classic"),
+        "baseline": Method("SPZ 4.0, MIT", drawing="classic"),
+        "ours": Method("Ours", drawing="classic", usd_per_run=0.002),
     },
     views=(
         View(
