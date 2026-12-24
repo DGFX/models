@@ -59,3 +59,11 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0010,0.0003,dgfx-models-uco3d-twice-1224-083150: photos of uCO3D that are the same frame of the video
 2026-12-24,training scenes,CPU,0.0010,0.0002,dgfx-models-uco3d-twice-1224-083228: cameras of uCO3D photos that share a time in the video
 2026-12-24,training scenes,CPU,0.0024,0.0012,dgfx-models-copy-uco3d-1224-090224: copy 1 of the 1 wanted scenes
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-090344: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.2537,0.0046,dgfx-models-copy-uco3d-1224-090404: copy 1300 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0148,0.0041,dgfx-models-uco3d-count-1224-090531: count what the copied uCO3D objects hold
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-090531: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.2537,0.0003,dgfx-models-copy-uco3d-1224-090552: copy 1300 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0534,0.0286,dgfx-models-uco3d-hits-1224-090725: count the painted photos of uCO3D again
+2026-12-24,training scenes,CPU,0.0011,0.0005,dgfx-models-uco3d-look-1224-090734: pictures of the first uCO3D objects with the splats on the masks
+2026-12-24,training scenes,CPU,0.0011,0.0003,dgfx-models-uco3d-look-1224-091013: pictures of the first uCO3D objects with the splats on the masks
