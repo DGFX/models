@@ -135,3 +135,4 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0040,0.0011,dgfx-models-same-place-dolls-1224-083731: trial of the search on four scenes of BlendedMVS
 2026-12-24,training scenes,CPU,0.0040,0.0006,dgfx-models-same-place-dolls-1224-083812: trial of the search on four scenes of BlendedMVS
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-083855: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.0009,0.0001,dgfx-models-scene-list-1224-085342: brings the list of scenes up to date
