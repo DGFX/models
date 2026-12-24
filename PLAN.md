@@ -11,12 +11,12 @@ Read this first after a restart. There is one row per piece of work, in the orde
 |---|---|---|---|---|---|
 | setup | done | | None | 0 | 0 |
 | shared base | in progress | `base/fitting` | Files, cameras, jobs on Modal, the 15 test scenes, the evaluation command and the renderer work. Next: the fitting, then the splats of the test scenes | 6 | 0.62 |
-| training scenes | in progress | `data/training-scenes` | Copy the sources to the Modal volume, check their cameras and fix the split into `train`, `val` and `locked`. Then our own fits of the same places in several qualities | 6 | 0 |
+| training scenes | in progress | `data/training-scenes` | 4,757 scenes of seven sources are on the Modal volume, checked, and listed with fixed splits in `data/scenes.csv` (see [docs/training-scenes.md](docs/training-scenes.md)). Next: our own fits of the same places in several qualities | 7 | 2.78 |
 | test app | in progress | `web/test-app` | First version with the compressor page. It runs the best public tool until our own model is ready. Then the brush | 1.5 | 0 |
 | splat reader | in progress | `model/splat-reader` | The network that several models share. It says for every splat from where it was photographed, how much it matters and whether it is broken. First the network and its labels on one scene, then a pilot, then the full training | 9 | 0 |
 | splat to dataset | in progress | `model/splat-to-dataset` | The camera picker without training and the whole chain on four scenes. Then the trained picker | 9 | 0 |
 | compressor | in progress | `model/compressor` | The chain without a network against the best public tool at equal file size. Then the trained step that merges splats | 8 | 0 |
-| fill and repair model | in progress | `model/fill-and-repair` | One call of the open image model we build on, with its speed and price. Then one shared LoRA for repair, inpainting and hidden areas | 12 | 0 |
+| fill and repair model | in progress | `model/fill-and-repair` | The call, the training script and the loader for training pairs work and are measured with the untrained model. Next: the pairs of the three jobs, then one shared LoRA | 12 | 1.85 |
 | image to splat (Depth Anything 3 Large) | planned | `model/image-to-splat` | Starts after the first part of the fill and repair model. Start from the weights `depth-anything/DA3MONO-LARGE` or `depth-anything/DA3METRIC-LARGE`. Use `DA3-LARGE-1.1` for comparison only, because its licence is not settled (see [context/DECISIONS.md](context/DECISIONS.md)) | 8 | 0 |
 | fixer with brush | planned | `model/fixer-with-brush` | Starts after the first part of image to splat and the brush in the test app | 7 | 0 |
 | inpainting | planned | `model/inpainting` | Starts after the first part of the fixer, which turns brush strokes into a set of splats | 8 | 0 |
