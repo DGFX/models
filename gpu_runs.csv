@@ -15,3 +15,14 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,CPU,0.0190,0.0008,dgfx-models-check-files-and-cameras-1224-063733: the checks of the file and camera code
 2026-12-24,shared base,CPU,0.0053,0.0008,dgfx-models-check-containers-1224-064008: six inputs on two containers
 2026-12-24,shared base,CPU,0.0013,0.0024,dgfx-models-check-time-1224-064203: a run that never ends
+2026-12-24,shared base,CPU,0.0159,0.0012,dgfx-models-copy-test-scenes-1224-070831: copies 2 test scenes to their volume
+2026-12-24,shared base,CPU,0.0084,0.0003,dgfx-models-check-test-scenes-1224-071012: compares 2 test scenes with the list
+2026-12-24,shared base,CPU,0.0396,0.0214,dgfx-models-copy-test-scenes-1224-071012: copies 13 test scenes to their volume
+2026-12-24,shared base,CPU,0.0079,0.0006,dgfx-models-check-stored-errors-1224-071118: compares the errors stored in COLMAP files with recomputed ones
+2026-12-24,shared base,CPU,0.0159,0.0011,dgfx-models-copy-test-scenes-1224-071228: copies 2 test scenes to their volume
+2026-12-24,shared base,CPU,0.0396,0.0089,dgfx-models-copy-test-scenes-1224-071308: copies 13 test scenes to their volume
+2026-12-24,shared base,CPU,0.0053,0.0004,dgfx-models-check-rig-1224-071642: compares cameras without points with the rig they belong to
+2026-12-24,shared base,CPU,0.0042,0.0001,dgfx-models-check-test-scenes-1224-071808: compares 1 test scenes with the list
+2026-12-24,shared base,CPU,0.0042,0.0001,dgfx-models-check-test-scenes-1224-071840: compares 1 test scenes with the list
+2026-12-24,shared base,CPU,0.0042,0.0001,dgfx-models-check-test-scenes-1224-071937: compares 1 test scenes with the list
+2026-12-24,shared base,CPU,0.0211,0.0042,dgfx-models-check-test-scenes-1224-072035: compares 15 test scenes with the list
