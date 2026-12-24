@@ -6,6 +6,7 @@ import re
 import sys
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 
 import modal
 
@@ -19,8 +20,18 @@ from data.scene_list import (
     name_of,
     read_scene_list,
 )
+from shared.modal_jobs import Job, paid, run_job
 
-app = modal.App("dgfx-models-scene-list", image=image, volumes={str(SCENES): volume})
+app = modal.App(image=image.add_local_python_source("shared"))
+
+
+@dataclass(frozen=True)
+class ScenesOnVolume:
+    """`rows` holds the finished scenes, `unfinished` the folders without scene file."""
+
+    rows: dict[str, dict[str, str]]
+    unfinished: list[str]
+    changed_kinds: int
 
 
 def read_scene(name: str) -> dict[str, str]:
@@ -43,9 +54,19 @@ def read_scene(name: str) -> dict[str, str]:
     }
 
 
-@app.function(cpu=1, memory=1024, max_containers=1, timeout=600, scaledown_window=2)
-def read_scenes() -> tuple[dict[str, dict[str, str]], list[str]]:
-    """Returns the finished scenes and the names of the folders without scene file."""
+def write_kind(name: str, kind: str) -> None:
+    path = SCENES / name / "scene.json"
+    scene = json.loads(path.read_text()) | {"kind": kind}
+    path.write_text(json.dumps(scene, indent=2) + "\n")
+
+
+@app.function(volumes={str(SCENES): volume})
+@paid
+def read_scenes(kinds: Mapping[str, str]) -> ScenesOnVolume:
+    """Writes the kinds of the listed scenes into the scene files as well.
+
+    It writes nothing when one of the listed scenes is not finished.
+    """
     names = [
         f"{folder.parent.name}/{folder.name}"
         for folder in sorted(SCENES.glob("*/*"))
@@ -57,25 +78,20 @@ def read_scenes() -> tuple[dict[str, dict[str, str]], list[str]]:
         )
         is_finished = dict(zip(names, has_file, strict=True))
         finished = [name for name in names if is_finished[name]]
-        scenes = dict(zip(finished, threads.map(read_scene, finished), strict=True))
-    return scenes, [name for name in names if not is_finished[name]]
-
-
-@app.function(cpu=1, memory=1024, max_containers=1, timeout=600, scaledown_window=2)
-def write_kinds(kinds: Mapping[str, str]) -> None:
-    """Writes the kinds from the list into the scene files."""
-
-    def write_kind(name: str) -> None:
-        path = SCENES / name / "scene.json"
-        scene = json.loads(path.read_text()) | {"kind": kinds[name]}
-        path.write_text(json.dumps(scene, indent=2) + "\n")
-
-    with ThreadPoolExecutor(32) as threads:
-        list(threads.map(write_kind, kinds))
+        rows = dict(zip(finished, threads.map(read_scene, finished), strict=True))
+        changed = {}
+        if kinds.keys() <= rows.keys():
+            changed = {
+                name: kind
+                for name, kind in kinds.items()
+                if kind and kind != rows[name]["kind"]
+            }
+        list(threads.map(write_kind, changed.keys(), changed.values()))
     volume.commit()
+    unfinished = [name for name in names if not is_finished[name]]
+    return ScenesOnVolume(rows, unfinished, len(changed))
 
 
-@app.local_entrypoint()
 def main() -> None:
     rows = read_scene_list() if SCENE_LIST.exists() else {}
     problems = list(check_each_scene_once(rows))
@@ -88,7 +104,18 @@ def main() -> None:
         sys.exit("\n".join(f"{SCENE_LIST}: {problem}" for problem in problems))
 
     listed = {name_of(row): row for row in rows.values()}
-    scenes, unfinished = read_scenes.remote()
+    job = Job(
+        name="scene-list",
+        work="training scenes",
+        note="brings the list of scenes up to date",
+        expected_minutes=1,
+        max_minutes=10,
+        cores=1,
+        memory_gib=1,
+    )
+    kinds = {name: row["kind"] for name, row in listed.items()}
+    (on_volume,) = run_job(job, read_scenes, [(kinds,)])
+    scenes = on_volume.rows
     missing = [name for name in listed if name not in scenes]
     if missing:
         sys.exit(
@@ -98,13 +125,6 @@ def main() -> None:
             )
         )
 
-    kinds = {
-        name: row["kind"]
-        for name, row in listed.items()
-        if row["kind"] and row["kind"] != scenes[name]["kind"]
-    }
-    if kinds:
-        write_kinds.remote(kinds)
     for name, row in listed.items():
         scenes[name] |= {column: row[column] for column in ("kind", "place", "split")}
 
@@ -114,7 +134,12 @@ def main() -> None:
         writer.writerows(scenes[name] for name in sorted(scenes))
     print(
         f"{SCENE_LIST}: {len(scenes)} scenes, {len(scenes) - len(listed)} of them new. "
-        f"Changed the kind in {len(kinds)} scene files"
+        f"Changed the kind in {on_volume.changed_kinds} scene files"
     )
-    if unfinished:
-        print(f"left out, because they are not finished: {', '.join(unfinished)}")
+    if on_volume.unfinished:
+        names = ", ".join(on_volume.unfinished)
+        print(f"left out, because they are not finished: {names}")
+
+
+if __name__ == "__main__":
+    main()

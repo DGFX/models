@@ -18,3 +18,5 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.15,0.02,look inside the files of every source and time the downloads
 2026-12-24,training scenes,CPU,0.65,,"copy one and then five scenes of every source, and try the checks on them"
 2026-12-24,training scenes,CPU,0.05,,copy all 110 places of BlendedMVS
+2026-12-24,training scenes,CPU,0.0009,0.0000,dgfx-models-scene-list-1224-071918: brings the list of scenes up to date
+2026-12-24,training scenes,CPU,0.0274,0.0133,dgfx-models-same-place-1224-072019: searches blendedmvs for scenes that show the same place

@@ -1,12 +1,17 @@
 """Finds scenes of one source that show the same place, by matching their photos."""
 
 import csv
+import os
 import time
+from argparse import ArgumentParser
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from itertools import combinations
 from pathlib import Path
+
+# The photos are already spread over the threads, so NumPy must not add its own.
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
 
 import cv2
 import modal
@@ -15,15 +20,12 @@ from numpy.typing import NDArray
 
 from data.copying import SCENES, image, volume
 from data.scene import encode
+from shared.modal_jobs import Job, paid, run_job
 
 WORDS = 64
-MATCHING_THREADS = 8
+CORES = 8
 
-app = modal.App(
-    "dgfx-models-same-place",
-    image=image,
-    volumes={str(SCENES): volume.read_only()},
-)
+app = modal.App(image=image.add_local_python_source("shared"))
 
 
 @dataclass(frozen=True)
@@ -89,15 +91,11 @@ def read_photo(path: Path) -> Photo | None:
     )
 
 
-@app.function(cpu=1, memory=1024, max_containers=20, timeout=600, scaledown_window=2)
-def read_scene(source: str, scene: str, photos_per_scene: int) -> list[Photo]:
-    """Reads photos that are spread evenly over the scene."""
-    cv2.setNumThreads(1)
-    paths = sorted((SCENES / source / scene / "images").glob("*.jpg"))
-    count = min(photos_per_scene, len(paths))
-    chosen = [paths[i * len(paths) // count] for i in range(count)]
-    with ThreadPoolExecutor(8) as threads:
-        return [photo for photo in threads.map(read_photo, chosen) if photo]
+def choose_photos(folder: Path, count: int) -> list[Path]:
+    """Chooses photos that are spread evenly over the scene."""
+    paths = sorted((folder / "images").rglob("*.jpg"))
+    count = min(count, len(paths))
+    return [paths[i * len(paths) // count] for i in range(count)]
 
 
 def unit_features(photo: Photo) -> NDArray[np.float32]:
@@ -172,31 +170,30 @@ def draw_match(match: PhotoMatch) -> bytes:
     return encode(".jpg", cv2.resize(picture, size, interpolation=cv2.INTER_AREA))
 
 
-@app.function(
-    cpu=MATCHING_THREADS,
-    memory=4096,
-    max_containers=1,
-    timeout=1200,
-    scaledown_window=2,
-    # The photos are already spread over the threads, so NumPy must not add its own.
-    env={"OPENBLAS_NUM_THREADS": "1"},
-)
+@app.function(volumes={str(SCENES): volume.read_only()})
+@paid
 def find_pairs(source: str, photos_per_scene: int, shown: int) -> list[ScenePair]:
     cv2.setNumThreads(1)
     started = time.monotonic()
-    scenes = sorted(path.parent.name for path in (SCENES / source).glob("*/scene.json"))
-    photos = dict(
-        zip(
-            scenes,
-            read_scene.starmap((source, scene, photos_per_scene) for scene in scenes),
-            strict=True,
-        )
-    )
+    folders = sorted(path.parent for path in (SCENES / source).glob("*/scene.json"))
+    chosen = {
+        folder.name: choose_photos(folder, photos_per_scene) for folder in folders
+    }
+    # More threads than cores, because they also wait for the volume.
+    with ThreadPoolExecutor(4 * CORES) as threads:
+        reading = {
+            scene: [threads.submit(read_photo, path) for path in paths]
+            for scene, paths in chosen.items()
+        }
+        photos = {
+            scene: [photo for result in results if (photo := result.result())]
+            for scene, results in reading.items()
+        }
     read = time.monotonic()
-    words = choose_words([photo for scene in scenes for photo in photos[scene]])
+    words = choose_words([photo for scene in photos for photo in photos[scene]])
     summaries = {
         scene: np.stack([summarise(photo, words) for photo in photos[scene]])
-        for scene in scenes
+        for scene in photos
         if photos[scene]
     }
 
@@ -221,25 +218,21 @@ def find_pairs(source: str, photos_per_scene: int, shown: int) -> list[ScenePair
         )
 
     pairs = list(combinations(summaries, 2))
-    with ThreadPoolExecutor(MATCHING_THREADS) as threads:
+    with ThreadPoolExecutor(CORES) as threads:
         points = list(threads.map(lambda pair: match_scenes(pair, 4)[0].points, pairs))
         best = sorted(zip(points, pairs, strict=True), reverse=True)[:shown]
         found = list(threads.map(look_closer, [pair for _, pair in best]))
 
     matched = time.monotonic()
     print(
-        f"{len(scenes)} scenes, {sum(map(len, photos.values()))} photos: "
+        f"{len(photos)} scenes, {sum(map(len, photos.values()))} photos: "
         f"{read - started:.0f} s for reading, "
         f"{matched - read:.0f} s for {len(pairs)} pairs of scenes"
     )
     return sorted(found, key=lambda pair: (pair.photos, pair.points), reverse=True)
 
 
-@app.local_entrypoint()
-def main(source: str, output: str, photos_per_scene: int = 40, shown: int = 40) -> None:
-    """Writes the pairs with the best proof and a picture of each one to `output`."""
-    pairs = find_pairs.remote(source, photos_per_scene, shown)
-    folder = Path(output)
+def write_pairs(pairs: Sequence[ScenePair], folder: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / "pairs.csv").open("w", newline="") as table:
         rows = csv.writer(table)
@@ -254,3 +247,31 @@ def main(source: str, output: str, photos_per_scene: int = 40, shown: int = 40) 
                 f"{picture} proof: {pair.proof}, {pair.points} matching points, "
                 f"{pair.photos} photos, {pair.first} and {pair.second}"
             )
+
+
+def main() -> None:
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("source")
+    parser.add_argument(
+        "folder", type=Path, help="gets the pairs with the best proof and their photos"
+    )
+    parser.add_argument("--photos-per-scene", type=int, default=40)
+    parser.add_argument("--shown", type=int, default=40)
+    options = parser.parse_args()
+    job = Job(
+        name="same-place",
+        work="training scenes",
+        note=f"searches {options.source} for scenes that show the same place",
+        expected_minutes=4,
+        max_minutes=20,
+        cores=CORES,
+        memory_gib=4,
+    )
+    (pairs,) = run_job(
+        job, find_pairs, [(options.source, options.photos_per_scene, options.shown)]
+    )
+    write_pairs(pairs, options.folder)
+
+
+if __name__ == "__main__":
+    main()
