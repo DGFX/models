@@ -63,3 +63,4 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,splat to dataset,T4,0.0116,0.0015,dgfx-models-prove-depth-1224-083242: measures our depth on splats whose depth is known exactly
 2026-12-24,splat to dataset,L4,0.0294,0.0485,dgfx-models-splat-dev-1224-083532: tells up from down on seven places and four objects
 2026-12-24,splat to dataset,T4,0.0116,0.0024,dgfx-models-prove-depth-1224-083657: measures our depth on splats whose depth is known exactly
+2026-12-24,splat to dataset,T4,0.0333,,dgfx-models-splat-dev-1224-084431: finds the floor in panoramas of seven places and four objects
