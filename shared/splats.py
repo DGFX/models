@@ -45,6 +45,10 @@ SIZE = ("scale_0", "scale_1", "scale_2")
 ROTATION = ("rot_0", "rot_1", "rot_2", "rot_3")
 BASE_COLOUR = ("f_dc_0", "f_dc_1", "f_dc_2")
 DRAWING_NOTE = "comment drawing setting: "
+ANTIALIASED_MARKS = (
+    "comment splatrendermode: mip",
+    "comment postshot.anti_aliasing=1",
+)
 
 
 class SplatFileError(Exception):
@@ -87,7 +91,8 @@ class Splat:
         for note in self.notes:
             if note.startswith(DRAWING_NOTE):
                 return note.removeprefix(DRAWING_NOTE).strip()
-        return None
+        is_marked = any(note.lower() in ANTIALIASED_MARKS for note in self.notes)
+        return "antialiased" if is_marked else None
 
     def columns(self, names: Sequence[str]) -> np.ndarray:
         return structured_to_unstructured(self.table[list(names)], dtype=np.float32)
@@ -112,8 +117,15 @@ class Splat:
         return replace(self, table=table)
 
     def with_drawing(self, setting: str) -> "Splat":
-        others = [note for note in self.notes if not note.startswith(DRAWING_NOTE)]
-        return replace(self, notes=(*others, DRAWING_NOTE + setting))
+        notes = [
+            note
+            for note in self.notes
+            if not note.startswith(DRAWING_NOTE)
+            and note.lower() not in ANTIALIASED_MARKS
+        ]
+        if setting == "antialiased":
+            notes.append("comment SplatRenderMode: mip")
+        return replace(self, notes=(*notes, DRAWING_NOTE + setting))
 
     def with_rows_of(self, other: "Splat") -> "Splat":
         rows = np.zeros(len(other), self.table.dtype)

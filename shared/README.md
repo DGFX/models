@@ -19,7 +19,7 @@ write_splat(Path("room.ply"), redder)
 - `read_ply` and `write_ply` in `shared/splats.py` keep every bit, every extra property, every comment and the order of the splats. Use them when a model must prove that it left some splats alone. Tables that follow the splats in a PLY get lost, for example the camera in files made by Apple's ml-sharp.
 - `read_splat` and `write_splat` in `shared/converter.py` also handle the other formats, through the official converter [splat-transform](https://github.com/playcanvas/splat-transform). It reads `.compressed.ply`, `.sog`, `.spz`, `.splat` and `.ksplat`. It writes `.compressed.ply`, `.sog` and `.spz`. It cannot write `.splat` and `.ksplat`.
 - A file that is broken, too large or of another kind ends in a `SplatFileError` with one sentence for the person who uploaded it. The limits are 4 GiB for the file, 6 GiB of memory and 10 minutes for the converter. 1 GiB of the disk always stays free.
-- `splat.drawing` is the drawing setting a splat was trained with. It is stored as a comment in the PLY.
+- `splat.drawing` is the drawing setting a splat was trained with. It is stored as a comment in the PLY. [Drawing settings](#drawing-settings) explains them.
 
 ## Cameras
 
@@ -36,6 +36,146 @@ write_nerfstudio(Path("scene/transforms.json"), scene)
 One convention everywhere: x points right, y down and z forward, and `world_to_camera` turns a point of the world into a point seen from the camera. Pixel (0, 0) is the corner of the picture, so the middle of the first pixel is (0.5, 0.5). `read_nerfstudio` turns Nerfstudio's axes into ours, and `write_nerfstudio` turns them back.
 
 `pinhole_cameras` refuses photos with lens distortion. `read_colmap` and `write_colmap` keep them.
+
+## Renderer
+
+`render` draws a splat as a camera sees it. A loss on any part of the result can train the splat.
+
+```python
+from pathlib import Path
+
+from shared.renderer import render, to_tensors
+from shared.splats import read_ply
+
+splat = to_tensors(read_ply(Path("room.ply")))
+view = render(splat, camera, "web-viewer", background=(1, 1, 1), strongest=4)
+```
+
+It needs an NVIDIA GPU and gsplat. `gpu_image` in `shared/gpu_image.py` is an image for Modal that has both torch and gsplat. Add your own packages behind it, and `.add_local_python_source("shared")` last.
+
+| Part of the result | What it holds |
+|---|---|
+| `drawing` | the setting that made the picture, see below. Write it into every result |
+| `colour` | three numbers per pixel, over the `background`. They can be above 1 |
+| `alpha` | how much of the pixel is covered, 0 to 1 |
+| `depth` | the mean distance along the z axis of the camera, 0 where nothing is. `uv run evaluate` takes it as it is |
+| `normals` | the direction of the surface in the axes of the world, turned towards the camera. For each splat it is the shortest axis |
+| `features` | your own numbers per splat, handed over as `features` and blended like the colours |
+| `rows`, `weights` | with `strongest=4`: the four splats that give the pixel the most, front to back, and how much each gives. A row of -1 means that there is no further splat. With `classic` and `antialiased`, gsplat keeps them in a small memory that holds about 15 |
+
+One backward pass tells how much of a picture every splat fills, in pixels:
+
+```python
+marks = torch.zeros(len(splat.positions), 1, device="cuda", requires_grad=True)
+render(splat, camera, features=marks).features.sum().backward()
+pixels_filled = marks.grad[:, 0]
+```
+
+### Drawing settings
+
+Every program draws the same file a little differently, so a number without its drawing setting says nothing.
+
+| Setting | What it does |
+|---|---|
+| `as-trained` | Takes the setting that is noted in the file, and `classic` if there is none. This is the default |
+| `classic` | gsplat as it comes. Makes every splat wider by 0.3 square pixels and keeps its opacity, so small and far splats look stronger |
+| `antialiased` | The antialiased mode of gsplat, wider by 0.1 square pixels. The opacity goes down by as much as the splat got larger |
+| `web-viewer` | Radix 0.0.2 (`@sparkjsdev/radix`), which shows splats in the browser. Wider by 0.3 square pixels, and the opacity goes down. Opacity above 1 counts as 1 |
+| `converter` | splat-transform 3.13.1. Opacity above 1, which it writes when it merges splats, becomes a solid core. Draws files with the antialiased mark by the rule of `antialiased` and all others by the rule of `classic` |
+
+- Train with `classic` or `antialiased` and note it in the file with `splat.with_drawing("antialiased")`.
+- Judge with `web-viewer` what people will see in the browser.
+- Compare two methods only when both were drawn with the same setting.
+- The antialiased mark is a comment in a PLY and a bit in an `.spz`. Brush, Postshot and the converter use it, and we read and write it too. Radix 0.0.2 sets the bit in every `.spz` it writes, however the splat was trained. For such a file `as-trained` can be wrong.
+
+How far the settings are apart, as PSNR in dB at 1280 x 960. A higher number means that they are closer:
+
+| Near view / far view | Lizard, 786,233 splats | Lizard, merged to 10,000 | Raccoons, 932,560 splats | Raccoons, merged to 10,000 |
+|---|---|---|---|---|
+| `classic` and `antialiased` | 38.6 / 33.9 | 56.1 / 46.6 | 27.1 / 19.1 | 51.1 / 24.2 |
+| `classic` and `web-viewer` | 37.9 / 33.8 | 19.1 / 17.9 | 27.2 / 23.4 | 23.2 / 14.9 |
+| `classic` and `converter` | 48.1 / 45.8 | 28.2 / 27.0 | 26.1 / 16.7 | 32.3 / 16.2 |
+| `antialiased` and `web-viewer` | 44.0 / 42.6 | 19.1 / 17.9 | 35.5 / 22.5 | 23.3 / 16.4 |
+| `antialiased` and `converter` | 39.1 / 34.3 | 28.2 / 27.0 | 42.1 / 27.5 | 32.5 / 19.9 |
+| `web-viewer` and `converter` | 38.1 / 34.3 | 21.7 / 20.4 | 33.9 / 19.8 | 25.1 / 18.2 |
+
+"Merged" files were made smaller by the converter and are the only ones here with opacity above 1.
+
+What a setting costs, for 932,560 splats at 1280 x 960 on a T4:
+
+| Setting | Draw | Draw and train | Memory |
+|---|---|---|---|
+| `classic` | 23 ms | 56 ms | 0.9 GB |
+| `antialiased` | 23 ms | 56 ms | 1.1 GB |
+| `web-viewer` | 382 ms | 1,286 ms | 3.1 GB |
+| `converter` | 626 ms | 2,277 ms | 4.1 GB |
+
+`uv run check-renderer` prints both tables and compares `converter` and `web-viewer` with pictures of the two programs. Each row of this sheet shows the picture of the program, ours, and the difference times ten:
+
+![Two scans drawn by the converter, by Radix and by us, with the differences](renderer-check.webp)
+
+Scans: `hornedlizard` and `racoonfamily` from the [spz repository](https://github.com/nianticlabs/spz) of Niantic Labs, MIT.
+
+## Test scenes
+
+All models are measured on the same 15 scenes: nine of Mip-NeRF 360 and six rooms of Eyeful Tower. They are on the Modal volume `dgfx-models-test-scenes`. [data/test-scenes.json](../data/test-scenes.json) describes them: source, licence, photos, photo sizes and the SHA-256 checksum of every file.
+
+```python
+from shared.locked_scenes import open_test_scene
+
+scene = open_test_scene("mipnerf360/garden", "evaluate")
+for name, camera in scene.cameras.items():
+    photo = scene.photos / name
+```
+
+The second argument says what you want to do, and it decides which photos you get:
+
+| Purpose | Photos in `scene.cameras` |
+|---|---|
+| `"fit"` | the photos that may be used to make a splat of this scene |
+| `"evaluate"` | the held-out photos |
+| `"train"` | none, it ends in a `LockedSceneError` |
+
+- `scene.cameras` holds a `Camera` for each photo, already in the size of the photo. The cameras of one room have different sizes, because each camera of the rig was corrected for its own lens. In `seating_area` the widths go from 638 to 827 pixels.
+- `scene.points` holds the 3D points of the source, with `position` and `colour`.
+- Up is not the same direction in all scenes, and we did not turn any of them. In the six rooms up is (0, 1, 0). The nine scenes of Mip-NeRF 360 state no up direction. Their photos say minus y, tilted by 14 to 46 degrees. A model that looks for a floor or for free space has to find up first.
+- `scene.splat` and `scene.reference` are the paths of the two splats we make ourselves. `splat.ply` has the size in which people bring their scans, and `reference.ply` has at most 1 million splats. They are made from the `"fit"` photos only.
+
+The job needs the volume and the list:
+
+```python
+import modal
+
+from shared.locked_scenes import SCENE_LIST
+
+volume = modal.Volume.from_name("dgfx-models-test-scenes")
+image = (
+    modal.Image.debian_slim()
+    .uv_pip_install("numpy")
+    .add_local_python_source("shared")
+    .add_local_file(SCENE_LIST, "/root/data/test-scenes.json")
+)
+app = modal.App()
+
+
+@app.function(
+    image=image,
+    volumes={"/test-scenes": volume.with_mount_options(read_only=True)},
+)
+def evaluate() -> None: ...
+```
+
+**Training code calls `refuse_test_scenes(*scenes)` with the names or paths of its scenes before it loads anything.** It stops with one sentence when one of them belongs to Mip-NeRF 360 or Eyeful Tower, in any common spelling. It knows names and not pictures, so a renamed copy of a photo gets through.
+
+A scene folder on the volume, for example `mipnerf360/garden/`:
+
+| Path | What it holds |
+|---|---|
+| `images/` | the photos to fit and the held-out photos, byte for byte as the authors publish them |
+| `sparse/0/` | the cameras as a COLMAP model in the size of the photos, and the 3D points. The list of photos that see a point is left out |
+| `splat.ply`, `reference.ply` | our two splats, once they exist |
+
+`uv run copy-test-scenes` copies the scenes that have no checksums in the list yet. With names behind it, it copies those scenes again and complains if the result differs from the list. After you put splats on the volume, `uv run check-test-scenes --record-splats` writes their checksums into the list. Name the scenes to record only some of them.
 
 ## Jobs on Modal
 
@@ -76,6 +216,8 @@ What `run_job` does:
 3. It adds a row to `gpu_runs.csv` and fills in the actual cost at the end.
 4. It ends every container when `max_minutes` are over, retries included. Containers stop 10 seconds after their last input.
 
+Modal also bills the time in which it builds an image, and the forecast does not know about it. The first run with `gpu_image` cost about 0.07 USD more for that. The finished image stays on Modal for all later runs.
+
 Name the GPU, cores and memory in the `Job` and not in `@app.function`. A long job saves its state with `Checkpoint`, looks for that file when it starts, and goes on from there when Modal restarts it.
 
 `uv run modal-spend` shows this month's cost and everything of ours that still exists on Modal. Three hours after a run it also replaces the cost in `gpu_runs.csv` with the amount that Modal billed. Storage on volumes is not part of the sum, because Modal's billing report leaves it out.
@@ -86,6 +228,79 @@ The sum covers one Modal workspace. Runs on another account do not count, so sta
 
 `shared/app_jobs.py` holds the steps, the progress and the locked commands of a run that the web app starts for a person. [docs/add-a-model-page.md](../docs/add-a-model-page.md) shows how a job function uses it. These runs do not go through `run_job`, because the server has its own limits and counts their cost.
 
+## Evaluation
+
+One command measures every model, so that all model cards use the same numbers:
+
+```sh
+uv run evaluate <volume> <folder> <output>
+```
+
+It reads the pictures from a folder on a Modal volume, measures them on a T4 and writes the result into a local folder. The start, the cost limits and the run log are those of `run_job`.
+
+### What goes in
+
+Write the pictures to the volume of your model and put `evaluation.json` beside them. This code writes the file, and all paths in it count from its folder:
+
+```python
+from shared.evaluation import Evaluation, Method, View, write_evaluation
+
+evaluation = Evaluation(
+    work="compressor",
+    held_out="every 8th photo",
+    credit="Photos: Mip-NeRF 360 by Jonathan T. Barron and others, CC BY 4.0",
+    methods={
+        "start": Method("Untrained start", drawing="classic"),
+        "baseline": Method("SPZ 4.0, MIT", drawing="classic"),
+        "ours": Method("Ours", drawing="classic", usd_per_run=0.002),
+    },
+    views=(
+        View(
+            scene="counter",
+            name="DSCF5857",
+            distance="near",
+            truth="counter/DSCF5857.JPG",
+            pictures={
+                "start": "counter/DSCF5857-start.png",
+                "baseline": "counter/DSCF5857-baseline.png",
+                "ours": "counter/DSCF5857-ours.png",
+            },
+            depths={"ours": "counter/DSCF5857-ours.npy"},
+            camera=camera,
+        ),
+    ),
+)
+(folder / "evaluation.json").write_bytes(write_evaluation(evaluation))
+```
+
+| Name | What it is |
+|---|---|
+| `work` | the name of the row in `PLAN.md` |
+| `methods` | `ours` is required. `baseline` gets its own column on the picture sheets. Other names are free |
+| `drawing` | the drawing setting that made the pictures, or `None` if no splat was drawn |
+| `distance` | `near` or `far`, seen from what the model got as input. Both get their own table and sheets |
+| `truth` | the held-out photo. `None` on purpose if there is none. The view then counts only for the agreement |
+| `pictures` | one picture per method, 8 bits per colour, in the size of the truth, without see-through pixels. `None` if the method made none, which counts as a failure |
+| `depths` | optional, for the agreement: a `.npy` file with one number per pixel, the distance along the z axis of the camera in the units of the cameras. 0 or not a number means unknown |
+| `camera` | a `Camera` in the size of the picture, needed for the agreement. Use `camera.resized` if the pictures are smaller than the photos. The cameras of `open_test_scene` already have the size of the photos |
+| `input` | optional: the photo that the model got, shown on the sheets |
+| `mask` | optional: a grey picture in the size of the truth, white where the model had to work |
+| `splat` | optional: the name of the splat that was drawn. Needed only if a scene has several, for example one per input photo, because views of different splats are not compared with each other |
+
+### What comes out
+
+- `result.json`: every number per view, per scene and over all scenes, the sample size of each number, the failures with their reasons, the drawing settings, the versions and what each number means.
+- `table.md`: the tables for the model card, with the sample size, the difference to each other method and its range over the scenes, the failures and the three worst views. You write what went wrong in them.
+- `sheet-near-1.jpg`, `sheet-far-1.jpg` and so on: input, ours, baseline and truth, 1,600 pixels wide and under 300 KB. The first sheet shows the three worst views of ours. The next ones show the worst view of every other scene, and more views if there are few scenes. A line shows the edge of the mask in every picture but the input, which may come from another camera. Pictures of the scenes flowers and treehill never go into git.
+
+### How to read the numbers
+
+- PSNR, SSIM and `lpips_alex` are the numbers that gsplat publishes. `lpips_vgg` is the one in the published tables of Gaussian splatting, which leave the colours at 0 to 1 for it. Compare a number only with one that was made the same way.
+- Inside a mask, only the pixels inside count. The truth is put in place of everything outside first, because SSIM and LPIPS also look at the surroundings of a pixel.
+- The agreement moves each pixel into the nearest other view of the same splat. `Agreement` compares the colours where both views see the same surface. `Conflicts` is the part of the pixels where the other view looks through that surface. `Seen twice` is the part of the picture that could be compared. A blurred picture agrees easily, so never read the agreement alone.
+- A mean goes first over the views of a scene and then over the scenes. It counts only views where every method delivered, so that a method cannot gain by failing on hard views.
+- A broken, missing or wrongly sized picture of a method is a failure of that method, and the run goes on. A problem with the truth, the input, the mask or `evaluation.json` ends the run in one sentence.
+
 ## Checks
 
 Each command compares our code with something from outside and prints one line per statement.
@@ -95,4 +310,7 @@ Each command compares our code with something from outside and prints one line p
 | `uv run check-files` | the official converter, sample files of its authors, files broken on purpose | here |
 | `uv run check-cameras` | camera files of two real scenes, written by COLMAP and Nerfstudio | here |
 | `uv run check-on-modal` | the same two checks, and COLMAP itself reading our files | Modal, less than 0.02 USD |
+| `uv run check-renderer` | answers known by hand, pictures drawn by the official converter and by the web viewer Radix, two real scans | Modal, less than 0.10 USD |
+| `uv run check-test-scenes` | the committed checksums of all test scenes, the held-out photos that the sources name, a scene damaged on purpose, training code that asks for a test scene | Modal, less than 0.02 USD |
+| `uv run check-evaluation` | torchmetrics as gsplat uses it, scikit-image, answers known by hand, and the whole command on real photos | Modal, less than 0.05 USD |
 | `uv run check-jobs` | a run that dies, a run that never ends, runs above the limits | Modal, less than 0.01 USD |

@@ -26,13 +26,14 @@ The last three are for Sorcery. Most models share two networks, the splat reader
 
 | Path | What it holds |
 |---|---|
-| `shared/` | The Python package that all models share. So far it reads and writes splats and cameras, and runs jobs on Modal within a cost limit. `app_jobs.py` is for a run that the web app starts: its steps, its progress and its locked commands. [shared/README.md](shared/README.md) shows how to use it |
+| `shared/` | The Python package that all models share. So far it reads and writes splats and cameras, opens the test scenes, runs jobs on Modal within a cost limit, draws splats, and measures the pictures of a model. `app_jobs.py` is for a run that the web app starts: its steps, its progress and its locked commands. [shared/README.md](shared/README.md) shows how to use it |
 | `server/` | The server of the web app: sign-in, files, limits, jobs and cost. It runs on Modal |
 | `docs/` | [The job interface](docs/job-interface.md) and [how to add a model page](docs/add-a-model-page.md) |
 | `models/<model>/page.json` | The page of a model in the web app |
 | `web/` | The web app, in TypeScript and React |
 | `models/model-card-template.md` | The template for a model card |
 | `data/DATASETS.md` | The datasets our models may use, with source, licence and size, and the ones they may not use. The data itself never goes into git |
+| `data/test-scenes.json` | The 15 test scenes that all models are measured on: source, licence, photos and checksums. The scenes are on a Modal volume and are never used for training |
 | `gpu_runs.csv` | The run log: the expected and the actual cost of every run on Modal |
 | `context/DECISIONS.md` | What was decided and why |
 | `scripts/` | The command that sets up the tools of our own agents |
@@ -66,7 +67,7 @@ Each command covers both languages. `uv` installs the Python tools the first tim
 | `pnpm typecheck` | `tsc` | `ty` |
 | `pnpm test` | Builds the web app | Checks the run log against the cost limits |
 
-`pnpm dev` starts the web app on your machine and prints its address. [shared/README.md](shared/README.md) lists the checks that compare the shared code with COLMAP, Nerfstudio and the official splat converter.
+`pnpm dev` starts the web app on your machine and prints its address. [shared/README.md](shared/README.md) lists the checks that compare the shared code with COLMAP, Nerfstudio, the official splat converter and a web viewer.
 
 ## Sign in to the web app
 

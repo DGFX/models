@@ -18,6 +18,41 @@ Add an entry when you decide something that the next agent would otherwise have 
 - **The real places on the compressor page are two scans of Wanderland (Apache-2.0).** The README of the dataset says that y points up. Pictures from the positions of the photos show y down, as in our own files, so the files are used as they are. `transforms.json` has z up: a point `(x, y, z)` there is `(y, -z, -x)` in the splat file. The checksum on the page pins the file.
 - **A link made by the command lasts 7 days, a link made for a QR code 15 minutes.** The second one is shown on a screen and used at once.
 
+## 2026-12-24: renderer
+
+- **Training draws with gsplat. Two more settings copy the web viewer and the converter.** gsplat has no switch for the way these two programs end a splat, or for opacity above 1. We read their rules in their source, which is MIT in both cases, and wrote them anew in Python. They take 17 to 41 times longer per picture, so they are for judging and not for training.
+- **Every drawing carries the name of its setting, and a file carries the setting it was trained with.** In our check two settings drew the same scan so differently that the PSNR between the two pictures was only 16.7 dB, and 14.9 dB for a merged scan. Without the name, a difference in drawing would pass for a difference in quality. The table is in [shared/README.md](../shared/README.md#drawing-settings).
+- **`with_drawing("antialiased")` also writes the mark that Brush and splat-transform use.** Without it the converter draws our antialiased splats by the wrong rule, and an `.spz` loses the setting.
+- **gsplat is a pinned commit of its main branch, built with CUDA 13.0.** It does not build with CUDA 12.6, which has no `cuda::ceil_div`. We leave out its parts for 2D splats and ray tracing and build only six numbers of values per splat. That takes about 5 minutes instead of more than 25. The renderer fills its values up to one of these numbers.
+- **The converter draws opacity above 1 as a solid core, the web viewer draws it as 1.** So a merged file looks thinner in the browser than in the converter. A model that writes such opacities has to look at its result with `web-viewer`.
+- **Licences of what we added, all only installed on Modal:** `gsplat` Apache-2.0, `ninja` Apache-2.0, `nvtx` Apache-2.0 with the LLVM exception, `jaxtyping`, `rich`, `setuptools` and `wheel` MIT, the base image `nvidia/cuda` under the NVIDIA Deep Learning Container License. Only for the check: `three` MIT, `@sparkjsdev/radix` MIT, `playwright` Apache-2.0, which downloads Chromium (BSD-3-Clause). The two scans are samples of `nianticlabs/spz`, MIT.
+
+## 2026-12-24: evaluation
+
+- **One command, `uv run evaluate`, reads finished pictures from a Modal volume.** It knows nothing about splats or renderers, so models that make pictures without a splat can use it too. The drawing setting is a required name per method and lands in the result.
+- **`lpips_vgg` keeps the colours at 0 to 1.** That is a known slip in the first code for Gaussian splatting, but every published table since then has it. `lpips_alex` scales them to -1 to 1, as the authors of LPIPS intend and as gsplat does.
+- **Inside a mask, the truth replaces everything outside before SSIM and LPIPS look at the picture.** Otherwise an error next to the mask would change the number for the inside.
+- **Agreement comes with a share of conflicts.** The colours can be compared only where both depths match. Colours alone would hide a surface that jumps from view to view, because those pixels would drop out.
+- **Means go over scenes, and only over views where every method delivered.** The template for model cards asks for the same photos in every row. The failures stand beside the mean, so nothing is hidden.
+- **Equal pictures get 100 dB.** The true value is infinite, which has no mean and no place in JSON.
+- **Pictures are files with 8 bits per colour.** By calculation, rounding to 8 bits lowers a PSNR of 30 dB by less than 0.01 dB.
+- **The LPIPS weights are saved anew while the image is built.** `lpips` 0.1.4 and `torchmetrics` 1.9.0 ship them in a format that torch 2.16 refuses. Their checksums are pinned, and torch keeps its protection for every other file.
+- **The check uses photos of Mip-NeRF 360 and a stand-in instead of a model.** The stand-in moves one photo into other views with the depth of COLMAP's points. It has real errors, depth and cameras, and needs no training.
+- **Licences of what we added, all only installed on Modal:** `torch` BSD-3-Clause with parts under Apache-2.0, MIT and similar licences, NVIDIA's CUDA packages under NVIDIA's own terms, `torchvision` BSD-3-Clause, `torchmetrics` Apache-2.0, `lpips` BSD-2-Clause, `pillow` MIT-CMU. Only for the check: `scikit-image` BSD-3-Clause, `scipy` BSD-3-Clause, `remotezip` MIT.
+
+## 2026-12-24: test scenes
+
+- **The test set is 15 scenes on the volume `dgfx-models-test-scenes`, and [data/test-scenes.json](../data/test-scenes.json) describes all of it.** The file is both the order for the copy and its receipt. A copy that differs from the committed checksums does not change the file.
+- **A scene is opened with a purpose.** `"fit"` gives the photos a splat may be made from, `"evaluate"` gives the held-out ones, and `"train"` is an error. A fitting routine can then not see a held-out photo by accident.
+- **The lock covers both datasets as a whole.** `data/DATASETS.md` marks both as test only, so the 14 rooms we did not copy are refused too. The lock compares names and paths. It does not compare pictures.
+- **`flowers` and `treehill` stay in, for numbers only.** `360_v2.zip` says "We are not permitted to share this scene publicly", but the authors now link both scenes on their project page, and the SMERF page puts the whole dataset under CC BY 4.0. No picture or render of them is ever published or committed.
+- **At most 500 photos to fit per room.** A few hundred are enough, and `apartment` has 3,624. They are taken evenly along the positions of the camera rig, so every room stays covered. All photos of the held-out camera are kept.
+- **Rooms use `images_8`,** the smallest size the authors offer.
+- **24 photos of the rooms see no 3D point:** 23 in `seating_area`, 3 of them held out, and one in `riverview`. We keep them. Their cameras cannot be compared with points, but the authors' rig is rigid: in both rooms every camera keeps its place relative to the others in every shot, to four decimals.
+- **The cameras on the volume have the size of the photos, and the sightings of the 3D points are left out.** Every COLMAP reader then works without scaling, and the camera files of `apartment` shrink from 643 to 79 MB. The points come from all photos, held-out ones included. Published results on Mip-NeRF 360 do the same.
+- **Do not compare cameras with the errors stored in the COLMAP files of Mip-NeRF 360.** They are out of date: `garden` states 1.2833 pixels, and COLMAP itself computes 1.3560 from the same file, as we do. In Eyeful Tower all stored errors are 0.
+- **Licence of what we added:** `pillow` MIT-CMU, only installed on Modal.
+
 ## 2026-12-24: what we build, and in which order
 
 - **The three models for Sorcery are light that behaves, living splats and the smart camera.** We compared twelve ideas by five points: the value for a person who edits a scan in the browser, how it looks in a short video, whether we can train it, the licences of the data, and cost. Light that behaves won because every light effect needs the direction of the surface and a colour without old light, and both are only guessed today. Living splats has the strongest short video, and we found no method that looks at a finished scan and says within seconds what moves. The smart camera has free training labels, and it opens a scan upright. The full comparison comes into `research/editor_three.md` with the first of the three.
