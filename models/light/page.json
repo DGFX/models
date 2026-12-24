@@ -1,0 +1,6 @@
+{
+  "name": "Light that behaves",
+  "summary": "Finds the direction of every surface and takes the old light out of the colours, so that new light looks right.",
+  "state": "planned",
+  "order": 7
+}
