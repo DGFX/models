@@ -1,1 +1,62 @@
+# Copies from private repos and outside skills
+/.agent/
+/.agents/
+/.claude/
+/.cursor/
+/.gemini/
+/.opencode/
+/docs/harness/
+/skills/
+
+# Installed packages and build output
+.ruff_cache/
+.venv/
+__pycache__/
+dist/
+node_modules/
+
+# Keys and datasets
+.env*
+/data/*
+!/data/DATASETS.md
+
+# Weights
+*.bin
+*.ckpt
+*.npz
+*.onnx
+*.pickle
+*.pkl
+*.pt
+*.pth
+*.safetensors
+
+# Splats and other 3D files
+*.glb
+*.ksplat
+*.ply
+*.sog
+*.splat
+*.spz
+
+# Archives
+*.7z
+*.bz2
+*.gz
+*.rar
+*.tar
+*.tgz
+*.xz
+*.zip
+*.zst
+
+# Videos
+*.avi
+*.m4v
+*.mkv
+*.mov
+*.mp4
+*.webm
+
+# Results of local runs
 outputs/

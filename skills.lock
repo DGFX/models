@@ -1,0 +1,252 @@
+{
+  "repo": "DGFX/skills",
+  "ref": "main",
+  "commit": "5b4b5a23d4e923dadec21e58f9faeee103325ab4",
+  "version": "1.0.16",
+  "select": [
+    "ai-model-to-modal-demo",
+    "clean-code",
+    "dominik-mode",
+    "ponytail",
+    "principle-explain-the-number",
+    "technical-writing",
+    "tests",
+    "threejs",
+    "tsl",
+    "typescript-best-practices",
+    "unslop",
+    "verify-levels",
+    "design-taste",
+    "apple-web-app"
+  ],
+  "trees": {
+    "ai-model-to-modal-demo": {
+      "dest": "skills/ai-model-to-modal-demo",
+      "source": "engineering/ai-model-to-modal-demo",
+      "gitTree": "2dc653777c69dc2dede6e745e321566873d102ea",
+      "files": {
+        "SKILL.md": "aaf7b792e2c1f0951d826813789c1592fffae21608be0a573fa98725b21d36ff"
+      }
+    },
+    "apple-web-app": {
+      "dest": "skills/apple-web-app",
+      "source": "engineering/apple-web-app",
+      "gitTree": "a17d064d42300ffc62a54c256cfda2b6dd6f2b82",
+      "files": {
+        "SKILL.md": "2c2e22cd141fdf552750974bd70f2944ea229e55a4bb429bb6950902d823e9d2",
+        "references/conformance-checklist.md": "595857df2d314c3aa166e1c5128ef44ac1dbdae823115d4b35615e30538602a0",
+        "references/head-and-icons.md": "afd637c2c92e840d362b04e9df04a95ff4218db1f1d9fed2e58224d2a5238a78",
+        "references/install-ux.md": "6dc8aa0115929c2d7e0427f491679c37b2e70f4da852ad02aa99268ef38017cf",
+        "references/ios-26-notes.md": "bcd19d4755757ef971716268228f347ef96ac13327279d301c4e1965a11650b8",
+        "references/ios-devices.md": "02a0e691c14e0ca9e91faf1f9713ba2913575ef23f398212c3d4daff61987ba6",
+        "references/layout-and-touch.md": "7f214beeba36e5133df72f8d018573a260188eff7345172dc073f43d747a7e98",
+        "references/macos-add-to-dock.md": "cd3391133ee4a162cf8e8e60ec6f9270d9289c9cc516452e8dccbaddd77832a3",
+        "references/maintenance.md": "95a68714ec6edb2e4e3699a1436d38745ed3e29a8cb2239736242ec684196472",
+        "references/overlays-and-keyboard.md": "8d6a4a7cb68fb500c7319ff69d4fcbb14fb6e8fad9d3ab80d4c51bfacb049261",
+        "references/sources.md": "7342d91a843eb09b507f58cb7b70d9827d69e7a491e0747231d2d5816058c81b",
+        "references/splash-screens.md": "57c83a84ed2087a171c2ade95f8aa280eeeb76432d84dbb89cafe9d854e5061f",
+        "references/tailwind-css.md": "4477d6b3ebe4046760e6c198e899c89d9aa87d40ad90086e7d3211cb378fc3b5",
+        "references/theme-color-and-status-bar.md": "f0a24fed64f2001a1c835705094cdb4631115230e2c1912654aa7e54cdbace39"
+      }
+    },
+    "clean-code": {
+      "dest": "skills/clean-code",
+      "source": "engineering/clean-code",
+      "gitTree": "be15732932fe3306a423a52e318ad4ab4a36aa40",
+      "files": {
+        "SKILL.md": "2567e083f4a62b203bf663dead024633fea7d30816f96077b8a223dbb4bd2854",
+        "rules/comments.md": "a6d3974782a5b276f8900c901ba297b8b22ba101a83c067f4083fc6305b6c391",
+        "rules/coupling.md": "1a07d880335b130c7646f2ca82bbefb126c113a06fe9bdb2f9fc33b38935ef7b",
+        "rules/design.md": "dda76efef2be87c009fe3cf3afc015bf8cbb7042cb951768f85d3c838b04fb57",
+        "rules/duplication.md": "17f9e08566a20486d59ce1fa61913c651dd85670b0c65e0e2f851e8761ecfd06",
+        "rules/errors.md": "2cb4ce25358c94d62fef7ef385a1ad0ff41f6d602e1691a32fc5752b9309c04e",
+        "rules/modules.md": "518bfe5d90fe4dbc0c89675bd8c6e28c5e9b9a5cff917472a134069faa432ab7",
+        "rules/naming.md": "b14877b044fe322553b7eb7fec50534cfd2934c9b4bb7e88be5ab51a3478ca88",
+        "rules/process.md": "5a3067e5d8d1e51de0befac692e164d1a8b72771dd86836555b2f7b0857256a6",
+        "rules/state.md": "6c6ba7ecb0f297cfb3dc7469b6df28c1d12dfe6354beddcccf2f50fba86adff1",
+        "rules/tests.md": "dfc5415455867a2b59e8ba61ff6a293ef25b633767b97f844bbbf1726a7774ea"
+      }
+    },
+    "design-taste": {
+      "dest": "skills/design-taste",
+      "source": "design-motion/design-taste",
+      "gitTree": "289cd579d4accd962fe7076adba05b2730fc3fd8",
+      "files": {
+        "SKILL.md": "ea9cbf4993baf2e101a409c4f6a82f7da9e6aea723e8c1f8a032e0d6cfc18be4",
+        "references/audit.md": "efdf059b099c4025cbdf34477aaac0e4f1cc9058fa61076a9ce0e91e609b6a81",
+        "references/distil-site.md": "ca6cac875e50f2649eb60bf8462930717da4667b341b4ce38a89af6e4e6c7dea",
+        "references/feedback-2026-11-20.md": "0bf3bf5585114828caba7b731a83d97bb73fff33a21dd7b991e2544f5360955b",
+        "references/feedback-2026-11-22.md": "eca381c957a22424280526ba0935ff51f9723ad3617c40a3740aa45b7de2c50e",
+        "references/feedback-2026-11-23.md": "bc8068b0d125708249cd7959dca4b6c776bdba8fb99e59c537af853d38e94366",
+        "references/grid-example.md": "52bcfc50bba2cb687f10626ae306107bb707636678cff38dae347165ba6e937e",
+        "references/hero-example.md": "876c8b54f1cb930e0dca2305cdaf98087c757443d48d8ba96e8d9b8d52ceb6e1",
+        "references/reference-sites.md": "e96415cf5420a6df1c2490f66a5dafaad58ec80e2b907a8665df1bcbb529fc59",
+        "references/specimen.html": "2484e9e86efaf587c462112042fe449f1eeddb44a261b541d6eaba43761f2fd6",
+        "references/type-scale.md": "61507367cb370b4f02fe734300a19d1c790577d6693465a6f3a4c54acd04a6ed",
+        "scripts/audit.mjs": "4347d5d12f1ce800ff94e530aad2448f2f01b6e00b67a13651b50ce2dbb48883",
+        "scripts/check-entry.mjs": "59112c601502b626df46a281d82eb81bb1832148b793c68b4ff46aa257e09b37",
+        "scripts/css.mjs": "b67ec12a31c271f4c3a9c840cbb3884f64087e402e7f6b4190b998e58079e60a",
+        "scripts/study.mjs": "0358fa8e41da9fb0a5c7dd67fc66ad1db6e2086af8594c03ded6f8499c5b00e1"
+      }
+    },
+    "dominik-mode": {
+      "dest": "skills/dominik-mode",
+      "source": "ops-harness/dominik-mode",
+      "gitTree": "6ba339c9e7c885824ebb1e1a5f8596c4354ef140",
+      "files": {
+        "SKILL.md": "21ae29050345482337af6fd5bccdb00d1659dcf8aa51dd9bb8c4cae9251694a5"
+      }
+    },
+    "ponytail": {
+      "dest": "skills/ponytail",
+      "source": "ops-harness/ponytail",
+      "gitTree": "25db45694cad3b80cd07d0bb82f2b1a442a8f0d6",
+      "files": {
+        "SKILL.md": "9f03e06cb7adc4370198341189ae0a2efc3bd14a3844eeec9b6fdd18ac07e82b"
+      }
+    },
+    "principle-explain-the-number": {
+      "dest": "skills/principle-explain-the-number",
+      "source": "vendor/pstack/skills/principle-explain-the-number",
+      "gitTree": "7d97b8efd90780774b38ccb9dad1aa232bd51ff9",
+      "files": {
+        "SKILL.md": "3c84fbf9a7d9842abcfcd134010782b32092ac3d3fb4aaf9ed5732dca83aa58c"
+      }
+    },
+    "technical-writing": {
+      "dest": "skills/technical-writing",
+      "source": "vendor/pstack/skills/technical-writing",
+      "gitTree": "7a14ca0ff3945987018076ae705b9a72eb359b11",
+      "files": {
+        "SKILL.md": "61fe9c424a798ebf36ad94941f87be049cb8827bdf86d21474a0dde37b513c43"
+      }
+    },
+    "tests": {
+      "dest": "skills/tests",
+      "source": "engineering/tests",
+      "gitTree": "bf22d69415004337bd964d3a851146ec8c9df46b",
+      "files": {
+        "SKILL.md": "33f21d30c3440377287591ce030d4c1fd4b4cebd9532957250fbc2c429841652",
+        "examples/browserstack-e2e.md": "de2445c25dcef6915de9ac87d6d6d5a8f4ee9f6a68f19594ac5e041adf5b4079",
+        "examples/e2e.md": "a719f6a1f0e1e29756f42b2ea657f2c13cffd2f55d056af145d99061f1710349",
+        "examples/visual-judging.md": "39abc371f9873c9cb514a9bc8c7bdf0a9fb8c6fe4e5c9252c798acb52c64f4a9",
+        "examples/visual-overlay.md": "21cc2238f96cc29d78dc73ecaac4f196049750257d746e7296408358951ccd02",
+        "examples/visual-story.md": "f7bdb59d5431d7a844a1f4b82775c6b3ca65747de924e7b09f002f4e675d392a",
+        "scripts/changed-tests.sh": "029d35964474b824337a18d5c77430381485fce47609c1046c12819d47549672"
+      }
+    },
+    "threejs": {
+      "dest": "skills/threejs",
+      "source": "engineering/threejs",
+      "gitTree": "4b2c1c5cdc1403bd7aa950e137563b1f4e9223f5",
+      "files": {
+        "SKILL.md": "e6390e8f7b050af86a1505c8fd1cd8d5651ae4a0aa99654a8681a053e7c8573a",
+        "examples/access-video-optimized.md": "276a38cb61d428167062e5375fbc8f64aa6ff9946702a12131ceead16b5ecc3b",
+        "examples/asset-atlasing.md": "c1c0a390fb47630d243e242acb39ed5230011417414850e25d30a5f3ee9b7545",
+        "examples/asset-compression.md": "d2df5d0bf358d57ceebb03d0230b2cc72c0f21549e3721a622b273859720f4ae",
+        "examples/asset-lod-detailed.md": "471943082c5eb9d9c5d83608c9bf7790c15a9dae519089d0094dcbd7f75f81dd",
+        "examples/component-animation.md": "b886528eb9928c6dab0e392b3cfe776cfaa41e59cf4a208f36dba3d7cca33489",
+        "examples/component-pattern.md": "088ea1084a59372d5d671a72fa601d9944b1f1cc5b3feb0c9b3c67dacbea2afa",
+        "examples/debug-inspector.md": "740617d15b294ad675ef028effdf6e1ca6e4192b694718fef27a34a959393290",
+        "examples/debug-tools-setup.md": "5ee61945b5486c6616aba2f8c0a037c61156896dc9a227f89d26bc0714b71cea",
+        "examples/draw-batched-mesh-advanced.md": "446c9101a112872dc66e297e30c43d3bcb18ea1417fbc8b699fbd95f40ac7f29",
+        "examples/draw-instancing-batching.md": "426231e5d611700b50b8d99c5eab008a09f6f1151383e6ce24ad8f2fbaf76c90",
+        "examples/engine-webgpu-init.md": "aed788dfef1bfa7fb0b5e897e799710b48af455dc2f8e7c99a41d51268e50ad1",
+        "examples/light-optimization.md": "d3775fe2214447507769e3f862c11a9864fed0e300beddd6269bcf21bbe3d513",
+        "examples/loading-web-vitals.md": "3b3b4159ffb04638f40088843cdbef4f6f5114e2c1587b388f622720c6b3332b",
+        "examples/mem-dispose-pattern.md": "33e4649e1e01ddd19c1321343ed1dd6bf8c05843db783021027d48410f60a662",
+        "examples/mem-object-pooling.md": "37699ce2f3668da9a2e26e9282fa740cb6c5e1eff1712a89bae8c43a08cfc527",
+        "examples/mem-version-tracking.md": "877d27079d38e43be6cf99b238e892e9ac0f47285a9c8351bb3936d1fe01f377",
+        "references/boilerplate.html": "52b2b8d43920b5d271b78e9f6dad8f26485a2678adb90f9fe7df61787e36b6dc",
+        "references/gotchas.md": "50922c311af905a3c99145bfd1cdae7a55e64ac52677b948462ae0640f11ce52",
+        "references/inspector-api.md": "ebecfacf517577939c1555e22d76bd0edfcfe8db3b4afdc29d6406a65b9ddfab"
+      }
+    },
+    "tsl": {
+      "dest": "skills/tsl",
+      "source": "engineering/tsl",
+      "gitTree": "064ac89ca138edc81244603bd603e1345a89d214",
+      "files": {
+        "SKILL.md": "2f5ef8cc9c1f4c85ee1c03e58f9678dad140a3b32b5182e333da8e14cba8b94f",
+        "examples/access-byte-type.md": "b9f7589e1addc374a453b64be4206d3359016df0591c44f829415b786bd8d658",
+        "examples/access-read-only.md": "547e0657699e83eb065874bc5f0de165b6bd55842a4015db8b8e1812e54e1d35",
+        "examples/access-row-alignment.md": "4fdbb9dc58b60d241d0d77d137fac2279e7c156ad5f4c735e130d0b59dd7ead0",
+        "examples/access-storage-texture.md": "cb95c7c775d1753be1a4d15d927db3d8d81736403f5572398996b55cdcab32be",
+        "examples/access-transfer-methods.md": "87e40006e41c7f8396eaab140a4ea6fb87e7b756f1ae7f8e7d1d8968be504329",
+        "examples/access-vectorized-buffers.md": "37eee29a2f99702afff3bcbba2091300d6f9d58b1608b5f24ad225feb8b3b48e",
+        "examples/atomic-hierarchical.md": "87ab923313895eee890d46246c286e1010edda438778e1b63927cb5f75f09cc4",
+        "examples/cache-isolate.md": "fd5859d8b685bd60a45020fc0e8c7f0aa95394970feb47239ac484fe79dffac2",
+        "examples/compute-atomic-ops.md": "7278a8f449559c1e23cccd75528df0fb0c97444be548567ee4191d635b786373",
+        "examples/compute-subgroup-ops.md": "4e2853b110a68402e02f076611c1efaf3c3c90ba27ed31fde30cb7351205ce62",
+        "examples/compute-work-per-thread.md": "b24d6f19cc363b7b48174ce7a2b341373d903c3842460ccd5d54933f661105fb",
+        "examples/compute-workgroup-array.md": "6a1bd3aed8ec036112f51c84866030f0f59480d364bea2cfbaeac642e5b81859",
+        "examples/compute-workgroup-occupancy.md": "fb5b28688326b5ae3e8db55a197be5253f4bafe3224b9e5a0738171829adfc31",
+        "examples/depth-projection-math.md": "64c958221cb975938468ee66e5c655f4e3604f2e94726aff495d56e6bdb99bd0",
+        "examples/depth-reversed-webgpu.md": "2241150834db810883300968d1e88f9f82a7a68f8948ad6a0059a3dd00c046b6",
+        "examples/engine-binding-model.md": "ea9bd08bcec10cc72dc85b15afa1de1ebfcc36d59598a8849b5e26da91c1ce1a",
+        "examples/engine-feature-detection.md": "d77e63b8c78276f5e22c6e1c499d7c205a06b55c9a3a2cc9d104c10ac112d480",
+        "examples/expr-toConst.md": "f07d12c00a4d49a1f516e7d044578d5b0be08f2098c94bd13bf66127605c9d58",
+        "examples/expr-toVar.md": "0d08d9c1f8d2d93911ad80f52812bfb0785f70def2256eaabe9a07869501731f",
+        "examples/expr-toVarIntent.md": "9860ff5f8adf2f9efec4e684c3688ed528fdf0b796bdb092cdbf3a90d12ff259",
+        "examples/io-buffer-update-ranges.md": "390fc3d1cd479a52159e6ee4fdaf8c5b4ea856d173efd7149f170b44e8a9eec6",
+        "examples/io-instanced-batch-updates.md": "18c6ecb60d941c26520c900253566d268a2e5d2dd440cba370887f82cae05d70",
+        "examples/io-partial-array-updates.md": "34ebf0030d4d04da8cabe25fa5440e595b5f32f5463039454adaf45647528534",
+        "examples/io-partial-texture-updates.md": "741033ed38d03d10d13cda05b6a0a5ea7137dafd6264588d8ce0215093d8777c",
+        "examples/loop-optimization.md": "b039492f7085d85577b54bf719c04bbbe643e5973494937333f3d12715d1f9e7",
+        "examples/node-bypass.md": "e6156747129b54d5d2881ce436f64378d4072bd3f31c969ac99b101cbd9d8565",
+        "examples/node-graph-imports.md": "dd81313df0967e6dc2a58e18e2475bd57d1a57e60782f3b76bb24dbd3c04f289",
+        "examples/pattern-batch-matrices.md": "1fa9a08b76b3dab07257170685134a34fe9cdf37bbd374c791e967c29a4c028a",
+        "examples/pattern-gpu-skinning.md": "07b80d83ee6a788913d640280cfd73dee5898931777211f27d025ae1ed55b436",
+        "examples/pattern-ping-pong.md": "4515c3125b13ebc776d02cd96d81574c4d8c74a19b86719d0af0034e96c1f555",
+        "examples/pattern-terrain-normals.md": "3911f631056d3772a9208ea9fa8a0548bfdb5001352b1d8f379971983e063ff0",
+        "examples/shader-bandwidth-vram.md": "c09ab467652bf699a066cfe31ab9de178f5d161394025a993635bd08a540bc39",
+        "examples/shader-branchless.md": "1423507e9a5bde2bdadf7edbd19679d3c40c9b639e8e3ed3311bbcc746352161",
+        "examples/shader-packing.md": "8b2736af8a87b1e19fe53c9ebbf368658bf49e06ce074d84944b0f42ad23c557",
+        "references/tsl-cheatsheet.md": "78dbc300ac9b4b82480ceb73adaf45fa51d37f323334ab52e5ca8e8568e6e70a"
+      }
+    },
+    "typescript-best-practices": {
+      "dest": "skills/typescript-best-practices",
+      "source": "vendor/pstack/skills/typescript-best-practices",
+      "gitTree": "1ccca3c7c0d358c0cd5edd313cd03a31fc75ee5f",
+      "files": {
+        "SKILL.md": "ec1dac086d3708e5940d45d250c30a37dd953b4e3cb2ca0692f5851d7a039e27",
+        "references/patterns.md": "12e70c9419a8b3f5d6a1ab80e272c1f00a43ac0b3bbf72d68199033570e5de77"
+      }
+    },
+    "unslop": {
+      "dest": "skills/unslop",
+      "source": "vendor/pstack/skills/unslop",
+      "gitTree": "4e572dd70e5557f490e3991c52ea58f0dcee8936",
+      "files": {
+        "SKILL.md": "ccab208e315ce05e2fab8eeee2f7879f1289b5c6844840b2d307adf31c79144f"
+      }
+    },
+    "verify-levels": {
+      "dest": "skills/verify-levels",
+      "source": "engineering/verify-levels",
+      "gitTree": "91cd1c1c09dbda6b1153f30999ebc9bb96719b21",
+      "files": {
+        "SKILL.md": "9fcd394318508992388c02a177ea4aa2bd7169e14848274e527ec6c7ee6193d0"
+      }
+    }
+  },
+  "files": {
+    ".claude/agents/comment-sicko.md": {
+      "source": "vendor/pstack/agents/comment-sicko.md",
+      "sha256": "3e239e40b7b4b9beb2cf7f3ccc57f2388eb8b69bd1ba8ae888ef87ef6e0e2116"
+    },
+    ".claude/agents/poteto-agent.md": {
+      "source": "vendor/pstack/agents/poteto-agent.md",
+      "sha256": "979f18abd000d185a0b4c41a2a4111c0910596a7f5c81cbb571885bc721b2bf7"
+    },
+    "docs/harness/issue-implementation.md": {
+      "source": "docs/issue-implementation.md",
+      "sha256": "0cae53c39197a398869e214b9c67bbf745910b9286af28580ec2e856eacdc21b"
+    },
+    "docs/harness/resuming-work.md": {
+      "source": "docs/resuming-work.md",
+      "sha256": "1274182023e4cb2e5d0513e234a250e5468e4274d909353a56e36658cb3dabef"
+    }
+  }
+}
