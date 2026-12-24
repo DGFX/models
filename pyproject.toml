@@ -10,6 +10,7 @@ dependencies = [
 [project.scripts]
 gpu-runs = "shared.gpu_runs:main"
 check-files = "shared.check_files:main"
+check-cameras = "shared.check_cameras:main"
 
 [dependency-groups]
 dev = [
