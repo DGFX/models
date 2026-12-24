@@ -71,6 +71,16 @@ render(splat, camera, features=marks).features.sum().backward()
 pixels_filled = marks.grad[:, 0]
 ```
 
+When you need only your own numbers and nothing else, ask for them alone. `render_features` draws many cameras of one size in one go and leaves out the colours and the normals. For a place with 2 million splats, seen in 48 small pictures, that is about eight times faster than one `render` for each camera:
+
+```python
+from shared.renderer import render_features
+
+numbers, alpha = render_features(splat, cameras, features)
+```
+
+`splat.pick(rows)` gives the same splats with only these rows, for example without the invisible ones.
+
 ### Drawing settings
 
 Every program draws the same file a little differently, so a number without its drawing setting says nothing.

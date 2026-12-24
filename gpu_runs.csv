@@ -81,3 +81,6 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,CPU,0.0119,0.0008,"dgfx-models-check-clone-1224-083703: a stranger clones, installs and checks the repo"
 2026-12-24,splat to dataset,T4,0.0429,0.0132,"dgfx-models-splat-dev-1224-085827: compares the old and the shared drawing on one place, and reads the blur sign on four objects"
 2026-12-24,splat to dataset,T4,0.0116,0.0024,dgfx-models-prove-depth-1224-085831: measures our depth on splats whose depth is known exactly
+2026-12-24,splat to dataset,T4,0.0429,0.0764,"dgfx-models-splat-dev-1224-090149: measures which blur limit separates good from bad places, on seven places and five objects"
+2026-12-24,shared base,T4,0.0857,0.0636,dgfx-models-check-renderer-1224-090153: the checks of the renderer
+2026-12-24,splat to dataset,CPU,0.0127,,dgfx-models-splat-dev-1224-090753: Compares signs for good camera places on stored numbers
