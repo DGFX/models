@@ -1,4 +1,4 @@
-"""Copies scenes side by side on Modal. Every source uses this in its own file."""
+"""What the commands for the training scenes share, and the copy of a source."""
 
 import json
 import logging
@@ -11,9 +11,19 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import modal
+from modal.exception import NotFoundError
+from modal.types import FileEntryType
 from modal.workspace import Workspace
 
-from data.scene import SceneFacts, SceneWriter, count_vertices, write_cameras
+from data.scene import (
+    SceneFacts,
+    SceneWriter,
+    count_vertices,
+    is_finished,
+    read_scene,
+    write_cameras,
+    write_scene,
+)
 from shared.modal_jobs import Job, run_job
 
 WORK = "training scenes"
@@ -57,6 +67,35 @@ class FailedScene:
     reason: str
 
 
+def list_folders(path: str) -> list[str]:
+    """Runs outside of Modal. Returns the scenes of a source, finished or not.
+
+    For `/` it returns the sources.
+    """
+    try:
+        entries = volume.listdir(path)
+    except NotFoundError:
+        sys.exit(f"{path} has no scenes on the volume")
+    return sorted(
+        Path(entry.path).name
+        for entry in entries
+        if entry.type == FileEntryType.DIRECTORY
+    )
+
+
+def change_scenes(changes: Mapping[str, Mapping[str, object]]) -> None:
+    """Runs in the container. Changes these fields of `<source>/<scene>` and no other."""
+
+    def change(name: str) -> None:
+        write_scene(SCENES / name, {**read_scene(SCENES / name), **changes[name]})
+
+    # Someone else can have changed a scene file since this container started.
+    volume.reload()
+    with ThreadPoolExecutor(32) as threads:
+        list(threads.map(change, changes))
+    volume.commit()
+
+
 def count_files(folder: Path) -> dict[str, int]:
     def files(name: str) -> int:
         return sum(path.is_file() for path in (folder / name).rglob("*"))
@@ -74,7 +113,7 @@ def count_files(folder: Path) -> dict[str, int]:
 
 
 def write_scene_folder(
-    source: str, scene: str, write_scene: Callable[[str, SceneWriter], SceneFacts]
+    source: str, scene: str, write_files: Callable[[str, SceneWriter], SceneFacts]
 ) -> CopiedScene:
     folder = SCENES / source / scene
     if folder.exists():
@@ -83,7 +122,7 @@ def write_scene_folder(
 
     started = time.monotonic()
     writer = SceneWriter(folder)
-    facts = write_scene(scene, writer)
+    facts = write_files(scene, writer)
     if writer.cameras:
         write_cameras(folder / "sparse/0", writer.cameras.values())
     counts = count_files(folder)
@@ -91,13 +130,8 @@ def write_scene_folder(
         raise ValueError("no photos and no splat")
     # The scene file says that everything else is there, so that has to be safe first.
     volume.commit()
-    description = {
-        "source": source,
-        "scene": scene,
-        **asdict(facts),
-        "counts": counts,
-    }
-    (folder / "scene.json").write_text(json.dumps(description, indent=2) + "\n")
+    names = {"source": source, "scene": scene}
+    write_scene(folder, {**names, **asdict(facts), "counts": counts})
     volume.commit()
     seconds = time.monotonic() - started
     print(f"{source}/{scene}: {counts['photos']} photos in {seconds:.0f} s")
@@ -105,16 +139,16 @@ def write_scene_folder(
 
 
 def copy_scene(
-    source: str, scene: str, write_scene: Callable[[str, SceneWriter], SceneFacts]
+    source: str, scene: str, write_files: Callable[[str, SceneWriter], SceneFacts]
 ) -> CopiedScene | FailedScene | None:
     """Runs in the container. Returns nothing when the scene is already there.
 
     An error becomes an answer, so that the other scenes and the totals survive it.
     """
-    if (SCENES / source / scene / "scene.json").exists():
+    if is_finished(SCENES / source / scene):
         return None
     try:
-        return write_scene_folder(source, scene, write_scene)
+        return write_scene_folder(source, scene, write_files)
     except Exception as error:
         logger.exception("%s/%s failed", source, scene)
         return FailedScene(f"{type(error).__name__}: {error}")

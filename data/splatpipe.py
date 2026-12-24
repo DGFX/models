@@ -3,7 +3,6 @@ from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from io import BytesIO
-from typing import Literal
 
 import modal
 import numpy as np
@@ -24,6 +23,7 @@ from data.copying import (
 )
 from data.download import RemoteFile, list_hugging_face_files, read_file, save_file
 from data.scene import SceneFacts, SceneWriter, decode_photo, spread, write_cameras
+from data.scene_list import Kind
 from shared.cameras import (
     POINT,
     SIGHTING,
@@ -42,7 +42,7 @@ MACHINE = Machine(cores=1, memory_gib=2, max_containers=8)
 # The captures with camera poses, without a recording of a screen and one with broken
 # colours. The first five are different in what they have: depth, a video, an object,
 # no splat, and an empty splat file with thousands of photos.
-KINDS: dict[str, Literal["room", "object"]] = {
+KINDS: dict[str, Kind] = {
     "room-20261212-125815": "room",
     "pocker-20261216-143353": "room",
     "horseshoe-20261213-160446": "object",

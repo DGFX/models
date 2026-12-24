@@ -1,6 +1,5 @@
 import re
 from concurrent.futures import ThreadPoolExecutor
-from typing import Literal
 
 import cv2
 import modal
@@ -19,7 +18,8 @@ from data.copying import (
     volume,
 )
 from data.download import RemoteZip, list_hugging_face_files
-from data.scene import SceneFacts, SceneWriter, spread
+from data.scene import SceneFacts, SceneWriter, decode_photo, spread
+from data.scene_list import Kind
 from shared.cameras import Camera, rotation_matrix
 from shared.modal_jobs import paid
 
@@ -34,7 +34,7 @@ MACHINE = Machine(cores=1, memory_gib=1, max_containers=10)
 # path with the fewest dark photos, and of equal ones the shortest, because its photos
 # are closest together. Paths in which half of the photos are almost black are left out.
 # The first five show every kind.
-PATHS: dict[str, Literal["room", "street", "nature", "building"]] = {
+PATHS: dict[str, Kind] = {
     "AmericanDiner_P002": "room",
     "AmericanDiner_P004": "room",
     "Downtown_P007": "street",
@@ -101,9 +101,9 @@ def parse_camera(photo: str, pose: str) -> Camera:
     )
 
 
-def decode_depth(content: bytes) -> NDArray[np.float32]:
+def decode_depth(name: str, content: bytes) -> NDArray[np.float32]:
     """The four 8-bit channels of a pixel are the bytes of one float."""
-    pixels = cv2.imdecode(np.frombuffer(content, np.uint8), cv2.IMREAD_UNCHANGED)
+    pixels = decode_photo(name, content, cv2.IMREAD_UNCHANGED)
     depth = np.ascontiguousarray(pixels).view("<f4")[..., 0]
     return np.where(depth < NO_GEOMETRY, depth, 0)
 
@@ -131,7 +131,7 @@ def write_path(scene: str, writer: SceneWriter) -> SceneFacts:
             photo,
             photos.read(f"{folder}/image_lcam_front/{number}_lcam_front.png"),
             camera=parse_camera(photo, pose_of[number]),
-            depth=decode_depth(depth),
+            depth=decode_depth(photo, depth),
         )
 
     with ThreadPoolExecutor(8) as threads:

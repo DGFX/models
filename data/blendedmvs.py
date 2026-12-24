@@ -25,6 +25,13 @@ from shared.cameras import Camera
 from shared.modal_jobs import Job, paid, run_job
 
 RELEASE = "https://github.com/YoYo000/BlendedMVS/releases/download/v1.0.0/BlendedMVS"
+DOUBLE_EXPOSURE = ("5be3a5fb8cfdd56947f6b67c", "00000276")
+NOTES = {
+    "5be3a5fb8cfdd56947f6b67c": "00000276.jpg is a double exposure and is left out",
+    "5a7d3db14989e929563eb153": (
+        "the object stands on a turntable and the background does not turn"
+    ),
+}
 MACHINE = Machine(cores=1, memory_gib=1, max_containers=10)
 
 app = modal.App(image=image, volumes={str(SCENES): volume})
@@ -78,7 +85,9 @@ def write_place(place: str, writer: SceneWriter) -> SceneFacts:
 
     photo_path = re.compile(rf"{folder}/blended_images/(\d+)\.jpg")
     numbers = [
-        match[1] for match in map(photo_path.fullmatch, archive.members) if match
+        match[1]
+        for match in map(photo_path.fullmatch, archive.members)
+        if match and (place, match[1]) != DOUBLE_EXPOSURE
     ]
     with ThreadPoolExecutor(8) as threads:
         list(threads.map(write_photo, numbers))
@@ -87,6 +96,7 @@ def write_place(place: str, writer: SceneWriter) -> SceneFacts:
         revision="release v1.0.0",
         licence="CC BY 4.0",
         credit="BlendedMVS, Yao et al., CVPR 2020",
+        notes=[NOTES[place]] if place in NOTES else [],
     )
 
 

@@ -17,6 +17,11 @@ check-test-scenes = "shared.check_test_scenes:main"
 copy-test-scenes = "shared.copy_test_scenes:main"
 modal-spend = "shared.spend:main"
 copy-scenes = "data.sources:main"
+check-scene-cameras = "data.check_cameras:main"
+draw-scenes = "data.draw_scenes:main"
+find-same-place = "data.same_place:main"
+update-scene-list = "data.update_scene_list:main"
+check-scene-list = "data.scene_list:main"
 
 [dependency-groups]
 data = [

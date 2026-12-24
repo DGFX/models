@@ -1,42 +1,36 @@
 """Brings data/scenes.csv up to date with the scene files on the volume."""
 
 import csv
-import json
 import re
-import sys
-from collections.abc import Mapping
+from argparse import ArgumentParser
+from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
 
 import modal
 
-from data.copying import SCENES, image, volume
+from data.copying import SCENES, WORK, change_scenes, image, list_folders, volume
+from data.scene import is_finished, read_scene
 from data.scene_list import (
     ALLOWED,
     COLUMNS,
     COUNTS,
+    LICENCES,
     SCENE_LIST,
     check_each_scene_once,
     name_of,
     read_scene_list,
+    stop_if_any,
 )
 from shared.modal_jobs import Job, paid, run_job
 
-app = modal.App(image=image.add_local_python_source("shared"))
+app = modal.App(image=image)
 
 
-@dataclass(frozen=True)
-class ScenesOnVolume:
-    """`rows` holds the finished scenes, `unfinished` the folders without scene file."""
-
-    rows: dict[str, dict[str, str]]
-    unfinished: list[str]
-    changed_kinds: int
-
-
-def read_scene(name: str) -> dict[str, str]:
-    """Returns the row of a scene without its place and its split."""
-    scene = json.loads((SCENES / name / "scene.json").read_text())
+def read_row(name: str) -> dict[str, str] | None:
+    """Returns the row of a finished scene without its place and its split."""
+    if not is_finished(SCENES / name):
+        return None
+    scene = read_scene(SCENES / name)
     tier = re.search(r"/\d+_(showcase|evaluation_ready|training_ready)/", scene["url"])
     roles = set(scene["roles"].values())
     return {
@@ -54,45 +48,32 @@ def read_scene(name: str) -> dict[str, str]:
     }
 
 
-def write_kind(name: str, kind: str) -> None:
-    path = SCENES / name / "scene.json"
-    scene = json.loads(path.read_text()) | {"kind": kind}
-    path.write_text(json.dumps(scene, indent=2) + "\n")
-
-
 @app.function(volumes={str(SCENES): volume})
 @paid
-def read_scenes(kinds: Mapping[str, str]) -> ScenesOnVolume:
-    """Writes the kinds of the listed scenes into the scene files as well.
+def read_scenes(
+    names: Sequence[str], kinds: Mapping[str, str]
+) -> tuple[dict[str, dict[str, str]], int]:
+    """Returns the rows of the finished scenes, and how many kinds it changed.
 
-    It writes nothing when one of the listed scenes is not finished.
+    It writes the kinds of the listed scenes into the scene files, but none of them
+    when one of these scenes is not finished.
     """
-    names = [
-        f"{folder.parent.name}/{folder.name}"
-        for folder in sorted(SCENES.glob("*/*"))
-        if folder.is_dir()
-    ]
     with ThreadPoolExecutor(32) as threads:
-        has_file = threads.map(
-            lambda name: (SCENES / name / "scene.json").exists(), names
-        )
-        is_finished = dict(zip(names, has_file, strict=True))
-        finished = [name for name in names if is_finished[name]]
-        rows = dict(zip(finished, threads.map(read_scene, finished), strict=True))
-        changed = {}
-        if kinds.keys() <= rows.keys():
-            changed = {
-                name: kind
-                for name, kind in kinds.items()
-                if kind and kind != rows[name]["kind"]
-            }
-        list(threads.map(write_kind, changed.keys(), changed.values()))
-    volume.commit()
-    unfinished = [name for name in names if not is_finished[name]]
-    return ScenesOnVolume(rows, unfinished, len(changed))
+        found = zip(names, threads.map(read_row, names), strict=True)
+        rows = {name: row for name, row in found if row}
+    changed = {}
+    if kinds.keys() <= rows.keys():
+        changed = {
+            name: {"kind": kind}
+            for name, kind in kinds.items()
+            if kind and kind != rows[name]["kind"]
+        }
+    change_scenes(changed)
+    return rows, len(changed)
 
 
 def main() -> None:
+    ArgumentParser(description=__doc__).parse_args()
     rows = read_scene_list() if SCENE_LIST.exists() else {}
     problems = list(check_each_scene_once(rows))
     problems += [
@@ -100,13 +81,12 @@ def main() -> None:
         for line, row in rows.items()
         if row["kind"] not in ("", *ALLOWED["kind"])
     ]
-    if problems:
-        sys.exit("\n".join(f"{SCENE_LIST}: {problem}" for problem in problems))
+    stop_if_any(problems)
 
     listed = {name_of(row): row for row in rows.values()}
     job = Job(
         name="scene-list",
-        work="training scenes",
+        work=WORK,
         note="brings the list of scenes up to date",
         expected_minutes=1,
         max_minutes=10,
@@ -114,16 +94,15 @@ def main() -> None:
         memory_gib=1,
     )
     kinds = {name: row["kind"] for name, row in listed.items()}
-    (on_volume,) = run_job(job, read_scenes, [(kinds,)])
-    scenes = on_volume.rows
+    names = [
+        f"{source}/{scene}"
+        for source in list_folders("/")
+        if source in LICENCES
+        for scene in list_folders(source)
+    ]
+    ((scenes, changed_kinds),) = run_job(job, read_scenes, [(names, kinds)])
     missing = [name for name in listed if name not in scenes]
-    if missing:
-        sys.exit(
-            "\n".join(
-                f"{SCENE_LIST}: {name} is not finished on the volume"
-                for name in missing
-            )
-        )
+    stop_if_any([f"{name} is not finished on the volume" for name in missing])
 
     for name, row in listed.items():
         scenes[name] |= {column: row[column] for column in ("kind", "place", "split")}
@@ -134,12 +113,8 @@ def main() -> None:
         writer.writerows(scenes[name] for name in sorted(scenes))
     print(
         f"{SCENE_LIST}: {len(scenes)} scenes, {len(scenes) - len(listed)} of them new. "
-        f"Changed the kind in {on_volume.changed_kinds} scene files"
+        f"Changed the kind in {changed_kinds} scene files"
     )
-    if on_volume.unfinished:
-        names = ", ".join(on_volume.unfinished)
-        print(f"left out, because they are not finished: {names}")
-
-
-if __name__ == "__main__":
-    main()
+    unfinished = [name for name in names if name not in scenes]
+    if unfinished:
+        print(f"left out, because they are not finished: {', '.join(unfinished)}")

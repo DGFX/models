@@ -1,4 +1,3 @@
-import json
 import sys
 from argparse import ArgumentParser
 from collections import Counter
@@ -9,7 +8,8 @@ from math import ceil
 import modal
 
 from data.camera_errors import check_scene
-from data.scene_files import SCENES, image, list_scenes, read_scene, scenes_volume
+from data.copying import SCENES, WORK, change_scenes, image, list_folders, volume
+from data.scene import read_scene
 from shared.cameras import CameraFileError
 from shared.modal_jobs import Job, paid, run_job
 from shared.splats import SplatFileError
@@ -34,27 +34,23 @@ def check_batch(source: str, names: list[str], again: bool) -> dict[str, dict]:
     return {name: camera_check for name, camera_check in checks if camera_check}
 
 
-@app.function(volumes={str(SCENES): scenes_volume.read_only()})
+@app.function(volumes={str(SCENES): volume.read_only()})
 @paid
 def check(source: str, names: list[str], again: bool) -> dict[str, dict]:
     return check_batch(source, names, again)
 
 
-@app.function(volumes={str(SCENES): scenes_volume})
+@app.function(volumes={str(SCENES): volume})
 @paid
 def check_and_write(source: str, names: list[str], again: bool) -> dict[str, dict]:
     checks = check_batch(source, names, again)
-    # Someone else can have changed a scene file since this container started.
-    scenes_volume.reload()
-    for name, camera_check in checks.items():
-        if camera_check["result"] == "failed":
-            continue
-        folder = SCENES / source / name
-        scene = {**read_scene(folder), "camera_check": camera_check}
-        unfinished = folder / "scene.json.new"
-        unfinished.write_text(json.dumps(scene, indent=2, ensure_ascii=False) + "\n")
-        unfinished.replace(folder / "scene.json")
-    scenes_volume.commit()
+    change_scenes(
+        {
+            f"{source}/{name}": {"camera_check": camera_check}
+            for name, camera_check in checks.items()
+            if camera_check["result"] != "failed"
+        }
+    )
     return checks
 
 
@@ -77,21 +73,21 @@ def print_check(name: str, camera_check: dict) -> None:
 
 def main() -> None:
     parser = ArgumentParser(description="Checks the scenes that have no check yet.")
-    parser.add_argument("--source", required=True)
+    parser.add_argument("source")
     parser.add_argument("--scenes", help="check these again, for example a,b")
     parser.add_argument(
         "--write", action="store_true", help="put the results into the scene files"
     )
     options = parser.parse_args()
-    names = options.scenes.split(",") if options.scenes else list_scenes(options.source)
-    if not names:
-        sys.exit(f"{options.source} has no scenes on the volume")
+    names = (
+        options.scenes.split(",") if options.scenes else list_folders(options.source)
+    )
     batches = [list(batch) for batch in batched(names, SCENES_PER_BATCH)]
     containers = min(4, len(batches))
     minutes = 0.5 + SECONDS_PER_SCENE * ceil(len(names) / containers) / 60
     job = Job(
         name="check-cameras",
-        work="training scenes",
+        work=WORK,
         note=f"checks the cameras of {len(names)} scenes of {options.source}",
         expected_minutes=minutes,
         max_minutes=3 * minutes + 2,
@@ -109,7 +105,3 @@ def main() -> None:
     print(f"\n{len(checks)} of {len(names)} scenes checked: {dict(results)}")
     if results["failed"] or not checks:
         sys.exit(1)
-
-
-if __name__ == "__main__":
-    main()
