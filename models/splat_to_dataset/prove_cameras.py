@@ -65,6 +65,7 @@ with image.imports():
     )
     from models.splat_to_dataset.judge import Judge, Measured
     from models.splat_to_dataset.scenes import (
+        credit_of,
         real_cameras,
         true_up,
         usual_frame,
@@ -148,13 +149,13 @@ def sheets(
     }
     return {
         name: draw_sheet(
-            f"{title}, {scene}. {COUNT} cameras each.",
+            f"{title}. The {scene}: {credit_of(SCENES[scene])}",
             [""] * TILES,
             [row(splats, caption, cameras) for caption, cameras in rows.items()],
         )
         for name, title, rows in (
-            ("ours", "The camera picker", parts),
-            ("others", "Other ways, evenly picked", others),
+            ("ours", f"The camera picker, {COUNT} cameras", parts),
+            ("others", f"Other ways, {TILES} of {COUNT} cameras each", others),
         )
     }
 

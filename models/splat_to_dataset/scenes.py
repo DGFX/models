@@ -11,7 +11,6 @@ from shared.camera_picker.looks import Frame
 from shared.cameras import Camera, pinhole_cameras, read_colmap
 
 MOST_PIXELS = 800
-WANDERLAND_UP = (0.0, -1.0, 0.0)
 
 
 def real_cameras(scene: Path) -> list[Camera]:
@@ -20,10 +19,12 @@ def real_cameras(scene: Path) -> list[Camera]:
 
 
 def true_up(scene: Path) -> np.ndarray:
-    notes = scene / "scene.json"
-    if not notes.exists():
-        return np.array(WANDERLAND_UP)
-    return np.array(json.loads(notes.read_text())["up"])
+    return np.array(json.loads((scene / "scene.json").read_text())["up"])
+
+
+def credit_of(scene: Path) -> str:
+    notes = json.loads((scene / "scene.json").read_text())
+    return f"{notes['credit']}, {notes['licence']}"
 
 
 def usual_frame(cameras: Sequence[Camera]) -> Frame:

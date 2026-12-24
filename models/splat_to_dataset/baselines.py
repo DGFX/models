@@ -92,11 +92,8 @@ class Cover:
         shape = (len(splats.positions), COVER_DIRECTIONS)
         self.seen = torch.zeros(shape, dtype=torch.bool, device="cuda")
 
-    def towards(self, camera: Camera) -> torch.Tensor:
-        eye = self.splats.positions.new_tensor(camera.position)
-        return normalize(self.splats.positions - eye, dim=1)
-
-    def add(self, camera: Camera) -> None:
+    def in_view(self, camera: Camera, smallest: float = 0) -> Sequence[torch.Tensor]:
+        """The numbers of the splats in the picture, in parts."""
         pose = self.splats.positions.new_tensor(camera.world_to_camera)
         lens = self.splats.positions.new_tensor(
             [
@@ -118,27 +115,28 @@ class Cover:
             packed=True,
             near_plane=COVER_NEAR,
             far_plane=COVER_FAR,
-            radius_clip=COVER_SMALLEST,
+            radius_clip=smallest,
         )
-        for some in rows.split(ROWS_AT_ONCE):
-            ways = (self.towards(camera)[some] @ self.ways.T).argmax(1)
-            self.seen[some, ways] = True
+        return rows.split(ROWS_AT_ONCE)
+
+    def fits(self, camera: Camera, rows: torch.Tensor) -> torch.Tensor:
+        """How near the direction to each splat is to each of the 128 directions."""
+        eye = self.splats.positions.new_tensor(camera.position)
+        return normalize(self.splats.positions[rows] - eye, dim=1) @ self.ways.T
+
+    def add(self, camera: Camera) -> None:
+        for rows in self.in_view(camera, COVER_SMALLEST):
+            self.seen[rows, self.fits(camera, rows).argmax(1)] = True
 
     def score(self, camera: Camera) -> float:
-        parts = zip(
-            self.towards(camera).split(ROWS_AT_ONCE),
-            self.seen.split(ROWS_AT_ONCE),
-            strict=True,
-        )
-        known = [
-            ((towards @ self.ways.T + 1) / 2 * seen).amax(1) for towards, seen in parts
-        ]
         small = camera.resized(
             camera.width // COVER_SHRINK, camera.height // COVER_SHRINK
         )
-        drawn, opacity = render_features(
-            self.splats, [small], torch.cat(known)[:, None]
-        )
+        known = torch.zeros_like(self.splats.opacities)
+        for rows in self.in_view(small):
+            nearest = (self.fits(small, rows) + 1) / 2 * self.seen[rows]
+            known[rows] = nearest.amax(1)
+        drawn, opacity = render_features(self.splats, [small], known[:, None])
         solid = opacity[0] > 0
         return (drawn[0, ..., 0] * solid).sum().item() / max(int(solid.sum()), 1)
 

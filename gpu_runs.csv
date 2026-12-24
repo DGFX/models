@@ -392,3 +392,6 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,splat to dataset,T4,0.0284,0.0424,dgfx-models-splat-dev-1224-100830: tests the options of the picker on one object
 2026-12-24,splat to dataset,CPU,0.0026,0.0003,dgfx-models-splat-dev-1224-101850: checks the imports of the proofs without a GPU
 2026-12-24,splat to dataset,CPU,0.0053,0.0000,dgfx-models-splat-dev-1224-101909: checks without a GPU how Nerfstudio loads the folder
+2026-12-24,splat to dataset,T4,0.0244,0.0017,"dgfx-models-splat-dev-1224-102900: compares the camera sets on the tricycle, with the time of every part"
+2026-12-24,splat to dataset,CPU,0.0053,0.0015,dgfx-models-splat-dev-1224-102902: checks without a GPU how Nerfstudio loads the folder
+2026-12-24,splat to dataset,T4,0.0244,0.0192,dgfx-models-splat-dev-1224-103440: whole comparison on one object with timings

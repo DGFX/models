@@ -10,13 +10,13 @@ from shared.gpu_image import gpu_image
 COUNT = 100
 WORK = Path("/work")
 COMPARED = WORK / "compare"
-OBJECTS = Path("/scenes/uco3d")
+OBJECTS, PLACES = Path("/scenes/uco3d"), Path("/scenes/wanderland")
 SCENES = {
     "tricycle": OBJECTS / "74-1379-27044",
-    "bun": OBJECTS / "1-96184-18107",
-    "empty room": WORK / "scenes" / "11RJ4JOdXaDyGqkcyILY-RlltY3pnbPwO",
-    "place with floaters": WORK / "scenes" / "1JchhI35-7G_50NBwiqziTcMeebhEPqkU",
-    "large place": WORK / "scenes" / "1oamAvfZtpNHRRCTajLMU5PD04GY77Xlr",
+    "flamingo": OBJECTS / "1-73667-47637",
+    "room": PLACES / "1lQJRxrfJTHDpuCwvBFzrvhI6zw-2BNw2",
+    "street with floaters": PLACES / "1XW46xzfgH7yT7f00X1t6Yqs74LMnEOa9",
+    "nature": PLACES / "1DwNsijugp2UuiWVAQADBWxXv8hWM24Cy",
 }
 
 image = with_camera_picker(gpu_image).add_local_python_source("shared", "models")

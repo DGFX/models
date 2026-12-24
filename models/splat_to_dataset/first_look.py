@@ -36,8 +36,7 @@ METHODS = {
     REAL: Method("The real cameras", drawing="classic"),
     RANDOM: Method("Random free places", drawing="classic"),
 }
-CHOSEN = ("tricycle", "empty room")
-CREDIT = "Splats: uCO3D by Meta, CC BY 4.0, and Wanderland by ai4ce, Apache-2.0"
+CHOSEN = ("tricycle", "room")
 HELD_OUT = 8
 STEPS = 7000
 NEVER = "1000000"
@@ -52,6 +51,7 @@ with image.imports():
     from models.splat_to_dataset.baselines import thinned
     from models.splat_to_dataset.folder import write_folder
     from models.splat_to_dataset.scenes import (
+        credit_of,
         read_sets,
         real_cameras,
         true_up,
@@ -180,7 +180,7 @@ def draw() -> int:
     evaluation = Evaluation(
         work="splat to dataset",
         held_out=f"every {HELD_OUT}th real camera, drawn from the given splat",
-        credit=CREDIT,
+        credit=" and ".join(credit_of(SCENES[scene]) for scene in CHOSEN),
         methods=METHODS,
         views=tuple(views),
     )
