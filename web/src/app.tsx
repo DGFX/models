@@ -23,7 +23,7 @@ function Pages() {
   useEffect(() => {
     if (openedPath.current === pathname) return;
     openedPath.current = pathname;
-    main.current?.focus();
+    main.current?.focus({ preventScroll: true });
   }, [pathname]);
 
   const id = pathname.slice(1).replace(/\/$/, "");
