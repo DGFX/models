@@ -3,17 +3,26 @@
 Read this first after a restart. There is one row per piece of work, in the order we do them. Update a row in the same PR as the work it describes.
 
 - State is `planned`, `in progress`, `done`, or `parked` with the reason. A model is `done` only when it meets every point in [GOAL.md](GOAL.md).
+- In progress means that somebody works on the branch of that row right now. Look at the branch and its pull request before you start anything, so that no work is done twice.
+- Limit is the most that a piece of work may cost on Modal. All work together may cost 50 USD per calendar month, and a single run 10 USD.
 - Spent is the total that `uv run gpu-runs` prints for that piece of work.
 
-| Work | State | Next step | Spent (USD) |
-|---|---|---|---|
-| setup | done | None | 0 |
-| shared base | planned | Start after the setup is merged. Get the scope from the next task, then build it in `shared/` | 0 |
-| test app | planned | Start after the shared base. Replace the page in `web/` with the app | 0 |
-| splat to dataset | planned | Write `research/splat_to_dataset.md`: papers, public baselines, data and licences | 0 |
-| compressor | planned | Write `research/compressor.md` | 0 |
-| image to splat (Depth Anything 3 Large) | planned | Write `research/image_to_splat.md`. Start from the weights `depth-anything/DA3MONO-LARGE` or `depth-anything/DA3METRIC-LARGE`. Use `DA3-LARGE-1.1` for comparison only, because its licence is not settled (see [context/DECISIONS.md](context/DECISIONS.md)) | 0 |
-| fixer with brush | planned | Write `research/fixer_with_brush.md` | 0 |
-| inpainting | planned | Write `research/inpainting.md` | 0 |
-| style changer | planned | Write `research/style_changer.md` | 0 |
-| three models for Sorcery (not chosen yet) | planned | Choose the three models, then give each one its own row | 0 |
+| Work | State | Branch | Next step | Limit (USD) | Spent (USD) |
+|---|---|---|---|---|---|
+| setup | done | | None | 0 | 0 |
+| shared base | in progress | `base/shared` | Files, cameras and jobs on Modal work. Next: renderer, then the evaluation and the test set, then the fitting | 6 | 0.03 |
+| training scenes | in progress | `data/training-scenes` | Copy the sources to the Modal volume, check their cameras and fix the split into `train`, `val` and `locked`. Then our own fits of the same places in several qualities | 6 | 0 |
+| test app | in progress | `web/test-app` | First version with the compressor page. It runs the best public tool until our own model is ready. Then the brush | 1.5 | 0 |
+| splat reader | in progress | `model/splat-reader` | The network that several models share. It says for every splat from where it was photographed, how much it matters and whether it is broken. First the network and its labels on one scene, then a pilot, then the full training | 9 | 0 |
+| splat to dataset | in progress | `model/splat-to-dataset` | The camera picker without training and the whole chain on four scenes. Then the trained picker | 9 | 0 |
+| compressor | in progress | `model/compressor` | The chain without a network against the best public tool at equal file size. Then the trained step that merges splats | 8 | 0 |
+| fill and repair model | in progress | `model/fill-and-repair` | One call of the open image model we build on, with its speed and price. Then one shared LoRA for repair, inpainting and hidden areas | 12 | 0 |
+| image to splat (Depth Anything 3 Large) | planned | `model/image-to-splat` | Starts after the first part of the fill and repair model. Start from the weights `depth-anything/DA3MONO-LARGE` or `depth-anything/DA3METRIC-LARGE`. Use `DA3-LARGE-1.1` for comparison only, because its licence is not settled (see [context/DECISIONS.md](context/DECISIONS.md)) | 8 | 0 |
+| fixer with brush | planned | `model/fixer-with-brush` | Starts after the first part of image to splat and the brush in the test app | 7 | 0 |
+| inpainting | planned | `model/inpainting` | Starts after the first part of the fixer, which turns brush strokes into a set of splats | 8 | 0 |
+| style changer | planned | `model/style-changer` | Starts after the first part of the fill and repair model and the camera picker of splat to dataset | 12 | 0 |
+| light that behaves (for Sorcery) | planned | `model/light` | Starts after the pilot of the splat reader. For every splat: the direction of its surface, the old light in its colour, and its colour without that light | 6 | 0 |
+| living splats (for Sorcery) | planned | `model/living-splats` | Starts after the training scenes. Water, leaves, cloth, fire and steam of a finished scan move in a loop without a seam | 5 | 0 |
+| smart camera (for Sorcery) | planned | `model/smart-camera` | Starts after the full training of the splat reader and our own fits. Which way is up, where the floor is, a good first view, and camera moves that stay where the scan looks good | 2 | 0 |
+
+After these: phone video to splat, as soon as the fill and repair model has passed its test.

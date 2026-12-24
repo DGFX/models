@@ -9,6 +9,7 @@
     "test": "uv run gpu-runs && vite build web"
   },
   "dependencies": {
+    "@playcanvas/splat-transform": "3.13.1",
     "@sparkjsdev/radix": "0.0.2",
     "radix-ui": "1.9.1",
     "react": "^19.3.1",

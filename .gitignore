@@ -57,3 +57,6 @@ node_modules/
 *.mov
 *.mp4
 *.webm
+
+# Results of local runs
+outputs/
