@@ -1,12 +1,14 @@
-"""Finds out which way is up, from flat surfaces and from pictures.
+"""Finds out which way is up, from the floor and from pictures.
 
-The floor is nearly always the largest flat surface that faces the places where a
-camera can stand. Between narrow walls or under a low ceiling it is not. So pictures
-have a say too: GeoCalib tells in which of them everything stands upright.
+Each of many directions is tried as up. For each one the places are taken from which
+the least is broken or missing below the horizon, and the largest flat surface below
+them. Where somebody took the photos, that is the floor or the table. A ceiling can
+come close. So pictures have a say too: GeoCalib tells in which of them everything
+stands upright.
 """
 
 import math
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
 import torch
@@ -21,19 +23,25 @@ from shared.camera_picker.looks import (
     turns_towards,
     upright_directions,
 )
-from shared.camera_picker.panorama import SIDE_PIXELS, Panoramas, Rays
-from shared.camera_picker.sight import bad_around, bad_shares, clear_rays
+from shared.camera_picker.panorama import Panoramas, Rays
+from shared.camera_picker.sight import bad_and_clear, clear_rays, missing_shares
 from shared.renderer import SplatTensors, render
 
-PLACES = 24
-WAYS = 2048
-WAYS_AT_ONCE = 2**16
-STEP = 3
-FACES_ALIKE = math.cos(math.radians(10))
+WAYS = 100
+PLACES = 16
+BEST_PLACES = 0.01
+MISSING_COUNTS = 0.02
+TRIES = 1500
+CORNER_CHOICES = 48
+TRIED_POINTS = 12_000
+CORNERS_APART = 0.1
+FLAT = 0.04
+ABOVE_IT = 0.9
+FACES_UP = math.cos(math.radians(45))
 FACES_AWAY = math.cos(math.radians(30))
-MOST_SURFACES = 4
-SMALLEST_SURFACE = 0.25
-WHOLE_NUMBERS = 2**20
+REFINEMENTS = 3
+MOST_FLOORS = 4
+LEAST_WEIGHT = 0.1
 
 SIZE = (320, 320)
 FIELD_OF_VIEW = 70
@@ -56,6 +64,15 @@ class Up:
 
 
 @dataclass(frozen=True)
+class Floor:
+    """A flat surface, how much speaks for it, and the places that see it best."""
+
+    up: torch.Tensor
+    weight: float
+    places: torch.Tensor
+
+
+@dataclass(frozen=True)
 class Answer:
     """What the pictures say that were taken with one direction as up."""
 
@@ -64,75 +81,114 @@ class Answer:
     is_sure: float
 
 
-def facing(panoramas: Panoramas, rays: Rays) -> tuple[torch.Tensor, torch.Tensor]:
-    """Where each clear piece of surface faces, and how much of the view it fills."""
-    sides = (-1, SIDE_PIXELS, SIDE_PIXELS)
-    points = (rays.towards * panoramas.distance[..., None]).reshape(*sides, 3)
-    clear = clear_rays(panoramas).reshape(sides)
-    sizes = rays.solid_angle.expand(len(panoramas), -1).reshape(sides)
-    before, here, after = (
-        slice(None, -2 * STEP),
-        slice(STEP, -STEP),
-        slice(2 * STEP, None),
-    )
-    normals = torch.linalg.cross(
-        points[:, after, here] - points[:, before, here],
-        points[:, here, after] - points[:, here, before],
-    )
-    normals = normalize(normals, dim=-1)
-    towards_eye = -(normals * points[:, here, here]).sum(-1, keepdim=True).sign()
-    usable = clear[:, here, here] & clear[:, before, here] & clear[:, after, here]
-    usable = usable & clear[:, here, before] & clear[:, here, after]
-    sizes = (sizes[:, here, here][usable] * WHOLE_NUMBERS).round().long()
-    return (normals * towards_eye)[usable], sizes
+def missing_below(
+    panoramas: Panoramas, rays: Rays, ways: torch.Tensor
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """With each way as up: what is missing below each place, the best places first."""
+    below = torch.stack([rays.below(way) for way in ways], 1)
+    return missing_shares(panoramas, below).sort(dim=0, stable=True)
 
 
-def flat_surfaces(
-    panoramas: Panoramas, rays: Rays
-) -> Iterator[tuple[torch.Tensor, float]]:
-    """Where the largest flat surfaces face, and their share of all that is seen."""
-    normals, sizes = facing(panoramas, rays)
+def corners(
+    points: torch.Tensor, near: float, generator: torch.Generator
+) -> Iterator[torch.Tensor]:
+    """Three points close to each other, for every try."""
+    first = points[torch.randint(len(points), (TRIES,), generator=generator).cuda()]
+    yield first
+    for _ in range(2):
+        shape = (TRIES, CORNER_CHOICES)
+        choices = torch.randint(len(points), shape, generator=generator).cuda()
+        apart = (points[choices] - first[:, None]).norm(dim=2)
+        nearest = torch.where(apart < near, torch.inf, apart).argmin(1, keepdim=True)
+        yield points[choices.gather(1, nearest)[:, 0]]
+
+
+def largest_plane(
+    panoramas: Panoramas, rays: Rays, way: torch.Tensor, generator: torch.Generator
+) -> tuple[torch.Tensor, float] | None:
+    """The flat surface below the places that fills most of their view, and its share."""
+    clear = clear_rays(panoramas)
+    place, ray = clear.nonzero().T
+    if len(place) < TRIES:
+        return None
+    distance = panoramas.distance[clear]
+    points = panoramas.places[place] + rays.towards[ray] * distance[:, None]
+    sizes, usual = rays.solid_angle[ray], distance.median().item()
+    one, two, three = corners(points, CORNERS_APART * usual, generator)
+    normals = normalize(torch.linalg.cross(two - one, three - one), dim=1)
+    normals = normals * (normals @ way).sign()[:, None]
+    heights = (normals * one).sum(1)
+    above = (panoramas.places @ normals.T > heights).float().mean(0) >= ABOVE_IT
+    usable = above & (normals @ way > FACES_UP)
+    if not usable.any():
+        return None
+    normals, heights = normals[usable], heights[usable]
+    some = torch.randperm(len(points), generator=generator)[:TRIED_POINTS].cuda()
+    on_it = (points[some] @ normals.T - heights).abs() < FLAT * usual
+    best = (sizes[some] @ on_it.float()).argmax()
+    normal, height = normals[best], heights[best]
+    for _ in range(REFINEMENTS):
+        flat = points[(points @ normal - height).abs() < FLAT * usual]
+        middle = flat.mean(0)
+        axis = torch.linalg.eigh((flat - middle).T @ (flat - middle))[1][:, 0]
+        normal = axis * (axis @ normal).sign()
+        height = normal @ middle
+    on_it = (points @ normal - height).abs() < FLAT * usual
+    return normal, (sizes[on_it].sum() / sizes.sum()).item()
+
+
+def likely_floors(panoramas: Panoramas, rays: Rays) -> Iterator[Floor]:
+    """The flat surfaces that could be the floor, the most likely one first."""
+    generator = torch.Generator().manual_seed(0)
     ways = sphere_directions(WAYS)
-    nearest = [(part @ ways.T).argmax(1) for part in normals.split(WAYS_AT_ONCE)]
-    filled = torch.zeros(WAYS, dtype=torch.long, device="cuda")
-    filled.index_add_(0, torch.cat(nearest), sizes)
-    shares = (ways @ ways.T > FACES_ALIKE).double() @ filled.double()
-    shares = shares / filled.sum().clamp(min=1)
-    smallest = SMALLEST_SURFACE * shares.max()
-    for _ in range(MOST_SURFACES):
-        best = shares.argmax()
-        if shares[best] <= smallest:
+    _, cleanest = missing_below(panoramas, rays, ways)
+    planes = [
+        largest_plane(panoramas[places], rays, way, generator)
+        for places, way in zip(cleanest[:PLACES].T, ways, strict=True)
+    ]
+    planes = [plane for plane in planes if plane is not None]
+    if not planes:
+        return
+    normals = torch.stack([normal for normal, _ in planes])
+    missing, cleanest = missing_below(panoramas, rays, normals)
+    least = missing[: math.ceil(BEST_PLACES * len(missing))].mean(0)
+    weights = least.new_tensor([share for _, share in planes])
+    weights = weights * torch.exp((least.min() - least) / MISSING_COUNTS)
+    smallest = LEAST_WEIGHT * weights.max()
+    for _ in range(MOST_FLOORS):
+        best = weights.argmax()
+        if weights[best] <= smallest:
             break
-        alike = normals @ ways[best] > FACES_ALIKE
-        way = (normals[alike].double() * sizes[alike, None]).sum(0)
-        yield normalize(way, dim=0).float(), shares[best].item()
-        shares[ways @ ways[best] > FACES_AWAY] = 0
+        yield Floor(normals[best], weights[best].item(), cleanest[:, best])
+        weights[normals @ normals[best] > FACES_AWAY] = 0
 
 
 class Pictures:
-    """Asks GeoCalib in which of the pictures from the cleanest places is upright."""
+    """Asks GeoCalib in which pictures everything stands upright."""
 
-    def __init__(self, splats: SplatTensors, panoramas: Panoramas, rays: Rays) -> None:
+    def __init__(self, splats: SplatTensors, rays: Rays) -> None:
         self.splats = splats
-        self.panoramas = panoramas
         self.rays = rays
         self.frame = frame_of(SIZE, FIELD_OF_VIEW)
         self.network = GeoCalib(GEOCALIB_WEIGHTS).cuda()
 
-    def cleanest_turns(self, up: torch.Tensor, pitch: int) -> torch.Tensor:
+    def clearest_turns(
+        self, panoramas: Panoramas, up: torch.Tensor, pitch: int
+    ) -> torch.Tensor:
         yaws = torch.arange(YAWS, device="cuda") * 2 * math.pi / YAWS
         pitches = torch.full_like(yaws, math.radians(pitch))
         turns = turns_towards(upright_directions(up, yaws, pitches), up)
-        every = turns.expand(len(self.panoramas), -1, -1, -1)
-        return turns[bad_shares(self.panoramas, self.rays, every, self.frame).argmin(1)]
+        every = turns.expand(len(panoramas), -1, -1, -1)
+        _, clear = bad_and_clear(panoramas, self.rays, every, self.frame)
+        return turns[clear.argmax(1)]
 
-    def ask(self, up: torch.Tensor) -> Answer:
+    def ask(self, panoramas: Panoramas, up: torch.Tensor) -> Answer:
         directions, weights = [], []
         for pitch in PITCHES:
-            turns = self.cleanest_turns(up, pitch)
+            turns = self.clearest_turns(panoramas, up, pitch)
             cameras = [
                 camera_at(self.frame, place, turn)
-                for place, turn in zip(self.panoramas.places, turns, strict=True)
+                for place, turn in zip(panoramas.places, turns, strict=True)
             ]
             views = [render(self.splats, camera).colour for camera in cameras]
             result = self.network.calibrate(
@@ -152,16 +208,10 @@ class Pictures:
         )
 
 
-def find_up(splats: SplatTensors, panoramas: Panoramas, rays: Rays) -> Up:
-    cleanest = bad_around(panoramas, rays).argsort(stable=True)
-    surfaces = list(flat_surfaces(panoramas[cleanest[:PLACES]], rays))
-    if not surfaces:
-        return Up(torch.tensor(Y_POINTS_DOWN, device="cuda"), 0)
-    pictures = Pictures(splats, panoramas[cleanest[:PICTURE_PLACES]], rays)
-    answers = [pictures.ask(way) for way, _ in surfaces]
+def most_likely(floors: Sequence[Floor], answers: Sequence[Answer]) -> Up:
     evidence = [
-        share * answer.agrees
-        for (_, share), answer in zip(surfaces, answers, strict=True)
+        floor.weight * answer.agrees
+        for floor, answer in zip(floors, answers, strict=True)
     ]
     best = max(range(len(evidence)), key=evidence.__getitem__)
     answer = answers[best]
@@ -169,3 +219,16 @@ def find_up(splats: SplatTensors, panoramas: Panoramas, rays: Rays) -> Up:
         normalize(answer.direction.round(decimals=DECIMALS), dim=0),
         evidence[best] / sum(evidence) * answer.agrees / answer.is_sure,
     )
+
+
+def find_up(splats: SplatTensors, panoramas: Panoramas, rays: Rays) -> Up:
+    panoramas, rays = panoramas.thinned(), rays.thinned()
+    floors = list(likely_floors(panoramas, rays))
+    if not floors:
+        return Up(torch.tensor(Y_POINTS_DOWN, device="cuda"), 0)
+    pictures = Pictures(splats, rays)
+    answers = [
+        pictures.ask(panoramas[floor.places[:PICTURE_PLACES]], floor.up)
+        for floor in floors
+    ]
+    return most_likely(floors, answers)

@@ -11,6 +11,7 @@ from shared.renderer import SplatTensors, render_features, seen_colours
 
 PLACES_AT_ONCE = 8
 SIDE_PIXELS = 128
+EVERY_FIFTH = 5
 SIDE_TURNS = (
     ((0, 1, 0), (0, 0, 1), (1, 0, 0)),
     ((0, 0, 1), (0, 1, 0), (-1, 0, 0)),
@@ -27,6 +28,13 @@ class Rays:
 
     towards: torch.Tensor
     solid_angle: torch.Tensor
+
+    def below(self, up: torch.Tensor) -> torch.Tensor:
+        """The solid angle of the rays below the horizon, 0 for the others."""
+        return self.solid_angle * (self.towards @ up < 0)
+
+    def thinned(self) -> "Rays":
+        return Rays(self.towards[::EVERY_FIFTH], self.solid_angle[::EVERY_FIFTH])
 
 
 @dataclass(frozen=True)
@@ -56,6 +64,16 @@ class Panoramas:
             self.blur[rows],
         )
 
+    def thinned(self) -> "Panoramas":
+        """With every fifth ray, which is enough to judge a whole picture."""
+        return Panoramas(
+            self.places,
+            self.distance[:, ::EVERY_FIFTH],
+            self.opacity[:, ::EVERY_FIFTH],
+            self.wrong_colour[:, ::EVERY_FIFTH],
+            self.blur[:, ::EVERY_FIFTH],
+        )
+
     @staticmethod
     def joined(parts: Sequence["Panoramas"]) -> "Panoramas":
         return Panoramas(
@@ -78,6 +96,20 @@ def panorama_rays() -> Rays:
     stretch = in_side.norm(dim=-1)
     towards = torch.einsum("sji,pj->spi", side_turns(), in_side / stretch[:, None])
     return Rays(towards.reshape(-1, 3), ((2 / SIDE_PIXELS) ** 2 / stretch**3).repeat(6))
+
+
+def rays_to(points: torch.Tensor) -> torch.Tensor:
+    """The number of the ray that passes nearest to each point, seen from (0, 0, 0)."""
+    in_sides = points @ side_turns().mT
+    ahead, side = in_sides[..., 2].max(0)
+    across, down, _ = in_sides[side, torch.arange(len(points), device="cuda")].unbind(
+        -1
+    )
+    column, row = (
+        ((step / ahead + 1) / 2 * SIDE_PIXELS).long().clamp(0, SIDE_PIXELS - 1)
+        for step in (across, down)
+    )
+    return (side * SIDE_PIXELS + row) * SIDE_PIXELS + column
 
 
 def wrong_colours(splats: SplatTensors, place: torch.Tensor) -> torch.Tensor:

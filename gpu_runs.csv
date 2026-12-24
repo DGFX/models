@@ -83,4 +83,16 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,splat to dataset,T4,0.0116,0.0024,dgfx-models-prove-depth-1224-085831: measures our depth on splats whose depth is known exactly
 2026-12-24,splat to dataset,T4,0.0429,0.0764,"dgfx-models-splat-dev-1224-090149: measures which blur limit separates good from bad places, on seven places and five objects"
 2026-12-24,shared base,T4,0.0857,0.0636,dgfx-models-check-renderer-1224-090153: the checks of the renderer
-2026-12-24,splat to dataset,CPU,0.0127,,dgfx-models-splat-dev-1224-090753: Compares signs for good camera places on stored numbers
+2026-12-24,splat to dataset,CPU,0.0127,0.0008,dgfx-models-splat-dev-1224-090753: Compares signs for good camera places on stored numbers
+2026-12-24,splat to dataset,CPU,0.0127,0.0013,dgfx-models-splat-dev-1224-090855: Tests limits for the rule about the view below the horizon
+2026-12-24,splat to dataset,T4,0.0476,0.0590,dgfx-models-splat-dev-1224-091139: First full picks on objects with the new rule for places
+2026-12-24,splat to dataset,CPU,0.0127,0.0009,dgfx-models-splat-dev-1224-091350: Tests rules that judge one side of a place
+2026-12-24,splat to dataset,T4,0.0365,0.0233,dgfx-models-splat-dev-1224-091642: Tests planes and mean normals for the up direction of objects
+2026-12-24,splat to dataset,CPU,0.0143,0.0012,dgfx-models-splat-dev-1224-092141: Finds up and good places together from stored numbers
+2026-12-24,splat to dataset,CPU,0.0143,0.0025,"dgfx-models-splat-dev-1224-092306: Ranks planes by the view below the horizon, stored numbers"
+2026-12-24,splat to dataset,CPU,0.0143,0.0024,"dgfx-models-splat-dev-1224-092422: Tests a sharpness limit that fits each scene, stored numbers"
+2026-12-24,splat to dataset,T4,0.0365,0.0039,"dgfx-models-splat-dev-1224-092605: Picks on objects with places that good places see, up from fitted planes"
+2026-12-24,splat to dataset,T4,0.0365,0.0018,"dgfx-models-splat-dev-1224-092658: Picks on objects with places that good places see, up from fitted planes"
+2026-12-24,splat to dataset,T4,0.0365,0.0332,"dgfx-models-splat-dev-1224-092750: Picks on objects with places that good places see, up from fitted planes"
+2026-12-24,splat to dataset,T4,0.0487,,dgfx-models-splat-dev-1224-093436: Measures which signs of a splat tell what the real photos saw
+2026-12-24,splat to dataset,CPU,0.0143,,"dgfx-models-splat-dev-1224-093805: Finds the sign that tells what the real photos saw, stored numbers"
