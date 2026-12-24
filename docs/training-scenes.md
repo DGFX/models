@@ -10,10 +10,10 @@ Every scene has one folder on the volume, `<source>/<scene>/`. A part that the s
 |---|---|
 | `scene.json` | What the scene is, see below. It is written last, so a folder without it is not finished |
 | `images/<photo>` | The photos as JPEG, at most 1,024 px on the long side, without lens distortion |
-| `masks/<photo>.png` | One mask per photo in the same size, 0 or 255. `scene.json` says what white means |
+| `masks/<photo>.png` | A mask in the size of its photo, 0 or 255. `scene.json` says what white means. In a few scenes only some of the photos have one, and then `notes` says so |
 | `depth/<photo>.tif` | 32-bit float: the distance along the viewing axis of the camera, in the units of the scene. 0 means no value. The map can have fewer pixels than the photo, but it shows the same view |
 | `sparse/0/` | The cameras of these photos as a binary COLMAP model: pinhole, x right, y down, z forward, world to camera. `points3D.bin` is empty |
-| `sparse/all/` | The cameras of the whole recording, when the source has more of them than we have photos |
+| `sparse/all/` | The cameras of the whole recording, when the source has more of them than we have photos. They have the size of the photos or the video at the source |
 | `points.ply` | The 3D points of the source: `x`, `y`, `z` as float and `red`, `green`, `blue` as uchar |
 | `splat.ply` | The finished splat of the source with every value at full precision. Splats of objects have one more property, `object`: 1 for the object, 0 for the background |
 
@@ -44,3 +44,35 @@ Each scene has one split, and only the list knows it.
 - `locked`: the last exam, the same for all models. Never train on these scenes and never choose anything with them.
 
 The split belongs to the place. Two scenes of the same place have the same value in the column `place` and the same split. A split never changes. A new scene can join `train` or `val`, but not `locked`.
+
+`pnpm test` checks the list: every scene has a licence we allow, a kind and a split, no place is in two splits, and the locked scenes are still the ones we chose. Two columns are only for this check. `tier` is the group into which Wanderland sorts its scenes, and `photo_roles` says whether we know which photos a splat was made from.
+
+## How we checked the cameras
+
+A wrong axis would spoil every model later. So `data/check_cameras.py` tests each scene that has cameras:
+
+1. It takes ten photos spread over the scene and finds the same points in a photo next to each of them.
+2. It carries the points from the first photo to the second with our cameras. Where the source has depth maps, a splat or 3D points, it does the same with them. The error is the distance to the place where the second photo really shows the point. We keep the median over all pairs, in pixels of our photos.
+3. For objects it also counts how many of the opaque splats of the object land on the object mask.
+4. It repeats all of this with three mistakes made on purpose: y and z turned over, camera to world read as world to camera, and another up axis. An error counts only when it grows over the limit with each of these mistakes.
+
+`ok` means that every error is at most 10 px and at least 80 % of the object splats are on the mask. `cannot decide` means that fewer than four pairs of photos show the same thing, or that a mistake made on purpose was not noticed. The numbers are in `camera_check` of each scene file.
+
+## Copy a source again
+
+```
+uv run copy-scenes blendedmvs --first 5
+uv run copy-scenes blendedmvs
+```
+
+The command starts on Modal through `run_job`, so it prints a forecast and writes the cost into `gpu_runs.csv`. It copies only the scenes that are not finished on the volume, checks sizes or checksums against the source, and names every scene that failed. Run it again after an interruption.
+
+To copy one scene again, delete its folder first with `uv run modal volume rm -r dgfx-models-training-scenes blendedmvs/<scene>`. Then run `uv run python -m data.update_scene_list`, which puts the kind back into the new scene file.
+
+## Add a source
+
+1. Read the licence yourself and add a row to [data/DATASETS.md](../data/DATASETS.md).
+2. Write `data/<source>.py` and add its name to `SOURCES` in `data/sources.py`. `data/blendedmvs.py` is the shortest example. `data/scene.py` writes the files of a scene, and `data/copying.py` runs the copy on Modal.
+3. Copy one scene, then five. Look at the forecast, then copy the rest.
+4. Check the cameras with `uv run python -m data.check_cameras --source <source> --write`. Draw a sheet with `uv run python -m data.draw_scenes overlay --source <source> --out sheet.jpg` and look at it.
+5. Add the scenes to the list with `uv run python -m data.update_scene_list`. Look for scenes of the same place with `uv run python -m data.same_place <source> <folder>`, fill in `kind`, `place` and `split`, and run `pnpm test`.
