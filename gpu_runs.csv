@@ -109,3 +109,15 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0221,,dgfx-models-check-cameras-1224-082410: checks the cameras of 281 scenes of wanderland
 2026-12-24,training scenes,CPU,0.0009,0.0001,dgfx-models-scene-list-1224-082431: brings the list of scenes up to date
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-082540: draws 1 pictures of the scenes of blendedmvs
+2026-12-24,training scenes,CPU,0.0084,0.0066,dgfx-models-camera-probe-1224-083824: looks at the scenes that the camera check could not judge
+2026-12-24,training scenes,CPU,0.0089,0.0038,dgfx-models-camera-probe-1224-084005: looks at the scenes that the camera check could not judge
+2026-12-24,training scenes,CPU,0.0173,0.0106,dgfx-models-check-trial-1224-084732: tries the camera check on 58 cases
+2026-12-24,training scenes,CPU,0.0063,0.0008,dgfx-models-up-scan-1224-085140: compares the up direction of all uCO3D scenes with their photos
+2026-12-24,training scenes,CPU,0.0110,0.0060,dgfx-models-check-trial-1224-085235: tries the camera check on 28 cases
+2026-12-24,training scenes,CPU,0.0274,0.0100,dgfx-models-check-cameras-1224-085710: checks the cameras of 110 scenes of blendedmvs
+2026-12-24,training scenes,CPU,0.0070,0.0046,dgfx-models-check-cameras-1224-085719: checks the cameras of 25 scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0116,0.0057,dgfx-models-check-cameras-1224-085728: checks the cameras of 44 scenes of tartanair
+2026-12-24,training scenes,CPU,0.0019,0.0009,dgfx-models-check-cameras-1224-085737: checks the cameras of 8 scenes of ppisp
+2026-12-24,training scenes,CPU,0.0116,0.0035,dgfx-models-check-cameras-1224-085750: checks the cameras of 43 scenes of uco3d
+2026-12-24,training scenes,CPU,0.0103,0.0036,dgfx-models-check-trial-1224-090050: tries the camera check on 12 cases
+2026-12-24,training scenes,CPU,0.0063,0.0003,dgfx-models-up-scan-1224-090212: compares the up direction of all Wanderland scenes with their photos

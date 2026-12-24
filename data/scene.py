@@ -218,8 +218,8 @@ def read_scene(folder: Path) -> dict:
     return json.loads((folder / "scene.json").read_bytes())
 
 
-def read_cameras(folder: Path) -> list[Camera]:
-    cameras = pinhole_cameras(read_colmap(folder / "sparse/0"))
+def read_cameras(folder: Path, model: str = "sparse/0") -> list[Camera]:
+    cameras = pinhole_cameras(read_colmap(folder / model))
     return [cameras[photo] for photo in sorted(cameras)]
 
 
