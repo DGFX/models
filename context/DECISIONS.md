@@ -1,0 +1,17 @@
+# Decisions
+
+Add an entry when you decide something that the next agent would otherwise have to decide again. Newest date first.
+
+## 2026-12-24: setup
+
+- **One `package.json` and one `pyproject.toml`, both at the root.** Each check is then one command for both languages. There is one app and one Python package, so a workspace would add nothing.
+- **The shared Python package is `shared/`.** The name `common/` is taken by an open pull request.
+- **A model folder has the same name as its research note, in lower case with underscores.** Python cannot import a folder with a dash in its name.
+- **`pnpm test` has no unit tests.** The owner does not want agents to write them. The command checks the run log and builds the web app. Models are proven by the measurements in `GOAL.md`, and the test app gets a check in a real browser when it exists.
+- **The run log is `gpu_runs.csv`.** The estimate is written before the run, so a limit stops a run before it costs money. The limits are checked only for runs without an actual cost. Otherwise one expensive month would make every later pull request fail.
+- **Private tools stay out of git.** `scripts/install-agent-tools.sh` puts them back. `skills.lock` pins the commit of the skills. They are for running models on Modal, for 3D in the browser, for the design of the web app and its use on Apple devices, for clean code and plain text, and for checking work. The hooks and the agents `reviewer`, `three-implementer` and `worker` come from the local copies of the private repos, so nothing pins them. The harness adds two more agents on its own.
+- **No GitHub workflow.** The harness runs the checks on the machine of the agent and accepts only a release workflow in the repo.
+- **No `tasks/` and `handoffs/` folders, although `harness doctor` asks for them.** Nothing would be in them. `PLAN.md` holds the state of the work.
+- **No `packageManager` field in `package.json`.** With a pinned version, pnpm downloads that version of itself before every command, and this hung on our machine. `pnpm-lock.yaml` still pins every package.
+- **Image to splat ships only on `DA3MONO-LARGE` or `DA3METRIC-LARGE`.** Both are Apache-2.0 on their Hugging Face card and in the model table of [the authors' README](https://github.com/ByteDance-Seed/Depth-Anything-3). `DA3-LARGE-1.1` is for comparison only until the authors settle its licence: its card says Apache-2.0, but the same table says CC BY-NC 4.0, which rules out commercial use. Both places were read on 2026-12-24. By that table the two models we may ship do not estimate camera poses, and `DA3-LARGE-1.1` does.
+- **The model card template is `models/model-card-template.md`.** An author sees it in the folder where the new model goes. The state in a card uses the same words as `PLAN.md`.

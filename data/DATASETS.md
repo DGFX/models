@@ -1,0 +1,45 @@
+# Datasets
+
+Every dataset that a model in this repo may be trained or tested on, with its source, licence and use.
+A dataset may be used here only when its licence allows commercial use and derived works and has no clause against machine learning.
+No dataset file is stored in git. The data will live on Modal volumes, and scripts will fetch it from the links below. So far nothing is downloaded.
+
+Licences read at the source on 2026-12-24.
+
+## Test only
+
+These scenes are locked. Never train a model on them. Training code must stop with an error when it asks for one of them.
+
+| Dataset | Source | Licence | Planned use | Size |
+|---|---|---|---|---|
+| Mip-NeRF 360 (9 scenes) | [project page](https://jonbarron.info/mipnerf360/) | CC BY 4.0, stated by the authors on the [SMERF page](https://smerf-3d.github.io/) | all 9 scenes, every 8th photo held out | 17.0 GB |
+| Eyeful Tower (20 indoor scenes) | [facebookresearch/EyefulTower](https://github.com/facebookresearch/EyefulTower) | [MIT](https://github.com/facebookresearch/EyefulTower/blob/main/LICENSE), "all content" since 2026-03-11 | apartment, seating_area, office_view2, riverview, lounge_room, workshop2; one whole camera held out per scene | 3.6 GB at 720 x 1080 |
+
+Reserve for later tests: the four Zip-NeRF scenes (alameda, berlin, london, nyc), CC BY 4.0, same page as above.
+
+## Training
+
+| Dataset | Source | Licence | Content | Size |
+|---|---|---|---|---|
+| BlendedMVS, BlendedMVG | [YoYo000/BlendedMVS](https://github.com/YoYo000/BlendedMVS) | CC BY 4.0, "BlendedMVS and BlendedMVG are licensed under a Creative Commons Attribution 4.0 International License" | about 500 real places and objects as textured meshes, rendered photos with cameras and depth | 27.5 GB for the 113 BlendedMVS scenes at 768 x 576 |
+| Wanderland | [ai4ce/wanderland](https://huggingface.co/datasets/ai4ce/wanderland), [paper](https://arxiv.org/abs/2511.20620) | Apache-2.0 | 335 real outdoor city scenes with cameras; 334 of them ship a finished splat (`3dgs.ply`, SH degree 3, about 2 million splats) and a train/validation split of the photos. The authors trained these splats with extra views made by Difix3D+, a tool with a non-commercial licence (paper, section 3.3). So the photos are our targets, and the splats are only inputs and a source of labels | 1.15 TB, of which 152 GB are splats; only parts are used |
+| SplatPipe captures | [akimanje/SplatPipe-3DGS-DataSets](https://huggingface.co/datasets/akimanje/SplatPipe-3DGS-DataSets) | CC BY 4.0, attribution to "Sablesync / Splatpipe" | 32 handheld iPhone and iPad captures, mostly rooms and buildings; about 24 with camera poses | 26.9 GB |
+| NVIDIA PPISP captures | [nvidia/PhysicalAI-NuRec-PPISP](https://huggingface.co/datasets/nvidia/PhysicalAI-NuRec-PPISP) | CC BY 4.0, "ready for commercial/non-commercial use" | 4 real outdoor scenes (huerstholz, struktur28, toro, valiant), each taken with 3 different cameras, about 2,600 photos in COLMAP layout | 8.1 GB |
+| TartanAir V2, TartanGround | [tartanair.org](https://tartanair.org/) | CC BY 4.0 | about 128 synthetic indoor and outdoor worlds with depth and cameras | several TB, only parts are used |
+| uCO3D | [facebookresearch/uco3d](https://github.com/facebookresearch/uco3d), files on [Hugging Face](https://huggingface.co/datasets/facebook/uco3d) | CC BY 4.0, "The data are released under the CC BY 4.0 license" | about 170,000 turntable videos of objects with cameras, object masks, captions and one finished splat each (at most 250,000 splats, SH degree 3, a flag per splat for object or background, quality scores on held-out frames) | 19.3 TB in 564 parts, only a few parts are used |
+| Megalith-10M | [madebyollin/megalith-10m](https://huggingface.co/datasets/madebyollin/megalith-10m) | mixed, only rows marked CC0 or Public Domain Mark | single photos of places and things | only parts are used |
+
+A row in this table means "allowed". Each model card lists what its model was really trained on.
+
+Privacy: Wanderland and SplatPipe do not blur faces or number plates. SplatPipe ships masks for people, and those masks are always applied. Crops with recognisable people or plates are not shown in samples, renders or model cards.
+
+## Not allowed here
+
+We looked these up and do not use them:
+
+- **Non-commercial terms:** DL3DV-10K, ScanNet, ScanNet++, CO3D v2, Matterport3D, HM3D, Replica, ARKitScenes, Aria Synthetic Environments, InteriorGS, MVImgNet, OmniWorld, SpatialVID, Tanks and Temples, ETH3D, the DroneDeploy NeRF set. Structured3D too, but we read its terms only on a mirror.
+- **No rights to the pictures:** RealEstate10K and ACID are lists of links to YouTube videos.
+- **No data licence found:** Deep Blending, LLFF, DTU, the Nerfstudio dataset. A licence for the code does not cover the photos.
+- **Share-alike:** Hypersim (CC BY-SA 3.0).
+
+Before you add a dataset, open its licence yourself, quote the decisive words in the table, and add the date.
