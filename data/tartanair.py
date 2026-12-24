@@ -134,9 +134,12 @@ def write_path(scene: str, writer: SceneWriter) -> SceneFacts:
         units="metres",
         up=(0, 0, -1),
         notes=[
-            f"The scene {other} is another camera path in the same place."
-            for other in PATHS
-            if other.startswith(f"{world}_") and other != scene
+            "The depth of the sky is a very large value, not an empty one.",
+            *(
+                f"The scene {other} is another camera path in the same place."
+                for other in PATHS
+                if other.startswith(f"{world}_") and other != scene
+            ),
         ],
     )
 
