@@ -25,18 +25,27 @@ from shared.cameras import Camera
 from shared.modal_jobs import Job, paid, run_job
 
 RELEASE = "https://github.com/YoYo000/BlendedMVS/releases/download/v1.0.0/BlendedMVS"
+# Every photo of this doll shows lines of other views, 47 of 107 on the doll itself.
+BROKEN_PLACE = "5bf21799d43923194842c001"
 # Photos in which lines of another view run over the object itself, chosen by eye.
 # Photos with such lines only behind the object, or on one small spot of it, stay.
 DOUBLE_EXPOSURES = {
     "5be3a5fb8cfdd56947f6b67c": (172, 185, 209, 220, 264, 276),
     "5bf03590d4392319481971dc": (24, 61, 118, 121, 124, 133),
-    "5bf21799d43923194842c001": (
-        *(4, 7, 9, 10, 13, 17, 18, 20, 24, 26, 27, 28, 36, 41, 45, 46),
-        *(47, 50, 53, 55, 56, 57, 59, 60, 61, 63, 67, 69, 70, 74, 75, 76),
-        *(77, 78, 80, 81, 82, 84, 91, 102, 105, 106, 107, 109, 110, 111, 114),
-    ),
 }
-TURNTABLE = "5a7d3db14989e929563eb153"
+# Found by comparing the backgrounds of photos whose cameras look in other directions.
+# In all of them the depth maps cover the object, but hardly anything behind it.
+TURNING_OBJECTS = (
+    "5a7d3db14989e929563eb153",
+    "5a8aa0fab18050187cbe060e",
+    "5a969eea91dfc339a9a3ad2c",
+    "5ab8b8e029f5351f7f2ccf59",
+    "5ae2e9c5fe405c5076abc6b2",
+    "5b21e18c58e2823a67a10dd8",
+    "5bcf979a6d5f586b95c258cd",
+    "5beb6e66abd34c35e18e66b9",
+    "5c189f2326173c3a09ed7ef3",
+)
 MACHINE = Machine(cores=1, memory_gib=1, max_containers=10)
 
 app = modal.App(image=image, volumes={str(SCENES): volume})
@@ -78,9 +87,10 @@ def notes_of(place: str) -> list[str]:
     if place in DOUBLE_EXPOSURES:
         photos = ", ".join(f"{number:08d}.jpg" for number in DOUBLE_EXPOSURES[place])
         notes.append(f"left out, because they show two views at once: {photos}")
-    if place == TURNTABLE:
+    if place in TURNING_OBJECTS:
         notes.append(
-            "the object stands on a turntable and the background does not turn"
+            "the object turns and the background does not, so the cameras are right"
+            " only where the depth map has a value"
         )
     return notes
 
@@ -120,7 +130,7 @@ def write_place(place: str, writer: SceneWriter) -> SceneFacts:
 @app.function()
 @paid
 def list_places() -> dict[str, Expected]:
-    """Returns the places with at least 20 photos."""
+    """Returns the good places with at least 20 photos."""
     needed = re.compile(
         r"BlendedMVS/(\w+)/(?:blended_images/\d+\.jpg|rendered_depth_maps/\d+\.pfm)"
     )
@@ -135,7 +145,7 @@ def list_places() -> dict[str, Expected]:
     return {
         place: Expected(seconds=size[place] / 15e6, bytes=0.75 * size[place])
         for place in sorted(photos)
-        if photos[place] >= 20
+        if photos[place] >= 20 and place != BROKEN_PLACE
     }
 
 

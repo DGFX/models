@@ -279,3 +279,6 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0026,0.0007,dgfx-models-prove-left-out-photos-1224-092753: copies four places of BlendedMVS into the container only
 2026-12-24,training scenes,CPU,0.0003,0.0003,dgfx-models-read-wanderland-tags-1224-092845: reads the tags of the Wanderland scenes on the volume
 2026-12-24,training scenes,CPU,0.0018,0.0000,dgfx-models-draw-double-exposures-1224-092930: draws 20 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0002,0.0000,dgfx-models-list-places-1224-093633: names of the blendedmvs scenes
+2026-12-24,training scenes,CPU,0.0295,0.0402,dgfx-models-still-background-1224-093701: looks in 110 blendedmvs scenes for backgrounds that do not turn with the object
+2026-12-24,training scenes,CPU,0.0006,0.0003,dgfx-models-look-at-depth-1224-094145: draws where 9 turning objects of BlendedMVS have depth
