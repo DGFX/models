@@ -11,7 +11,7 @@ One file gives a model its page: `models/<model>/page.json`. The server reads it
 | `baseline` | Only while the page runs something that is not our model: its `name`, its `url` and one sentence of `text` that says so |
 | `input` | `types` (file endings), `max_bytes` and `max_splats` |
 | `settings` | A list. Each setting has an `id`, a `label`, a `type` and a `default`. A `number` also has `min`, `max` and `step`. A `choice` has `choices`, each with a `value` and a `label`. A `switch` needs nothing more |
-| `samples` | A list with `id`, `name`, `credit`, `credit_url` and `script`, the Node script in this repo that writes the sample as a PLY file to the path it gets. `camera` is optional: `position` and `target`, three numbers each, in the coordinates of the file |
+| `samples` | A list with `id`, `name`, `credit` and `credit_url`. The file comes from one of two places: `script` is a Node script in this repo that writes a PLY file to the path it gets, `download` has the `url` of a PLY file and its `sha256`. `settings` are the settings of the finished run where they differ from the defaults. `camera` is optional: `position` and `target`, three numbers each, in the coordinates of the file |
 | `numbers` | Measured results of our model as a list of `label` and `value` |
 | `job` | `app` and `function` on Modal, the `cores` and `memory_gib` that the function asks for, and `seconds` for the forecast: `start`, `per_million_splats` of the input, and `per_million_of` a number setting |
 
@@ -45,4 +45,4 @@ uv run modal deploy -m server.app
 uv run python -m server.publish_sample <model> <sample>
 ```
 
-`pnpm test` also builds the pages. The last command makes the sample, runs the job on it and shows the finished run to everyone. Measure `seconds` with a few runs of different size.
+`pnpm test` also builds the pages. The last command makes the sample or downloads it on Modal, runs the job on it and shows the finished run to everyone. A download with another checksum is refused. To take a sample away, delete its entry in `page.json` and deploy `server.app` again. The daily clean-up removes its files. Measure `seconds` with a few runs of different size.

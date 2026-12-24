@@ -1,7 +1,10 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from server.jobs import OPEN_STATES, refreshed
+from server.jobs import OPEN_STATES, refreshed, sample_key
+from server.pages import read_pages
 from server.records import EVERYONE, one_at_a_time, records, runs, uploads
+
+LONGEST_PUBLISHING = timedelta(days=1)
 
 
 def delete_old_things(at: datetime) -> list[str]:
@@ -10,7 +13,8 @@ def delete_old_things(at: datetime) -> list[str]:
         for volume, kind in ((uploads, "file"), (runs, "job"))
         for entry in volume.listdir("/")
     ]
-    deleted = [key for key in list(records.keys()) if is_over(key, at)]
+    shown = shown_samples()
+    deleted = [key for key in list(records.keys()) if is_over(key, at, shown)]
     for key in deleted:
         records.pop(key, None)
     for volume, kind, folder in folders:
@@ -20,7 +24,18 @@ def delete_old_things(at: datetime) -> list[str]:
     return deleted
 
 
-def is_over(key: str, at: datetime) -> bool:
+def shown_samples() -> set[str]:
+    """The records that belong to the samples of the pages."""
+    shown = set()
+    for page in read_pages().values():
+        for sample in page.samples:
+            key = sample_key(page.id, sample.id)
+            if published := records.get(key):
+                shown |= {key, f"file:{published['file']}", f"job:{published['job']}"}
+    return shown
+
+
+def is_over(key: str, at: datetime, shown: set[str]) -> bool:
     """Reads every record, because Modal drops one that nobody read for 7 days."""
     record = records.get(key)
     kind, _, name = key.partition(":")
@@ -30,8 +45,12 @@ def is_over(key: str, at: datetime) -> bool:
         return record["expires_at"] <= at
     if kind == "job" and record["state"] in OPEN_STATES:
         refreshed(record)
+    if kind == "sample":
+        return key not in shown
     if kind in ("file", "job"):
-        return record["deleted_at"] is not None and record["deleted_at"] <= at
+        made_at = record["announced_at" if kind == "file" else "started_at"]
+        end = record["deleted_at"] or made_at + LONGEST_PUBLISHING
+        return key not in shown and end <= at
     if kind == "jobs" and name != EVERYONE:
         with one_at_a_time():
             records[key] = [it for it in records[key] if records.get(f"job:{it}")]

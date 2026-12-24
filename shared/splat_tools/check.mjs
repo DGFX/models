@@ -67,19 +67,17 @@ async function startsLikeItsType() {
 }
 
 function isPlausible(table) {
-  const within = (name, limit) => {
-    const { data } = table.getColumnByName(name);
-    return (row) => Math.abs(data[row]) <= limit;
-  };
-  const checks = [
-    ...["x", "y", "z"].map((name) => within(name, FARTHEST)),
-    ...["scale_0", "scale_1", "scale_2"].map((name) =>
-      within(name, LARGEST_LOG_SIZE),
-    ),
-  ];
+  const column = (name) => table.getColumnByName(name).data;
+  const places = ["x", "y", "z"].map(column);
+  const sizes = ["scale_0", "scale_1", "scale_2"].map(column);
   let plausible = 0;
   for (let row = 0; row < table.numRows; row++) {
-    if (checks.every((isFine) => isFine(row))) plausible++;
+    if (
+      places.every((at) => Math.abs(at[row]) <= FARTHEST) &&
+      sizes.every((size) => size[row] <= LARGEST_LOG_SIZE)
+    ) {
+      plausible++;
+    }
   }
   return plausible >= PLAUSIBLE_SHARE * table.numRows;
 }

@@ -1,3 +1,4 @@
+import contextlib
 import time
 from collections.abc import AsyncIterator, Collection
 from datetime import timedelta
@@ -131,4 +132,5 @@ def check(file: dict, most_splats: int) -> int:
 
 def drop(file: dict) -> None:
     records.pop(f"file:{file['id']}", None)
-    uploads.remove_file(f"/{file['id']}", recursive=True)
+    with contextlib.suppress(FileNotFoundError, modal.exception.NotFoundError):
+        uploads.remove_file(f"/{file['id']}", recursive=True)

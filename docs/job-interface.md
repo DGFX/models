@@ -21,7 +21,7 @@ The pages of the test app start every run through this interface. It is plain HT
      "usd": 0.0019,
      "seconds": 21,
      "input": { "name": "garden.ply", "bytes": 248000320, "splats": 1000000, "view_url": "..." },
-     "result": { "name": "garden-250000.sog", "bytes": 3831882, "splats": 250000, "url": "...", "view_url": "..." },
+     "result": { "name": "garden-250000.spz", "bytes": 6412882, "splats": 250000, "url": "...", "view_url": "..." },
      "started_at": "2026-12-24T04:26:00Z",
      "deleted_at": "2026-12-31T04:26:00Z"
    }

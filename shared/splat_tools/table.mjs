@@ -58,6 +58,7 @@ export async function saveViewerCopy(table, path) {
   await write({ filename: "view", dataTable: drawable }, files);
   await writeFile(`${path}.part`, files.results.get("view"));
   await rename(`${path}.part`, path);
+  return isFar ? ".ply" : ".spz";
 }
 
 function withExtraOpacityAsSize(table) {

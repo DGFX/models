@@ -91,13 +91,26 @@ class Camera(Described):
     target: Point
 
 
+class Download(Described):
+    url: Annotated[str, Field(pattern=r"^https://\S+$")]
+    sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+
+
 class Sample(Described):
     id: str
     name: str
     credit: str
     credit_url: str
-    script: str
+    script: str | None = None
+    download: Download | None = None
     camera: Camera | None = None
+    settings: dict[str, SettingValue] = {}
+
+    @model_validator(mode="after")
+    def comes_from_one_place(self) -> Self:
+        if (self.script is None) == (self.download is None):
+            raise ValueError("a sample needs a script or a download")
+        return self
 
 
 class Input(Described):
@@ -162,6 +175,11 @@ class Page(Described):
         numbers = {it.id for it in self.settings if it.type == "number"}
         if not numbers.issuperset(self.job.seconds.per_million_of):
             raise ValueError("per_million_of names a setting that is not a number")
+        for sample in self.samples:
+            try:
+                self.checked_settings(sample.settings)
+            except Problem as problem:
+                raise ValueError(f"sample {sample.id}: {problem.sentence}") from problem
         return self
 
     @field_validator("settings")
@@ -216,7 +234,7 @@ def main() -> None:
     for file in files:
         try:
             for sample in read_page(file).samples:
-                if not (MODELS.parent / sample.script).is_file():
+                if sample.script and not (MODELS.parent / sample.script).is_file():
                     raise ValueError(f"there is no file {sample.script}")
         except ValueError as error:
             problems.append(f"{file.relative_to(MODELS.parent)}: {error}")

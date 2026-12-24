@@ -34,6 +34,9 @@ web_image = server_image.add_local_dir(
 checker_image = with_scripts(splat_image, "shared/splat_tools").add_local_python_source(
     "server", "shared"
 )
+sample_image = with_scripts(
+    splat_image.apt_install("ca-certificates"), "shared/splat_tools"
+).add_local_python_source("server", "shared")
 
 
 @app.function(
@@ -85,27 +88,33 @@ def check_splats(stored_as: str, most_splats: int) -> dict:
 
 
 @app.function(
-    image=checker_image,
+    image=sample_image,
     cpu=(CHECK_CORES, CHECK_CORES),
     memory=(CHECK_GIB * 1024, CHECK_GIB * 1024),
     timeout=300,
     scaledown_window=2,
     volumes={str(UPLOADS): uploads},
 )
-def make_sample(script: str, file_id: str) -> tuple[int, float]:
+def make_sample(
+    file_id: str, script: str | None, download: dict | None
+) -> tuple[int, float]:
     import subprocess
 
+    from server.sample_files import fetch
     from shared.app_jobs import billed_seconds
 
     target = UPLOADS / file_id / "input.ply"
     target.parent.mkdir()
-    subprocess.run(["node", f"{SPLAT_TOOLS}/{script}", str(target)], check=True)
+    if download:
+        fetch(download["url"], download["sha256"], target)
+    else:
+        subprocess.run(["node", f"{SPLAT_TOOLS}/{script}", str(target)], check=True)
     uploads.commit()
     return target.stat().st_size, billed_seconds()
 
 
 @app.function(
-    image=server_image,
+    image=web_image,
     schedule=modal.Period(days=1),
     cpu=(WEB_CORES, WEB_CORES),
     memory=(int(WEB_GIB * 1024), int(WEB_GIB * 1024)),

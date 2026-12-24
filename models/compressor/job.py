@@ -41,7 +41,7 @@ def compress(file: str, splats: int, settings: dict, most_seconds: float) -> dic
     steps = [
         Step("Removing floaters", 6 + splats * 30e-6),
         Step("Reducing the splats", 2 + splats * 60e-6),
-        Step("Writing the file", 4 + min(wanted, splats) * 120e-6),
+        Step("Writing the file", 4 + min(wanted, splats) * 12e-6),
     ]
 
     def work(progress: Progress) -> dict:
@@ -79,23 +79,23 @@ def compress(file: str, splats: int, settings: dict, most_seconds: float) -> dic
             )
 
         progress.begin("Writing the file")
-        progress.run(
-            [SPLAT_TRANSFORM, "-w", "-g", "cpu", small, "result.sog"], NOT_WRITTEN
+        written = json.loads(
+            progress.run(
+                [
+                    "node",
+                    f"{SPLAT_TOOLS}/shared/splat_tools/view.mjs",
+                    small,
+                    "result",
+                ],
+                NOT_WRITTEN,
+            ).splitlines()[-1]
         )
-        viewed = progress.run(
-            [
-                "node",
-                f"{SPLAT_TOOLS}/shared/splat_tools/view.mjs",
-                "result.sog",
-                "result-view",
-            ],
-            NOT_WRITTEN,
-        )
-        publish("result-view", "result-view")
+        publish("result", "result-view")
+        name = "result.spz" if written["type"] == ".spz" else "result.ply"
         return {
-            "result": "result.sog",
-            "bytes": publish("result.sog", "result.sog"),
-            "splats": json.loads(viewed.splitlines()[-1])["splats"],
+            "result": name,
+            "bytes": publish("result", name),
+            "splats": written["splats"],
         }
 
     return finish_job(steps, most_seconds, work)

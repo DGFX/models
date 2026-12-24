@@ -17,3 +17,11 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,CPU,0.0013,0.0024,dgfx-models-check-time-1224-064203: a run that never ends
 2026-12-24,test app,T4 and CPU,0.10,0.084,Probe: splat-transform finds no Vulkan device on a T4 and is too slow on software Vulkan
 2026-12-24,test app,CPU,0.70,,Build and prove the test app: sample scene and test runs of the compressor job
+2026-12-24,test app,CPU,0.0064,0.0011,dgfx-models-web-scan-pictures-1224-072102: pictures of two scans from their photo positions
+2026-12-24,test app,CPU,0.0064,0.0009,dgfx-models-web-scan-pictures-1224-072329: pictures of two scans from their photo positions
+2026-12-24,test app,CPU,0.0064,0.0010,dgfx-models-web-scan-pictures-1224-072522: pictures of two scans from their photo positions
+2026-12-24,test app,CPU,0.0064,0.0011,dgfx-models-web-scan-pictures-1224-072653: pictures of two scans from their photo positions
+2026-12-24,test app,CPU,0.0063,0.0006,dgfx-models-web-scan-tools-1224-073954: times and checks of the splat tools on two real scans
+2026-12-24,test app,CPU,0.0226,0.0000,dgfx-models-web-scan-tools-1224-075715: times and checks of the splat tools on two real scans
+2026-12-24,test app,CPU,0.0226,,dgfx-models-web-scan-tools-1224-075942: times and checks of the splat tools on two real scans
+2026-12-24,test app,CPU,0.0040,0.0059,dgfx-models-web-scan-tools-1224-081016: times and checks of the splat tools on two real scans
