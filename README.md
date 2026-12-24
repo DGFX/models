@@ -63,7 +63,7 @@ Each command covers both languages. `uv` installs the Python tools the first tim
 |---|---|---|
 | `pnpm lint` | Biome, rules and formatting | Ruff, rules and formatting |
 | `pnpm typecheck` | `tsc` | `ty` |
-| `pnpm test` | Builds the web app | Checks the run log against the cost limits, and the page of every model |
+| `pnpm test` | Builds the web app | Checks the run log against the cost limits, the list of training scenes and the page of every model |
 
 `pnpm dev` starts the web app on your machine and prints its address. [shared/README.md](shared/README.md) lists the checks that compare the shared code with COLMAP, Nerfstudio, the official splat converter and a web viewer. Each model card lists the checks of its model.
 
