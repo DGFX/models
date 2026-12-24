@@ -66,7 +66,7 @@ export function getStartView(
   const halfBox = high.clone().sub(low).divideScalar(2);
   const slope = Math.tan(MathUtils.degToRad(camera.fov / 2));
   const distance =
-    halfBox.z + Math.max(halfBox.y, halfBox.x / camera.aspect) / slope;
+    halfBox.z + (1.2 * Math.max(halfBox.y, halfBox.x / camera.aspect)) / slope;
   return getViewFrom(target.clone().add(new Vector3(0, 0, distance)), target);
 }
 
