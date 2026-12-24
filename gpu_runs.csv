@@ -18,3 +18,11 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.15,0.02,look inside the files of every source and time the downloads
 2026-12-24,training scenes,CPU,0.65,,"copy one and then five scenes of every source, and try the checks on them"
 2026-12-24,training scenes,CPU,0.05,,copy all 110 places of BlendedMVS
+2026-12-24,training scenes,CPU,0.0002,0.0000,dgfx-models-list-blendedmvs-1224-071729: list the places of BlendedMVS
+2026-12-24,training scenes,CPU,0.0000,0.0000,dgfx-models-copy-check-copying-1224-071734: copy 3 of the 3 wanted scenes
+2026-12-24,training scenes,CPU,0.0011,0.0011,dgfx-models-check-copy-1224-071735: one BlendedMVS place against the copy on the volume
+2026-12-24,training scenes,CPU,0.0005,0.0000,dgfx-models-copy-blendedmvs-1224-071801: copy 3 of the 110 wanted scenes
+2026-12-24,training scenes,CPU,0.0000,0.0015,dgfx-models-copy-check-copying-1224-071813: copy 3 of the 3 wanted scenes
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-blendedmvs-1224-072022: sizes of the BlendedMVS places, to set the forecast"
+2026-12-24,training scenes,CPU,0.0002,0.0000,dgfx-models-list-blendedmvs-1224-072106: list the places of BlendedMVS
+2026-12-24,training scenes,CPU,0.0007,0.0000,dgfx-models-copy-blendedmvs-1224-072148: copy 3 of the 110 wanted scenes
