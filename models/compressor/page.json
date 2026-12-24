@@ -1,0 +1,53 @@
+{
+  "name": "Compressor",
+  "summary": "Makes a splat file smaller and keeps its look.",
+  "state": "planned",
+  "order": 2,
+  "baseline": {
+    "name": "PlayCanvas splat-transform",
+    "url": "https://github.com/playcanvas/splat-transform",
+    "text": "This is a public tool, not our model. It removes floaters, reduces the splats and writes a small file. The floater step is our processor version of the tool's own rule."
+  },
+  "input": {
+    "types": [".ply", ".sog", ".spz", ".ksplat", ".splat"],
+    "max_bytes": 500000000,
+    "max_splats": 3000000
+  },
+  "settings": [
+    {
+      "id": "splats",
+      "label": "Splats to keep",
+      "type": "number",
+      "default": 100000,
+      "min": 10000,
+      "max": 2000000,
+      "step": 10000
+    }
+  ],
+  "samples": [
+    {
+      "id": "island",
+      "name": "Island",
+      "credit": "Our own scene, made by a script",
+      "credit_url": "https://github.com/DGFX/models/blob/main/shared/splat_tools/samples/island.mjs",
+      "script": "shared/splat_tools/samples/island.mjs",
+      "camera": {
+        "position": [0, -1.7, -7],
+        "target": [0, -0.5, 0]
+      }
+    }
+  ],
+  "job": {
+    "app": "dgfx-models-compressor",
+    "function": "compress",
+    "cores": 4,
+    "memory_gib": 8,
+    "seconds": {
+      "start": 15,
+      "per_million_splats": 90,
+      "per_million_of": {
+        "splats": 120
+      }
+    }
+  }
+}
