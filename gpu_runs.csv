@@ -57,8 +57,19 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-072616: draws the overlay sheet of splatpipe
 2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-072617: draws the overlay sheet of blendedmvs
 2026-12-24,training scenes,CPU,0.0009,0.0000,dgfx-models-draw-contact-1224-072926: draws 1 contact pages of tartanair
+2026-12-24,training scenes,CPU,0.0063,0.0051,"dgfx-models-check-three-sources-1224-073410: one scene of SplatPipe, TartanAir and PPISP and a long capture against the volume"
 2026-12-24,training scenes,CPU,0.0006,0.0003,dgfx-models-check-cameras-1224-073654: checks the cameras of 1 scenes of wanderland
 2026-12-24,training scenes,CPU,0.0009,0.0007,dgfx-models-check-cameras-1224-073956: checks the cameras of 5 scenes of wanderland
 2026-12-24,training scenes,CPU,0.0063,0.0036,dgfx-models-check-sides-1224-074008: compares left and right photos of Wanderland
+2026-12-24,training scenes,CPU,0.0149,0.0130,dgfx-models-copy-tartanair-1224-074010: copy 44 of the 44 wanted scenes
+2026-12-24,training scenes,CPU,0.0041,0.0030,dgfx-models-copy-ppisp-1224-074012: copy 8 of the 8 wanted scenes
+2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-list-splatpipe-1224-074013: list the files of the SplatPipe captures
+2026-12-24,training scenes,CPU,0.0082,0.0140,dgfx-models-copy-splatpipe-1224-074149: copy 25 of the 25 wanted scenes
+2026-12-24,training scenes,CPU,0.0041,0.0000,dgfx-models-copy-ppisp-1224-074813: copy 8 of the 8 wanted scenes
+2026-12-24,training scenes,CPU,0.0149,0.0000,dgfx-models-copy-tartanair-1224-074818: copy 44 of the 44 wanted scenes
+2026-12-24,training scenes,CPU,0.0005,0.0002,dgfx-models-list-splatpipe-1224-074820: list the files of the SplatPipe captures
 2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-audit-list-1224-074827: names of the scene folders
 2026-12-24,training scenes,CPU,0.0102,0.0020,dgfx-models-audit-1224-074857: compares 118 scene folders with their scene files
+2026-12-24,training scenes,CPU,0.0082,0.0000,dgfx-models-copy-splatpipe-1224-074908: copy 25 of the 25 wanted scenes
+2026-12-24,training scenes,CPU,0.0005,0.0002,dgfx-models-list-splatpipe-1224-075204: list the files of the SplatPipe captures
+2026-12-24,training scenes,CPU,0.0136,0.0000,dgfx-models-copy-splatpipe-1224-075239: copy 25 of the 25 wanted scenes
