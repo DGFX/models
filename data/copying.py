@@ -106,9 +106,9 @@ def copy_scene(
     )
 
 
-def copy_scenes(
+def copy_scenes[Scene](
     copy: modal.Function,
-    wanted: Mapping[str, float],
+    wanted: Mapping[Scene, float],
     machine: Machine,
     first: int | None,
 ) -> None:
@@ -118,8 +118,8 @@ def copy_scenes(
     bytes to download. The forecast for all scenes is made with these shares.
     """
     scenes = list(wanted)[:first]
-    copied: dict[str, CopiedScene] = {}
-    failed: dict[str, BaseException] = {}
+    copied: dict[Scene, CopiedScene] = {}
+    failed: dict[Scene, BaseException] = {}
     results = copy.map(scenes, return_exceptions=True)
     for scene, result in zip(scenes, results, strict=True):
         if isinstance(result, BaseException):
