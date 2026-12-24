@@ -164,6 +164,6 @@ def main() -> None:
         len(costs) == 3 and all(costs),
         "the three runs are in the run log with a forecast and an actual cost",
     )
-    left = [name for name in running_apps() if name.startswith(RUNS)]
+    left = [app for app in running_apps() if app["description"].startswith(RUNS)]
     checks.expect(not left, "none of the three apps is still there")
     checks.finish()

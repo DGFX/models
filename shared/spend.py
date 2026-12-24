@@ -89,19 +89,18 @@ def reserve(
     return others_usd
 
 
-def running_apps() -> dict[str, str]:
+def running_apps() -> list[dict[str, str]]:
     listing = subprocess.run(
         [sys.executable, "-m", "modal", "app", "list", "--json"],
         check=True,
         capture_output=True,
         text=True,
     )
-    return {
-        app["Description"]: f"{app['State']}, {app['Tasks']} containers, "
-        f"since {app['Created at']}"
+    return [
+        app
         for app in json.loads(listing.stdout)
-        if app["Description"].startswith(PROJECT) and app["State"] != "stopped"
-    }
+        if app["description"].startswith(PROJECT) and app["state"] != "stopped"
+    ]
 
 
 def settle(ledger: modal.Dict, billed: Mapping[str, Decimal]) -> None:
@@ -113,7 +112,7 @@ def settle(ledger: modal.Dict, billed: Mapping[str, Decimal]) -> None:
             unfinished[run] = reservation
     started_before = datetime.now(UTC) - timedelta(minutes=10)
     if any(reservation.started < started_before for reservation in unfinished.values()):
-        running = running_apps()
+        running = {app["description"] for app in running_apps()}
         for run, reservation in unfinished.items():
             if reservation.started < started_before and run not in running:
                 ledger.put(run, reservation.closed())
@@ -142,5 +141,8 @@ def main() -> None:
             f"{reservation.usd:.4f} USD"
         )
     print("\nOur apps that exist on Modal right now:")
-    for name, state in running_apps().items():
-        print(f"  {name}: {state}")
+    for app in running_apps():
+        print(
+            f"  {app['description']}: {app['state']}, {app['tasks']} containers, "
+            f"since {app['created_at']}"
+        )
