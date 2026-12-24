@@ -90,7 +90,7 @@ def check_foreign_layout(checks: Checks, folder: Path) -> None:
         ("float", "f", "y"),
         *(("float", "f", name) for name in ("f_dc_2", "f_dc_1", "f_dc_0")),
         ("char", "b", "level"),
-        ("short", "h", "row"),
+        ("short", "h", "\xc4\x85"),
         ("ushort", "H", "column"),
         ("int", "i", "group"),
         ("uint", "I", "id"),
@@ -104,7 +104,7 @@ def check_foreign_layout(checks: Checks, folder: Path) -> None:
         [
             "ply",
             "format binary_big_endian 1.0",
-            "comment caf\xe9",
+            "comment caf\xe9 \xc4\x85 \xc3\x85 \x0c end",
             "obj_info scan 12",
             "element vertex 100",
             *(f"property {kind} {name}" for kind, _, name in fields),
@@ -119,7 +119,37 @@ def check_foreign_layout(checks: Checks, folder: Path) -> None:
     checks.expect(
         (folder / "foreign-again.ply").read_bytes() == data
         and np.allclose(splat.columns(POSITION)[7], 1),
-        "a big-endian PLY with all eight number types in mixed order keeps every byte",
+        "a big-endian PLY with all eight number types in mixed order, Polish letters "
+        "and a form feed in its header keeps every byte",
+    )
+
+
+def check_sharp_layout(checks: Checks, folder: Path) -> None:
+    tables = "".join(
+        f"element {name} {count}\nproperty {kind} {name}\n"
+        for name, kind, count in (
+            ("extrinsic", "float", 16),
+            ("intrinsic", "float", 9),
+            ("image_size", "uint", 2),
+            ("frame", "int", 2),
+            ("disparity", "float", 2),
+            ("color_space", "uchar", 1),
+            ("version", "uchar", 3),
+        )
+    )
+    header, body = (folder / "ours.ply").read_bytes().split(b"end_header\n", 1)
+    (folder / "sharp.ply").write_bytes(
+        header + tables.encode() + b"end_header\n" + body + bytes(128)
+    )
+    run_converter(folder / "sharp.ply", folder / "sharp-theirs.ply")
+    theirs = read_ply(folder / "sharp-theirs.ply")
+    splat = read_splat(folder / "sharp.ply")
+    shape = [*POSITION, *SIZE, *ROTATION]
+    checks.expect(
+        splat.table.tobytes() == body
+        and splat.columns(shape).tobytes() == theirs.columns(shape).tobytes(),
+        "a splat with the seven tables about the camera that Apple's ml-sharp puts "
+        f"behind it: we and the converter find the same {len(splat)} splats",
     )
 
 
@@ -195,6 +225,10 @@ def broken_files(folder: Path) -> dict[str, bytes | int]:
         "no-opacity.ply": whole.replace(b"float opacity", b"float opaciti"),
         "wrong-colours.ply": whole.replace(b"f_rest_44", b"f_rest_99"),
         "twice-x.ply": whole.replace(b"property float y\n", b"property float x\n"),
+        "camera-first.ply": whole.replace(
+            b"element vertex", b"element camera 1\nproperty int id\nelement vertex"
+        )
+        + bytes(4),
         "mesh.ply": header
         + b"element face 1\nproperty list uchar int vertex_indices\nend_header\n"
         + body,
@@ -275,6 +309,7 @@ def check_all() -> Checks:
         tempfile.tempdir = str(scratch)
         check_round_trip(checks, folder)
         check_foreign_layout(checks, folder)
+        check_sharp_layout(checks, folder)
         check_broken_files(checks, folder)
         check_limits(checks, folder)
         check_samples(checks, folder)
