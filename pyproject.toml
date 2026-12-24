@@ -15,6 +15,8 @@ check-on-modal = "shared.check_on_modal:main"
 check-jobs = "shared.check_jobs:main"
 check-test-scenes = "shared.check_test_scenes:main"
 copy-test-scenes = "shared.copy_test_scenes:main"
+evaluate = "shared.evaluate:main"
+check-evaluation = "shared.check_evaluation:main"
 modal-spend = "shared.spend:main"
 copy-scenes = "data.sources:main"
 check-scene-cameras = "data.check_cameras:main"
@@ -58,4 +60,13 @@ extend-exclude = ["4danyone"]
 extend-select = ["ANN"]
 
 [tool.ty.analysis]
-allowed-unresolved-imports = ["PIL.**", "pycolmap.**"]
+allowed-unresolved-imports = [
+    "PIL.**",
+    "lpips.**",
+    "pycolmap.**",
+    "remotezip.**",
+    "scipy.**",
+    "skimage.**",
+    "torch.**",
+    "torchmetrics.**",
+]
