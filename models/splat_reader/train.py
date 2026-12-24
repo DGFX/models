@@ -12,6 +12,7 @@ from models.splat_reader.network import Settings, SplatReader
 from shared.modal_jobs import Checkpoint
 
 LOSS_MEMORY = 0.99
+SMALLEST_USUAL_LOSS = 0.01
 SEED_STEP = 1_000_003
 
 
@@ -69,7 +70,7 @@ class Training:
         losses = head_losses(answers, example.truth, example.crops, example.core)
         self.follow_losses(losses.detach())
         self.optimizer.zero_grad()
-        total = (losses / self.usual_losses.clamp(min=1e-12)).sum()
+        total = (losses / self.usual_losses.clamp(min=SMALLEST_USUAL_LOSS)).sum()
         self.scaler.scale(total).backward()
         self.scaler.unscale_(self.optimizer)
         torch.nn.utils.clip_grad_norm_(
