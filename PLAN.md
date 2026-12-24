@@ -8,7 +8,7 @@ Read this first after a restart. There is one row per piece of work, in the orde
 | Work | State | Next step | Spent (USD) |
 |---|---|---|---|
 | setup | done | None | 0 |
-| shared base | planned | Start after the setup is merged. Get the scope from the next task, then build it in `shared/` | 0 |
+| shared base | in progress | Files, cameras and jobs on Modal work. Next: renderer, fitting, evaluation and the test set | 0.03 |
 | test app | planned | Start after the shared base. Replace the page in `web/` with the app | 0 |
 | splat to dataset | planned | Write `research/splat_to_dataset.md`: papers, public baselines, data and licences | 0 |
 | compressor | planned | Write `research/compressor.md` | 0 |

@@ -2,6 +2,16 @@
 
 Add an entry when you decide something that the next agent would otherwise have to decide again. Newest date first.
 
+## 2026-12-24: files, cameras and jobs
+
+- **We read and write PLY ourselves, and every other splat format goes through splat-transform.** Its PLY writer computes every opacity anew, which changed 66 % of them by up to 1.2e-7. A model that must prove that it left splats alone can therefore only use our reader and writer.
+- **`.splat` and `.ksplat` come in but do not go out.** The converter has no writer for them, and `.ply`, `.sog` and `.spz` hold more.
+- **The drawing setting of a splat is a comment in its PLY.** The converter keeps comments, and other programs skip them.
+- **A run counts with its worst case until it ends.** After that it counts with the measured time, and a few hours later with the amount on Modal's bill. The limit is then safe when several sessions start runs at the same time, but it can refuse a run although the month would have ended below it.
+- **Every container ends itself when the time of its run is over.** Modal's own timeout counts from the start of each attempt, so retries could cost several times the forecast.
+- **Volumes are not part of the monthly sum.** Modal's billing report leaves storage out, so we cannot tell which part is ours.
+- **Licences of what we added:** `modal` Apache-2.0, `numpy` BSD-3-Clause, `@playcanvas/splat-transform` MIT with `playcanvas` MIT, `webgpu` MIT and `@adobe/spz` ISC. `pycolmap` (BSD-3-Clause) is only installed on Modal, for `check-on-modal`.
+
 ## 2026-12-24: setup
 
 - **One `package.json` and one `pyproject.toml`, both at the root.** Each check is then one command for both languages. There is one app and one Python package, so a workspace would add nothing.

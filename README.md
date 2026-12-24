@@ -2,7 +2,7 @@
 
 This repo is where we will train models for 3D work and build one web app to test them. Most of the planned models work on Gaussian splats, which are 3D scenes made of many small soft blobs of colour.
 
-**Real state: only the setup exists. Every model is planned and none is trained.** The web app is one page that says so.
+**Real state: the setup and a part of the shared code exist. Every model is planned and none is trained.** The web app is one page that says so.
 
 ## Planned models
 
@@ -22,11 +22,11 @@ This repo is where we will train models for 3D work and build one web app to tes
 
 | Path | What it holds |
 |---|---|
-| `shared/` | The Python package that all models will share. So far it has one command, which adds up the run log |
+| `shared/` | The Python package that all models share. So far it reads and writes splats and cameras, and runs jobs on Modal within a cost limit. [shared/README.md](shared/README.md) shows how to use it |
 | `web/` | The web app, in TypeScript and React |
 | `models/model-card-template.md` | The template for a model card |
 | `data/DATASETS.md` | The datasets our models may use, with source, licence and size, and the ones they may not use. The data itself never goes into git |
-| `gpu_runs.csv` | The run log: the estimated and the actual cost of every GPU run |
+| `gpu_runs.csv` | The run log: the expected and the actual cost of every run on Modal |
 | `context/DECISIONS.md` | What was decided and why |
 | `scripts/` | The command that sets up the tools of our own agents |
 | `4danyone/` | A test page on Modal for 4DAnyone, a public model from another team. It turns a video of one person into videos from more sides. It is not trained by us, and parts of it may not be used commercially. [4danyone/README.md](4danyone/README.md) shows how to run it |
@@ -59,7 +59,7 @@ Each command covers both languages. `uv` installs the Python tools the first tim
 | `pnpm typecheck` | `tsc` | `ty` |
 | `pnpm test` | Builds the web app | Checks the run log against the cost limits |
 
-`pnpm dev` starts the web app on your machine and prints its address.
+`pnpm dev` starts the web app on your machine and prints its address. [shared/README.md](shared/README.md) lists the checks that compare the shared code with COLMAP, Nerfstudio and the official splat converter.
 
 ## More
 
