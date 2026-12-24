@@ -29,7 +29,8 @@ from shared.modal_jobs import Job, paid, run_job
 
 REPOSITORY = "Spawning/megalith-cc0"
 REVISION = "3aa3a5760d944af63939db9eaf94fdd6c68af888"
-MACHINE = Machine(cores=0.5, memory_gib=0.5, max_containers=10)
+# The biggest originals need more than half a GiB to decode.
+MACHINE = Machine(cores=0.5, memory_gib=2, max_containers=10)
 PHOTOS_PER_THEME = 600
 
 PERSON = (
