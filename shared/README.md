@@ -169,6 +169,35 @@ write_ply(Path("garden.ply"), fit.splat())
 - The scale of the scene does not matter. The routine takes it from the places of the cameras.
 - If there are no points, start from random places in the scene, as `random_start` in `shared/check_fitting.py` does.
 - Input that cannot work ends in a `FitError` with one sentence.
+- Two equal fits do not end in the same splat, because the GPU adds up in another order each time. The same small fit in `uv run check-fitting`, 5,000 splats for a made-up scene, ended between 35 and 40 dB in seven runs.
+- `fit_with_gsplat` in `shared/fit_test_scenes.py` is a whole job on Modal that survives a restart.
+
+### Against the published numbers
+
+Fitted the way gsplat publishes it, without a limit, and measured on the held-out photos:
+
+| Scene | Steps | | PSNR | SSIM | LPIPS alex | Splats |
+|---|---|---|---|---|---|---|
+| `bonsai` | 30,000 | ours | 32.05 | 0.940 | 0.129 | 1.26 million |
+| | | [published](https://docs.gsplat.studio/main/tests/eval.html) | 32.06 | 0.941 | 0.132 | 1.25 million |
+| `stump` | 30,000 | ours | 26.53 | 0.769 | 0.153 | 4.86 million |
+| | | published | 26.53 | 0.768 | 0.153 | 4.81 million |
+| `bonsai` | 7,000 | ours | 29.84 | 0.922 | 0.158 | 1.14 million |
+| | | published | 29.66 | 0.922 | 0.162 | 1.17 million |
+| `stump` | 7,000 | ours | 25.71 | 0.723 | 0.250 | 3.78 million |
+| | | published | 25.62 | 0.720 | 0.253 | 3.71 million |
+
+### What a fit costs
+
+A fit of `bonsai` with 1 million splats, 255 photos of 1559 x 1039:
+
+| Card | 1,000 steps | 15,000 steps | Price of the 15,000 steps |
+|---|---|---|---|
+| L4 | 32 s | 8.1 min | 0.13 USD |
+| A10 | 24 s | 6.0 min | 0.12 USD |
+| L40S | 12 s | 3.2 min | 0.12 USD |
+
+The 15,000 steps are measured on the L40S and calculated for the other two. Reading the photos and preparing the start take another 0.5 to 1 minute. So all three cards cost the same, and the L40S is the fastest. The fit takes less than 2 GB of its memory. Without a limit, 30,000 steps cost 0.27 USD for `bonsai` and 0.63 USD for `stump`.
 
 ## Test scenes
 

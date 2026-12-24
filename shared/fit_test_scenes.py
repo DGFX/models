@@ -75,7 +75,7 @@ class Recipe:
 
 GSPLAT_RECIPES = {
     "published": Recipe(minutes=15, steps=30_000, also_keep=(7000,)),
-    "reference": Recipe(minutes=6, steps=15_000, max_splats=1_000_000),
+    "reference": Recipe(minutes=4, steps=15_000, max_splats=1_000_000),
     "short": Recipe(minutes=1, steps=1000, max_splats=1_000_000),
 }
 
@@ -249,7 +249,7 @@ def compare(output: Path, methods: Sequence[str], names: Sequence[str]) -> None:
         for key, method in keys.items()
     }
     folder = f"comparisons/{output.name}"
-    minutes = 1 + 0.4 * len(names) * len(methods)
+    minutes = 1 + 0.2 * len(names) * len(methods)
     job = Job(
         name="draw-test-scenes",
         work="shared base",

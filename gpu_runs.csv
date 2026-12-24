@@ -376,3 +376,4 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,T4,0.0857,0.0639,dgfx-models-check-renderer-1224-100056: the checks of the renderer
 2026-12-24,shared base,T4,0.1788,0.0600,dgfx-models-draw-test-scenes-1224-101549: draws the held-out views of 15 test scenes
 2026-12-24,shared base,T4,0.3648,,dgfx-models-evaluate-1224-102047: measures 910 pictures
+2026-12-24,shared base,T4,0.0582,0.0177,dgfx-models-check-fitting-1224-103148: the checks of the fitting routine
