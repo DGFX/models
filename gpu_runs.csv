@@ -50,3 +50,7 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0021,0.0006,dgfx-models-uco3d-bad-1224-081007: the cameras and masks of bad uCO3D objects
 2026-12-24,training scenes,CPU,0.0021,0.0005,dgfx-models-uco3d-bad-1224-081110: the cameras and masks of bad uCO3D objects
 2026-12-24,training scenes,CPU,0.0032,0.0021,dgfx-models-uco3d-choose-again-1224-081202: choose the uCO3D objects again and compare
+2026-12-24,training scenes,CPU,0.0119,,dgfx-models-uco3d-between-1224-082302: photos of uCO3D between two painted ones
+2026-12-24,training scenes,CPU,0.0178,0.0046,dgfx-models-uco3d-between-1224-082450: photos of uCO3D between two painted ones
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-082713: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0014,0.0008,dgfx-models-copy-uco3d-1224-082728: copy 5 of the 1300 wanted scenes

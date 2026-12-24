@@ -48,7 +48,8 @@ LOCKED_KINDS = (
 )
 OBJECTS = SCENES / "uco3d/objects.sqlite"
 LEFT_OUT_PIXELS = 190
-MACHINE = Machine(cores=1, memory_gib=1.5, max_containers=20)
+LARGEST_PATCH_DISTANCE = 6
+MACHINE = Machine(cores=1, memory_gib=1.5, max_containers=8)
 
 Box = tuple[int, int, int, int]
 
@@ -465,8 +466,30 @@ def find_painted_patch(photo: NDArray) -> Box | None:
     return None
 
 
-def draw_left_out(name: str, photo: NDArray, patch: Box) -> NDArray:
-    """Shows the photo with a frame around the patch, and the patch from close up."""
+def choose_left_out(patches: Sequence[Box | None]) -> dict[int, Box]:
+    """Returns the places of the photos to leave out, each with the nearest patch.
+
+    A patch stays for many photos in a row, and in some of them it has nearly the
+    colour of the object, so that nobody can find it there.
+    """
+    painted = {place: patch for place, patch in enumerate(patches) if patch}
+    # The patch may start one photo earlier and end one photo later.
+    left_out = {place + step for place in painted for step in (-1, 0, 1)}
+    for first, last in pairwise(painted):
+        if last - first <= LARGEST_PATCH_DISTANCE:
+            left_out.update(range(first, last))
+    return {
+        place: painted[min(painted, key=lambda other: abs(other - place))]
+        for place in range(len(patches))
+        if place in left_out
+    }
+
+
+def draw_left_out(name: str, photo: NDArray, patch: Box, is_painted: bool) -> NDArray:
+    """Shows the photo with a frame around the patch, and the patch from close up.
+
+    A grey frame is the place of the patch in the nearest photo that has one.
+    """
     left, top, patch_width, patch_height = patch
     margin = max(patch_width, patch_height) // 2
     close_up = photo[
@@ -476,7 +499,8 @@ def draw_left_out(name: str, photo: NDArray, patch: Box) -> NDArray:
     framed = photo.copy()
     corner = left + patch_width, top + patch_height
     thickness = max(photo.shape) // LEFT_OUT_PIXELS + 1
-    cv2.rectangle(framed, (left, top), corner, (0, 0, 255), thickness)
+    colour = (0, 0, 255) if is_painted else (160, 160, 160)
+    cv2.rectangle(framed, (left, top), corner, colour, thickness)
     tile = np.zeros((LEFT_OUT_PIXELS + 16, 2 * LEFT_OUT_PIXELS, 3), np.uint8)
     for start, picture in ((0, framed), (LEFT_OUT_PIXELS, close_up)):
         scale = LEFT_OUT_PIXELS / max(picture.shape[:2])
@@ -532,15 +556,26 @@ def write_object(name: str, writer: SceneWriter) -> SceneFacts:
         timestamps = [frame["frame_timestamp"] for frame in photo_frames]
         video = open_part("rgb_videos", part).read(f"{folder}/rgb_video.mp4")
         masks = open_part("mask_videos", part).read(f"{folder}/mask_video.mkv")
-        for frame, photo, mask in zip(
-            photo_frames,
-            read_frames(video, timestamps, "bgr24"),
-            read_frames(masks, timestamps, "gray"),
-            strict=True,
+        # The video is read twice, because later photos decide about earlier ones.
+        patches = [
+            find_painted_patch(photo)
+            for photo in read_frames(video, timestamps, "bgr24")
+        ]
+        near_patch = choose_left_out(patches)
+        for place, (frame, photo, mask) in enumerate(
+            zip(
+                photo_frames,
+                read_frames(video, timestamps, "bgr24"),
+                read_frames(masks, timestamps, "gray"),
+                strict=True,
+            )
         ):
             photo_name = get_photo_name(frame)
-            if patch := find_painted_patch(photo):
-                left_out.append(draw_left_out(photo_name, photo, patch))
+            if place in near_patch:
+                is_painted = patches[place] is not None
+                left_out.append(
+                    draw_left_out(photo_name, photo, near_patch[place], is_painted)
+                )
                 continue
             straighten = get_straight_lens(frame).straighten
             writer.write_photo(
@@ -555,7 +590,9 @@ def write_object(name: str, writer: SceneWriter) -> SceneFacts:
         notes.append("the source does not say which splats belong to the object")
     if left_out:
         save_left_out(name, left_out, len(left_out) + len(writer.cameras))
-        notes.append(f"{len(left_out)} photos with a painted patch are left out")
+        notes.append(
+            f"{len(left_out)} photos with a painted patch or next to one are left out"
+        )
     # The source turns every object upright: x_upright = scale * (x @ R + T), y is up.
     upright = np.frombuffer(scene["_alignment_R"], "<f4").reshape(3, 3)
     up_x, up_y, up_z = map(float, upright[:, 1])
@@ -611,7 +648,7 @@ def main(first: int | None) -> None:
     for group, count in sorted(counts.items()):
         print(f"{count:5} {', '.join(group)}")
     expected = {
-        scene.name: Expected(seconds=19, bytes=78e6)
+        scene.name: Expected(seconds=21, bytes=78e6)
         if scene.has_photos
         else Expected(seconds=4, bytes=59e6)
         for scene in objects
