@@ -2,7 +2,7 @@
 
 Read this first after a restart. There is one row per piece of work, in the order we do them. Update a row in the same PR as the work it describes.
 
-- State is `planned`, `in progress` or `done`. A model is `done` only when it meets every point in [GOAL.md](GOAL.md).
+- State is `planned`, `in progress`, `done`, or `parked` with the reason. A model is `done` only when it meets every point in [GOAL.md](GOAL.md).
 - Spent is the total that `uv run gpu-runs` prints for that piece of work.
 
 | Work | State | Next step | Spent (USD) |

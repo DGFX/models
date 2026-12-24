@@ -24,6 +24,8 @@ This repo is where we will train models for 3D work and build one web app to tes
 |---|---|
 | `shared/` | The Python package that all models will share. So far it has one command, which adds up the run log |
 | `web/` | The web app, in TypeScript and React |
+| `models/model-card-template.md` | The template for a model card |
+| `data/DATASETS.md` | The datasets our models may use, with source, licence and size, and the ones they may not use. The data itself never goes into git |
 | `gpu_runs.csv` | The run log: the estimated and the actual cost of every GPU run |
 | `context/DECISIONS.md` | What was decided and why |
 | `scripts/` | The command that sets up the tools of our own agents |
@@ -34,7 +36,6 @@ These do not exist yet. Each one is added together with its first real file.
 |---|---|
 | `models/<model>/` | One folder per model: `train.py`, `infer.py`, `evaluate.py` and `README.md`, which is the model card |
 | `research/<model>.md` | The research notes for that model |
-| `data/DATASETS.md` | The list of datasets with source, licence, size and the models that use them. The data itself never goes into git |
 
 `<model>` is the same name in both places, in lower case with underscores, for example `image_to_splat`.
 
