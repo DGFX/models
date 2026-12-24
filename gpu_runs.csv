@@ -15,3 +15,15 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,CPU,0.0190,0.0008,dgfx-models-check-files-and-cameras-1224-063733: the checks of the file and camera code
 2026-12-24,shared base,CPU,0.0053,0.0008,dgfx-models-check-containers-1224-064008: six inputs on two containers
 2026-12-24,shared base,CPU,0.0013,0.0024,dgfx-models-check-time-1224-064203: a run that never ends
+2026-12-24,shared base,T4,0.0116,0.0697,dgfx-models-check-gpu-image-1224-070605: builds the image with gsplat and draws one splat
+2026-12-24,shared base,T4,0.0116,,dgfx-models-check-gpu-image-1224-071727: builds the image with gsplat and draws one splat
+2026-12-24,shared base,CPU,0.0295,0.0122,dgfx-models-try-viewers-1224-074134: tries the converter and the web viewer on software graphics
+2026-12-24,shared base,T4,0.0254,0.0655,dgfx-models-try-renderer-1224-074257: draws cases with a hand-known answer with every setting
+2026-12-24,shared base,CPU,0.0295,0.0041,dgfx-models-try-viewers-1224-075002: tries the converter and the web viewer on software graphics
+2026-12-24,shared base,CPU,0.0295,,dgfx-models-try-viewers-1224-075253: tries the converter and the web viewer on software graphics
+2026-12-24,shared base,T4,0.0254,,dgfx-models-try-renderer-1224-075256: draws cases with a hand-known answer with every setting
+2026-12-24,shared base,CPU,0.0295,0.0157,dgfx-models-try-viewers-1224-075729: tries the converter and the web viewer on software graphics
+2026-12-24,shared base,T4,0.0254,0.0078,dgfx-models-try-renderer-1224-075939: draws cases with a hand-known answer with every setting
+2026-12-24,shared base,T4,0.0857,0.0279,dgfx-models-check-renderer-1224-080708: the checks of the renderer
+2026-12-24,shared base,T4,0.0857,0.0673,dgfx-models-check-renderer-1224-081611: the checks of the renderer
+2026-12-24,shared base,T4,0.0857,,dgfx-models-check-renderer-1224-082643: the checks of the renderer
