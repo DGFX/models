@@ -1,6 +1,6 @@
 import math
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from functools import partial
 
 import numpy as np
@@ -31,6 +31,16 @@ class SplatTensors:
     opacities: Tensor
     harmonics: Tensor
     trained_with: str = "classic"
+
+    def pick(self, rows: Tensor) -> "SplatTensors":
+        return replace(
+            self,
+            positions=self.positions[rows],
+            sizes=self.sizes[rows],
+            rotations=self.rotations[rows],
+            opacities=self.opacities[rows],
+            harmonics=self.harmonics[rows],
+        )
 
 
 @dataclass(frozen=True)
@@ -421,7 +431,7 @@ def seen_colours(splat: SplatTensors, to_camera: Tensor) -> Tensor:
     waves = spherical_harmonics(
         degree, splat.positions, to_camera[None], splat.harmonics
     )
-    return (waves[0] + 0.5).clamp(min=0)
+    return waves[0] + 0.5
 
 
 def seen_normals(splat: SplatTensors, eye: Tensor) -> Tensor:
@@ -443,7 +453,7 @@ def render(
     drawing = splat.trained_with if drawing == AS_TRAINED else drawing
     to_camera = world_to_camera(splat, camera)
     values = [
-        seen_colours(splat, to_camera),
+        seen_colours(splat, to_camera).clamp(min=0),
         (splat.positions @ to_camera[2, :3] + to_camera[2, 3])[:, None],
         seen_normals(splat, to_camera.new_tensor(camera.position)),
         *([] if features is None else [features]),

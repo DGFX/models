@@ -35,9 +35,9 @@ class Sightings:
         )
 
 
-def sphere_directions() -> torch.Tensor:
-    steps = torch.arange(DIRECTIONS, device="cuda")
-    heights = 1 - 2 * (steps + 0.5) / DIRECTIONS
+def sphere_directions(count: int = DIRECTIONS) -> torch.Tensor:
+    steps = torch.arange(count, device="cuda")
+    heights = 1 - 2 * (steps + 0.5) / count
     radius = (1 - heights**2).sqrt()
     angles = 2 * math.pi * steps * (math.sqrt(5) - 1) / 2
     return torch.stack([radius * angles.cos(), radius * angles.sin(), heights], -1)

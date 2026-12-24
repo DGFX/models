@@ -4,14 +4,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import torch
-from gsplat.cuda._wrapper import spherical_harmonics
 
+from shared.camera_picker.looks import camera_at, frame_of
 from shared.camera_picker.space import sorted_axes
-from shared.drawing import CardSplats, draw
+from shared.renderer import SplatTensors, render, seen_colours
 
-FACE_PIXELS = 128
-PLACES_AT_ONCE = 4
-FACE_TURNS = (
+SIDE_PIXELS = 128
+SIDE_TURNS = (
     ((0, 1, 0), (0, 0, 1), (1, 0, 0)),
     ((0, 0, 1), (0, 1, 0), (-1, 0, 0)),
     ((0, 0, 1), (1, 0, 0), (0, 1, 0)),
@@ -68,65 +67,46 @@ class Panoramas:
         )
 
 
-def face_turns() -> torch.Tensor:
-    return torch.tensor(FACE_TURNS, dtype=torch.float32, device="cuda")
+def side_turns() -> torch.Tensor:
+    return torch.tensor(SIDE_TURNS, dtype=torch.float32, device="cuda")
 
 
 def panorama_rays() -> Rays:
-    steps = (torch.arange(FACE_PIXELS, device="cuda") + 0.5) / FACE_PIXELS * 2 - 1
+    steps = (torch.arange(SIDE_PIXELS, device="cuda") + 0.5) / SIDE_PIXELS * 2 - 1
     down, across = torch.meshgrid(steps, steps, indexing="ij")
-    in_face = torch.stack([across, down, torch.ones_like(down)], -1).reshape(-1, 3)
-    stretch = in_face.norm(dim=-1)
-    towards = torch.einsum("fji,pj->fpi", face_turns(), in_face / stretch[:, None])
+    in_side = torch.stack([across, down, torch.ones_like(down)], -1).reshape(-1, 3)
+    stretch = in_side.norm(dim=-1)
+    towards = torch.einsum("sji,pj->spi", side_turns(), in_side / stretch[:, None])
     return Rays(
         towards.reshape(-1, 3),
         stretch.repeat(6),
-        ((2 / FACE_PIXELS) ** 2 / stretch**3).repeat(6),
+        ((2 / SIDE_PIXELS) ** 2 / stretch**3).repeat(6),
     )
 
 
-def face_poses(places: torch.Tensor) -> torch.Tensor:
-    turns = face_turns()
-    poses = torch.eye(4, device="cuda").repeat(len(places), 6, 1, 1)
-    poses[..., :3, :3] = turns
-    poses[..., :3, 3] = -torch.einsum("fij,pj->pfi", turns, places)
-    return poses.flatten(0, 1)
-
-
-def wrong_colours(splats: CardSplats, place: torch.Tensor) -> torch.Tensor:
-    bands = round(splats.harmonics.shape[1] ** 0.5) - 1
+def wrong_colours(splats: SplatTensors, place: torch.Tensor) -> torch.Tensor:
     pose = torch.eye(4, device="cuda")
     pose[:3, 3] = -place
-    colours = spherical_harmonics(
-        bands, splats.positions, pose[None], splats.harmonics
-    )[0]
-    colours = colours + 0.5
+    colours = seen_colours(splats, pose)
     return (colours - colours.clamp(0, 1)).abs().sum(-1)
 
 
-def look_around(splats: CardSplats, places: torch.Tensor, rays: Rays) -> Panoramas:
-    half = FACE_PIXELS / 2
-    lens = torch.tensor([[half, 0, half], [0, half, half], [0, 0, 1]], device="cuda")
+def look_around(splats: SplatTensors, places: torch.Tensor, rays: Rays) -> Panoramas:
+    frame = frame_of((SIDE_PIXELS, SIDE_PIXELS), 90)
     sizes = sorted_axes(splats)[1][:, :2].prod(1).sqrt()
-    parts = []
-    for part in places.split(PLACES_AT_ONCE):
-        signs = []
-        for place in part:
-            distance = (splats.positions - place).norm(dim=1).clamp(min=1e-6)
-            signs += [wrong_colours(splats, place), sizes / distance]
-        drawing = draw(
-            splats,
-            face_poses(part),
-            lens.expand(6 * len(part), 3, 3),
-            FACE_PIXELS,
-            FACE_PIXELS,
-            torch.stack(signs, 1),
-        )
-        opacity = drawing.opacity.reshape(len(part), -1)
-        drawn = drawing.colours.reshape(len(part), -1, len(part), 2)
-        own = drawn[torch.arange(len(part)), :, torch.arange(len(part))]
-        distance = drawing.depth.reshape(len(part), -1) * rays.stretch
-        blur = own[..., 1] / opacity.clamp(min=1e-6)
-        parts.append((distance, opacity, own[..., 0], blur))
-    columns = [torch.cat(column) for column in zip(*parts, strict=True)]
-    return Panoramas(places, *columns)
+    seen = torch.zeros((len(places), 6, SIDE_PIXELS, SIDE_PIXELS, 4), device="cuda")
+    for place, sides in zip(places, seen, strict=True):
+        distance = (splats.positions - place).norm(dim=1).clamp(min=1e-6)
+        signs = torch.stack([wrong_colours(splats, place), sizes / distance], 1)
+        for turn, side in zip(side_turns(), sides, strict=True):
+            view = render(splats, camera_at(frame, place, turn), features=signs)
+            side[..., 0], side[..., 1] = view.depth, view.alpha
+            side[..., 2:] = view.features
+    depth, opacity, wrong_colour, blur = seen.reshape(len(places), -1, 4).unbind(-1)
+    return Panoramas(
+        places,
+        depth * rays.stretch,
+        opacity,
+        wrong_colour,
+        blur / opacity.clamp(min=1e-6),
+    )

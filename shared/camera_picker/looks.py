@@ -3,11 +3,10 @@
 import math
 from dataclasses import dataclass
 
+import numpy as np
 import torch
 
-from shared.camera_picker.panorama import Rays
 from shared.cameras import Camera
-from shared.drawing import camera_tensors
 
 
 @dataclass(frozen=True)
@@ -16,27 +15,34 @@ class Frame:
 
     width: int
     height: int
-    lens: torch.Tensor
-
-    @property
-    def focal(self) -> float:
-        return self.lens[0, 0].item()
+    focal: tuple[float, float]
+    centre: tuple[float, float]
 
     @property
     def half_view(self) -> float:
         """Half of the smaller field of view, in radians."""
-        return math.atan(min(self.width, self.height) / 2 / self.focal)
+        across, down = self.width / self.focal[0], self.height / self.focal[1]
+        return math.atan(min(across, down) / 2)
 
 
 def frame_of(size: tuple[int, int], field_of_view: float) -> Frame:
     width, height = size
     focal = width / 2 / math.tan(math.radians(field_of_view) / 2)
-    lens = [[focal, 0, width / 2], [0, focal, height / 2], [0, 0, 1]]
-    return Frame(width, height, torch.tensor(lens, device="cuda"))
+    return Frame(width, height, (focal, focal), (width / 2, height / 2))
 
 
 def frame_of_camera(camera: Camera) -> Frame:
-    return Frame(camera.width, camera.height, camera_tensors([camera])[1][0])
+    return Frame(camera.width, camera.height, camera.focal, camera.centre)
+
+
+def camera_at(
+    frame: Frame, place: torch.Tensor, turn: torch.Tensor, name: str = ""
+) -> Camera:
+    left, _, right = np.linalg.svd(turn.cpu().double().numpy())
+    pose = np.eye(4)
+    pose[:3, :3] = left @ right
+    pose[:3, 3] = -pose[:3, :3] @ place.cpu().double().numpy()
+    return Camera(name, frame.width, frame.height, frame.focal, frame.centre, pose)
 
 
 def turns_towards(forward: torch.Tensor, up: torch.Tensor) -> torch.Tensor:
@@ -54,22 +60,3 @@ def upright_directions(
     north = torch.linalg.cross(up, east)
     level = yaws.cos()[..., None] * east + yaws.sin()[..., None] * north
     return pitches.cos()[..., None] * level + pitches.sin()[..., None] * up
-
-
-def poses_at(places: torch.Tensor, turns: torch.Tensor) -> torch.Tensor:
-    poses = torch.eye(4, device=places.device).repeat(*turns.shape[:-2], 1, 1)
-    poses[..., :3, :3] = turns
-    poses[..., :3, 3] = -(turns @ places[..., None])[..., 0]
-    return poses
-
-
-def picture_shares(rays: Rays, turns: torch.Tensor, frame: Frame) -> torch.Tensor:
-    """The share of the picture that each ray of a panorama fills."""
-    towards = torch.einsum("...ij,rj->...ri", turns, rays.towards)
-    ahead = towards[..., 2].clamp(min=1e-6)
-    across = towards[..., 0] / ahead * frame.lens[0, 0] + frame.lens[0, 2]
-    down = towards[..., 1] / ahead * frame.lens[1, 1] + frame.lens[1, 2]
-    inside = (towards[..., 2] > 0) & (across >= 0) & (across < frame.width)
-    inside = inside & (down >= 0) & (down < frame.height)
-    pixels = rays.solid_angle / ahead**3 * frame.lens[0, 0] * frame.lens[1, 1]
-    return torch.where(inside, pixels / (frame.width * frame.height), 0)

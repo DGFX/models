@@ -11,12 +11,7 @@ from shared.camera_picker.coverage import (
     Sightings,
     sphere_directions,
 )
-from shared.camera_picker.looks import (
-    Frame,
-    picture_shares,
-    turns_towards,
-    upright_directions,
-)
+from shared.camera_picker.looks import Frame, turns_towards, upright_directions
 from shared.camera_picker.panorama import Panoramas, Rays
 from shared.camera_picker.space import Surface
 
@@ -84,6 +79,18 @@ def looks_at(
 ) -> torch.Tensor:
     towards = torch.nn.functional.normalize(aims - places, dim=1)
     return turns_towards(towards, up)[:, None]
+
+
+def picture_shares(rays: Rays, turns: torch.Tensor, frame: Frame) -> torch.Tensor:
+    """The share of the picture that each ray of a panorama fills."""
+    towards = torch.einsum("...ij,rj->...ri", turns, rays.towards)
+    ahead = towards[..., 2].clamp(min=1e-6)
+    across = towards[..., 0] / ahead * frame.focal[0] + frame.centre[0]
+    down = towards[..., 1] / ahead * frame.focal[1] + frame.centre[1]
+    inside = (towards[..., 2] > 0) & (across >= 0) & (across < frame.width)
+    inside = inside & (down >= 0) & (down < frame.height)
+    pixels = rays.solid_angle / ahead**3 * frame.focal[0] * frame.focal[1]
+    return torch.where(inside, pixels / (frame.width * frame.height), 0)
 
 
 def bad_shares(

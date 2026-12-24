@@ -5,9 +5,10 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
+from gsplat.utils import normalized_quat_to_rotmat
 from scipy import ndimage
 
-from shared.drawing import CardSplats
+from shared.renderer import SplatTensors
 
 SPACE_CELLS = 2**24
 BLOCKED_FROM = 0.15
@@ -75,36 +76,12 @@ class Surface:
         return torch.where((cells >= 0) & self.solid.flatten()[cells], cells, -1)
 
 
-def turn_matrices(rotations: torch.Tensor) -> torch.Tensor:
-    w, x, y, z = rotations.unbind(-1)
-    rows = [
-        1 - 2 * (y * y + z * z),
-        2 * (x * y - w * z),
-        2 * (x * z + w * y),
-        2 * (x * y + w * z),
-        1 - 2 * (x * x + z * z),
-        2 * (y * z - w * x),
-        2 * (x * z - w * y),
-        2 * (y * z + w * x),
-        1 - 2 * (x * x + y * y),
-    ]
-    return torch.stack(rows, -1).unflatten(-1, (3, 3))
-
-
-def sorted_axes(splats: CardSplats) -> tuple[torch.Tensor, torch.Tensor]:
+def sorted_axes(splats: SplatTensors) -> tuple[torch.Tensor, torch.Tensor]:
     """The three axes of each splat as rows and their sizes, the longest first."""
     sizes, order = splats.sizes.sort(dim=-1, descending=True)
-    axes = turn_matrices(splats.rotations).transpose(1, 2)
+    turns = torch.nn.functional.normalize(splats.rotations, dim=1)
+    axes = normalized_quat_to_rotmat(turns).transpose(1, 2)
     return axes.gather(1, order[..., None].expand(-1, -1, 3)), sizes
-
-
-def usable_rows(splats: CardSplats) -> torch.Tensor:
-    """The splats without broken numbers that are not fully see-through."""
-    values = torch.cat(
-        [splats.positions, splats.rotations, splats.sizes, splats.opacities[:, None]], 1
-    )
-    usable = values.isfinite().all(1) & (splats.opacities > 1 / 255)
-    return usable.nonzero()[:, 0]
 
 
 def grid_of(low: torch.Tensor, high: torch.Tensor, cell: float, most: int) -> Grid:
@@ -115,7 +92,7 @@ def grid_of(low: torch.Tensor, high: torch.Tensor, cell: float, most: int) -> Gr
 
 
 def fill(
-    splats: CardSplats, grid: Grid, worth: torch.Tensor | None = None
+    splats: SplatTensors, grid: Grid, worth: torch.Tensor | None = None
 ) -> torch.Tensor:
     """How often a ray through a cell is stopped, summed over the splats in it."""
     axes, sizes = sorted_axes(splats)
@@ -129,7 +106,7 @@ def fill(
     ends = counts.cumsum(0)
     parts = torch.arange(0, int(ends[-1]) + SAMPLES_AT_ONCE, SAMPLES_AT_ONCE)
     borders = torch.searchsorted(ends, parts.to(ends.device), right=True).tolist()
-    for first, last in zip(borders, [*borders[1:], len(splats)], strict=True):
+    for first, last in zip(borders, [*borders[1:], len(sizes)], strict=True):
         if first == last:
             continue
         rows = torch.arange(first, last, device="cuda")
@@ -169,7 +146,7 @@ def grown(cells: torch.Tensor, steps: int) -> torch.Tensor:
 
 
 def space_of(
-    splats: CardSplats, low: torch.Tensor, high: torch.Tensor, reach: float
+    splats: SplatTensors, low: torch.Tensor, high: torch.Tensor, reach: float
 ) -> Space:
     grid = grid_of(low, high, 0, SPACE_CELLS)
     filled = fill(splats, grid)
@@ -179,7 +156,7 @@ def space_of(
 
 
 def surface_of(
-    splats: CardSplats, grid: Grid, worth: torch.Tensor | None = None
+    splats: SplatTensors, grid: Grid, worth: torch.Tensor | None = None
 ) -> Surface:
     filled = fill(splats, grid)
     solid = without_loose_groups(filled >= SOLID_FROM)
