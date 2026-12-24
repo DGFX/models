@@ -6,7 +6,7 @@
     "dev": "vite web",
     "lint": "biome check --error-on-warnings && uv run ruff check && uv run ruff format --check",
     "typecheck": "tsc -p web && uv run ty check",
-    "test": "uv run gpu-runs && uv run python -m server.pages && vite build web"
+    "test": "uv run gpu-runs && uv run check-scene-list && uv run python -m server.pages && vite build web"
   },
   "dependencies": {
     "@playcanvas/splat-transform": "3.13.1",

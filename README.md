@@ -2,7 +2,7 @@
 
 This repo is where we will train models for 3D work and build one web app to test them. Most of the planned models work on Gaussian splats, which are 3D scenes made of many small soft blobs of colour.
 
-**Real state: the setup and a part of the shared code exist. Work on the first models has started and none is trained.** The web app runs one public tool on the compressor page, and says that it is not our model.
+**Real state: the setup, the training data and a part of the shared code exist. Work on the first models has started and none is trained.** The web app runs one public tool on the compressor page, and says that it is not our model.
 
 ## Planned models
 
@@ -36,6 +36,9 @@ The last three are for Sorcery. Most models share two networks, the splat reader
 | `research/<model>.md` | The research notes for that model, and pictures in a folder of the same name. So far [fill and repair](research/fill_and_repair.md) |
 | `data/DATASETS.md` | The datasets our models may use, with source, licence and size, and the ones they may not use. The data itself never goes into git |
 | `data/test-scenes.json` | The 15 test scenes that all models are measured on: source, licence, photos and checksums. The scenes are on a Modal volume and are never used for training |
+| `data/scenes.csv` | Every training scene with its source, licence, kind, place and split. Training code accepts only scenes from this list |
+| `data/*.py` | The commands that copy the training scenes to a Modal volume, check them and keep the list up to date |
+| `docs/training-scenes.md` | What the training scenes look like, how many there are and how to add a source |
 | `gpu_runs.csv` | The run log: the expected and the actual cost of every run on Modal |
 | `context/DECISIONS.md` | What was decided and why |
 | `scripts/` | The command that sets up the tools of our own agents |
