@@ -50,7 +50,8 @@ def standard(values: Tensor) -> Tensor:
 
 def stand_in_truth(splats: Splats, cameras: Tensor) -> Truth:
     position, count = splats.position, len(splats)
-    area = splats.log_size[:, :2].sum(1).exp()
+    size = splats.log_size.exp()
+    faces = (size.prod(1, keepdim=True) / size).square()
     weights = position.new_zeros(count, DIRECTIONS)
     nearest = position.new_full((count,), torch.inf)
     towards_nearest = torch.zeros_like(position)
@@ -58,8 +59,11 @@ def stand_in_truth(splats: Splats, cameras: Tensor) -> Truth:
         towards = camera - position
         distance = towards.norm(dim=1).clamp(min=1)
         towards = F.normalize(towards)
-        facing = (towards * splats.short_axis).sum(1).abs()
-        weight = splats.opacity * area * facing / distance.square()
+        along = (towards * splats.long_axis).sum(1).square()
+        across = (towards * splats.short_axis).sum(1).square()
+        view = torch.stack([along, (1 - along - across).clamp(min=0), across], 1)
+        shadow = (faces * view).sum(1).sqrt()
+        weight = splats.opacity * shadow / distance.square()
         weights.scatter_add_(1, direction_bin(towards)[:, None], weight[:, None])
         closer = distance < nearest
         nearest = torch.where(closer, distance, nearest)
