@@ -8,6 +8,7 @@ export type NumberSetting = SettingBase & {
   min: number;
   max: number;
   step: number;
+  share_of_splats?: number;
 };
 export type ChoiceSetting = SettingBase & {
   type: "choice";
