@@ -407,10 +407,14 @@ def difference_line(name: str, differences: Mapping[str, Any]) -> str:
     return f"Ours minus {name}, mean and range over scenes: {', '.join(parts)}."
 
 
+def amount(count: int, thing: str) -> str:
+    return f"{count} {thing}" if count == 1 else f"{count} {thing}s"
+
+
 def counted_line(counted: Mapping[str, Any]) -> str:
     metrics_by_sample: dict[str, list[str]] = defaultdict(list)
     for metric, numbers in counted.items():
-        sample = f"{numbers['views']} views of {numbers['scenes']} scenes"
+        sample = f"{amount(numbers['views'], 'view')} of {amount(numbers['scenes'], 'scene')}"
         metrics_by_sample[sample].append(METRICS[metric][0])
     parts = [
         f"{', '.join(names)}: {sample}" for sample, names in metrics_by_sample.items()
@@ -428,7 +432,8 @@ def model_card_table(result: Mapping[str, Any]) -> str:
             *group_table(methods, group),
             "",
             (
-                f"Test set: {group['scenes']} scenes, {group['views']} views, "
+                f"Test set: {amount(group['scenes'], 'scene')}, "
+                f"{amount(group['views'], 'view')}, "
                 f"{group['views_without_truth']} of them without a truth. "
                 f"Held out: {result['held_out']}."
             ),

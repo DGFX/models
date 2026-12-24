@@ -201,7 +201,7 @@ def draw_sheets(
             number = start // VIEWS_PER_SHEET + 1
             sheets[f"sheet-{distance}-{number}.jpg"] = draw_sheet(
                 f"Views {place} the input, "
-                f"{'worst first' if number == 1 else 'worst of the other scenes'}. "
+                f"{'worst first' if number == 1 else 'the worst of each other scene, then more'}. "
                 f"{evaluation.credit}",
                 columns,
                 [

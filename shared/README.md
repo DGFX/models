@@ -196,7 +196,7 @@ evaluation = Evaluation(
 | `truth` | the held-out photo. `None` on purpose if there is none. The view then counts only for the agreement |
 | `pictures` | one picture per method, 8 bits per colour, in the size of the truth, without see-through pixels. `None` if the method made none, which counts as a failure |
 | `depths` | optional, for the agreement: a `.npy` file with one number per pixel, the distance along the z axis of the camera in the units of the cameras. 0 or not a number means unknown |
-| `camera` | a `Camera` in the size of the picture, needed for the agreement. Use `camera.resized` if the pictures are smaller than the photos |
+| `camera` | a `Camera` in the size of the picture, needed for the agreement. Use `camera.resized` if the pictures are smaller than the photos. The cameras of `open_test_scene` already have the size of the photos |
 | `input` | optional: the photo that the model got, shown on the sheets |
 | `mask` | optional: a grey picture in the size of the truth, white where the model had to work |
 | `splat` | optional: the name of the splat that was drawn. Needed only if a scene has several, for example one per input photo, because views of different splats are not compared with each other |
@@ -205,7 +205,7 @@ evaluation = Evaluation(
 
 - `result.json`: every number per view, per scene and over all scenes, the sample size of each number, the failures with their reasons, the drawing settings, the versions and what each number means.
 - `table.md`: the tables for the model card, with the sample size, the difference to each other method and its range over the scenes, the failures and the three worst views. You write what went wrong in them.
-- `sheet-near-1.jpg`, `sheet-far-1.jpg` and so on: input, ours, baseline and truth, 1,600 pixels wide and under 300 KB. The first sheet shows the three worst views of ours. The next ones show the worst view of every other scene. A line shows the edge of the mask in every picture but the input, which may come from another camera. Pictures of the scenes flowers and treehill never go into git.
+- `sheet-near-1.jpg`, `sheet-far-1.jpg` and so on: input, ours, baseline and truth, 1,600 pixels wide and under 300 KB. The first sheet shows the three worst views of ours. The next ones show the worst view of every other scene, and more views if there are few scenes. A line shows the edge of the mask in every picture but the input, which may come from another camera. Pictures of the scenes flowers and treehill never go into git.
 
 ### How to read the numbers
 
@@ -225,5 +225,5 @@ Each command compares our code with something from outside and prints one line p
 | `uv run check-cameras` | camera files of two real scenes, written by COLMAP and Nerfstudio | here |
 | `uv run check-on-modal` | the same two checks, and COLMAP itself reading our files | Modal, less than 0.02 USD |
 | `uv run check-test-scenes` | the committed checksums of all test scenes, the held-out photos that the sources name, a scene damaged on purpose, training code that asks for a test scene | Modal, less than 0.02 USD |
-| `uv run check-evaluation` | torchmetrics as gsplat uses it, scikit-image, answers known by hand, and the whole command on real photos | Modal, less than COST USD |
+| `uv run check-evaluation` | torchmetrics as gsplat uses it, scikit-image, answers known by hand, and the whole command on real photos | Modal, less than 0.05 USD |
 | `uv run check-jobs` | a run that dies, a run that never ends, runs above the limits | Modal, less than 0.01 USD |
