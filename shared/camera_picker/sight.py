@@ -59,6 +59,11 @@ def bad_rays(panoramas: Panoramas) -> torch.Tensor:
     return see_through | wrong | (panoramas.blur > BLURRED)
 
 
+def bad_around(panoramas: Panoramas, rays: Rays) -> torch.Tensor:
+    """How much of everything around each place is bad."""
+    return bad_rays(panoramas).float() @ rays.solid_angle / (4 * math.pi)
+
+
 def clear_rays(panoramas: Panoramas) -> torch.Tensor:
     return (panoramas.opacity >= SEE_THROUGH[1]) & ~bad_rays(panoramas)
 

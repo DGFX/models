@@ -15,7 +15,7 @@ from shared.camera_picker.looks import (
     upright_directions,
 )
 from shared.camera_picker.panorama import Panoramas, Rays
-from shared.camera_picker.sight import bad_rays, bad_shares
+from shared.camera_picker.sight import bad_around, bad_shares
 from shared.drawing import CardSplats, draw
 
 SIZE = (320, 320)
@@ -25,11 +25,16 @@ AGREE = math.cos(math.radians(10))
 YAWS = 8
 FIRST_VIEWS = 4
 LAST_VIEWS = 24
+VIEWS_AT_ONCE = 28
 
 
 @dataclass(frozen=True)
 class Up:
-    """`certainty` is the share of the test pictures that agree with the direction."""
+    """`certainty` is the share of the evidence that speaks for the direction.
+
+    Half of the evidence comes from pictures taken upside down. So 0.5 or less means
+    that the opposite direction is just as likely.
+    """
 
     direction: torch.Tensor
     certainty: float
@@ -40,7 +45,10 @@ class Views:
     places: torch.Tensor
     turns: torch.Tensor
 
-    def __getitem__(self, rows: torch.Tensor) -> "Views":
+    def __len__(self) -> int:
+        return len(self.places)
+
+    def __getitem__(self, rows: torch.Tensor | slice) -> "Views":
         return Views(self.places[rows], self.turns[rows])
 
 
@@ -53,8 +61,8 @@ def guesses() -> torch.Tensor:
 
 class UpFinder:
     def __init__(self, splats: CardSplats, panoramas: Panoramas, rays: Rays) -> None:
-        bad = bad_rays(panoramas).float() @ rays.solid_angle
-        self.panoramas = panoramas[bad.argsort(stable=True)[:LAST_VIEWS]]
+        cleanest = bad_around(panoramas, rays).argsort(stable=True)
+        self.panoramas = panoramas[cleanest[:LAST_VIEWS]]
         self.splats = splats
         self.rays = rays
         self.frame = frame_of(SIZE, FIELD_OF_VIEW)
@@ -75,7 +83,7 @@ class UpFinder:
         self, views: Views, *, together: bool = False
     ) -> tuple[torch.Tensor, torch.Tensor]:
         """The up direction that each picture shows and how much weight it deserves."""
-        lenses = self.frame.lens.expand(len(views.turns), 3, 3)
+        lenses = self.frame.lens.expand(len(views), 3, 3)
         poses = poses_at(views.places, views.turns)
         pictures = draw(self.splats, poses, lenses, *SIZE).colours.clamp(0, 1)
         result = self.network.calibrate(
@@ -99,18 +107,29 @@ def mean_direction(directions: torch.Tensor) -> torch.Tensor:
 
 
 def find_up(splats: CardSplats, panoramas: Panoramas, rays: Rays) -> Up:
-    """Tries 14 guesses, keeps what the pictures agree on and measures it again."""
+    """Finds the axis with 14 guesses, then tries both ends of it with more pictures.
+
+    A room upside down still looks like a room. But the network is less sure of it.
+    """
     finder = UpFinder(splats, panoramas, rays)
     tries = [finder.views(guess, FIRST_VIEWS) for guess in guesses()]
-    directions, weights = finder.ask(
-        Views(
-            torch.cat([views.places for views in tries]),
-            torch.cat([views.turns for views in tries]),
-        )
+    first = Views(
+        torch.cat([views.places for views in tries]),
+        torch.cat([views.turns for views in tries]),
     )
-    first = mean_direction(directions[strongest_group(directions, weights)])
-    views = finder.views(first, LAST_VIEWS)
-    directions, weights = finder.ask(views)
-    agreeing = strongest_group(directions, weights)
-    joint, _ = finder.ask(views[agreeing], together=True)
-    return Up(mean_direction(joint), agreeing.float().mean().item())
+    parts = [
+        finder.ask(first[start : start + VIEWS_AT_ONCE])
+        for start in range(0, len(first), VIEWS_AT_ONCE)
+    ]
+    directions, weights = map(torch.cat, zip(*parts, strict=True))
+    axis = mean_direction(directions[strongest_group(directions, weights)])
+    ends = []
+    for end in (axis, -axis):
+        views = finder.views(end, LAST_VIEWS)
+        directions, weights = finder.ask(views)
+        agreeing = strongest_group(directions, weights)
+        ends.append((weights[agreeing].sum().item(), weights.sum(), views[agreeing]))
+    speaks_for, _, views = max(ends, key=lambda end: end[0])
+    everything = sum(weight.item() for _, weight, _ in ends)
+    joint, _ = finder.ask(views, together=True)
+    return Up(mean_direction(joint), speaks_for / everything)

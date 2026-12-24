@@ -1,15 +1,24 @@
-"""Measures the depth of our folder on splats whose depth we know exactly."""
+"""Measures the depth and the normals of our folder on splats that we built ourselves."""
 
 import modal
 import numpy as np
 
 from models.splat_to_dataset.image import picker_image
-from models.splat_to_dataset.known_shapes import Ball, Sheet, splat_of, true_depth
+from models.splat_to_dataset.known_shapes import (
+    Ball,
+    Shape,
+    Sheet,
+    depths_of,
+    shape_at,
+    splat_of,
+)
+from shared.checks import Checks
 from shared.modal_jobs import Job, paid, run_job
 
 SIZE = (1024, 768)
 FIELD_OF_VIEW = 60
 EDGE = 0.03
+MID_AIR = 0.05
 GREY, RED, GREEN, BLUE = (
     (0.6, 0.6, 0.6),
     (0.8, 0.2, 0.2),
@@ -17,7 +26,8 @@ GREY, RED, GREEN, BLUE = (
     (0.2, 0.3, 0.8),
 )
 WALL = Sheet((0, 0, 5), (4, 0, 0), (0, 3, 0), GREY, spacing=0.02)
-SCENES = {
+FLOOR = Sheet((0, 1.2, 5), (3, 0, 0), (0, 0, 3), GREEN, spacing=0.05)
+SCENES: dict[str, tuple[Shape, ...]] = {
     "three planes one behind the other": (
         Sheet((-0.6, 0, 2), (0.4, 0, 0), (0, 0.6, 0), RED),
         Sheet((0, 0, 3), (0.8, 0, 0), (0, 1, 0), GREEN),
@@ -39,9 +49,7 @@ SCENES = {
         ),
         Sheet((0, 0, 3), (3, 0, 0), (0, 2, 0), GREY),
     ),
-    "a slanted floor of large splats": (
-        Sheet((0, 0.7, 4), (3, 0, 0), (0, 0.5, 3), GREEN, spacing=0.05),
-    ),
+    "a floor of large splats": (FLOOR, WALL),
 }
 
 app = modal.App()
@@ -49,7 +57,7 @@ app = modal.App()
 with picker_image.imports():
     import torch
 
-    from models.splat_to_dataset.depth import look_through
+    from models.splat_to_dataset.depth import FIRST, HALF, look_through
     from shared.camera_picker.looks import frame_of
     from shared.drawing import to_card
 
@@ -66,36 +74,51 @@ def rays_of(focal: float) -> np.ndarray:
     )
 
 
+def degrees_off(
+    shapes: tuple[Shape, ...], rays: np.ndarray, numbers: np.ndarray, ours: np.ndarray
+) -> np.ndarray:
+    depth = np.take_along_axis(depths_of(shapes, rays), numbers, -1)
+    truth = np.stack([shape.normals(rays * depth) for shape in shapes], -2)
+    truth = np.take_along_axis(truth, numbers[..., None], -2)[..., 0, :]
+    truth = truth * -np.sign((truth * rays).sum(-1, keepdims=True))
+    return np.degrees(np.arccos((truth * ours).sum(-1).clip(-1, 1)))
+
+
+def measure_scene(shapes: tuple[Shape, ...]) -> dict[str, float]:
+    frame = frame_of(SIZE, FIELD_OF_VIEW)
+    layers = look_through(
+        to_card(splat_of(shapes)), torch.eye(4, device="cuda"), frame.lens, SIZE
+    )
+    rays = rays_of(frame.focal)
+    truth, wider, narrower = (
+        depths_of(shapes, rays, grown) for grown in (0, EDGE, -EDGE)
+    )
+    clear = (np.isfinite(wider) == np.isfinite(narrower)).all(-1)
+    clear &= np.isfinite(truth).any(-1)
+    solid, kept = layers.solid.cpu().numpy(), layers.one_surface.cpu().numpy()
+    result = {
+        "away from edges": clear.mean(),
+        "kept": (kept & solid).sum() / solid.sum(),
+    }
+    for name, share in (("first", FIRST), ("median", HALF), ("expected", HALF)):
+        depth = getattr(layers, name).cpu().numpy()
+        right = np.take_along_axis(truth, shape_at(shapes, truth, share), -1)[..., 0]
+        errors = np.abs(depth[clear] / right[clear] - 1)
+        result[f"{name} error"] = np.quantile(errors, 0.99)
+        nearest = np.abs(depth[..., None] / wider - 1).min(-1)
+        result[f"{name} in mid-air"] = (nearest[solid] > MID_AIR).mean()
+        if name == "median":
+            result["kept in mid-air"] = (nearest[kept] > MID_AIR).mean()
+    middle = shape_at(shapes, truth, HALF)
+    off = degrees_off(shapes, rays, middle, layers.normals.cpu().numpy())
+    result["normals"] = np.quantile(off[clear & kept], 0.99)
+    return {name: float(value) for name, value in result.items()}
+
+
 @app.function(image=picker_image)
 @paid
-def measure() -> list[str]:
-    frame = frame_of(SIZE, FIELD_OF_VIEW)
-    rays = rays_of(frame.focal)
-    lines = []
-    for name, shapes in SCENES.items():
-        layers = look_through(
-            to_card(splat_of(shapes)), torch.eye(4, device="cuda"), frame.lens, SIZE
-        )
-        truth = true_depth(shapes, rays)
-        near_edge = np.zeros(truth.shape, bool)
-        for grown in (-EDGE, EDGE):
-            near_edge |= np.abs(true_depth(shapes, rays, grown) - truth) > EDGE
-        safe = layers.one_surface.cpu().numpy()
-        for what, chosen in (
-            ("away from edges", ~near_edge),
-            ("near edges", near_edge),
-            ("marked safe", safe),
-        ):
-            chosen = chosen & np.isfinite(truth)
-            for depth_name in ("median", "expected"):
-                depth = getattr(layers, depth_name).cpu().numpy()
-                errors = np.abs(depth - truth)[chosen] / truth[chosen]
-                lines.append(
-                    f"{name} | {what} | {depth_name} | {chosen.mean():.1%} | "
-                    f"{np.median(errors):.3%} | {np.quantile(errors, 0.99):.2%} | "
-                    f"{np.mean(errors > 0.05):.2%}"
-                )
-    return lines
+def measure() -> dict[str, dict[str, float]]:
+    return {name: measure_scene(shapes) for name, shapes in SCENES.items()}
 
 
 def main() -> None:
@@ -107,9 +130,24 @@ def main() -> None:
         expected_minutes=1,
         max_minutes=5,
     )
-    [lines] = run_job(job, measure, [()])
-    print("scene | pixels | depth | share | median error | 99% below | over 5% off")
-    print("\n".join(lines))
+    [results] = run_job(job, measure, [()])
+    columns = list(next(iter(results.values())))
+    print(" | ".join(["scene", *columns]))
+    for scene, result in results.items():
+        cells = [f"{result[column]:.2%}" for column in columns[:-1]]
+        print(" | ".join([scene, *cells, f"{result['normals']:.1f} degrees"]))
+    checks = Checks()
+    for scene, result in results.items():
+        for name in ("first", "median"):
+            checks.expect(
+                result[f"{name} error"] < 0.05,
+                f"{scene}: the {name} depth is right for 99% of the pixels",
+            )
+        checks.expect(
+            result["kept in mid-air"] < 0.005,
+            f"{scene}: the depth that we keep lies on a surface",
+        )
+    checks.finish()
 
 
 if __name__ == "__main__":

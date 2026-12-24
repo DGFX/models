@@ -57,3 +57,9 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,T4,0.0303,0.0254,dgfx-models-evaluate-1224-075700: measures 48 pictures
 2026-12-24,shared base,CPU,0.0428,0.0047,"dgfx-models-check-evaluation-1224-080323: metrics against outside truth, and a stand-in for a model on real photos"
 2026-12-24,shared base,T4,0.0303,0.0121,dgfx-models-evaluate-1224-080414: measures 48 pictures
+2026-12-24,splat to dataset,T4,0.0238,0.0326,"dgfx-models-splat-dev-1224-083113: camera picker on one place, with the whole surroundings judged"
+2026-12-24,splat to dataset,T4,0.0116,0.0058,dgfx-models-prove-depth-1224-083115: measures our depth on splats whose depth is known exactly
+2026-12-24,splat to dataset,CPU,0.0011,0.0000,dgfx-models-read-sources-1224-083152: reads the kinds and splits of the objects on the shared volume
+2026-12-24,splat to dataset,T4,0.0116,0.0015,dgfx-models-prove-depth-1224-083242: measures our depth on splats whose depth is known exactly
+2026-12-24,splat to dataset,L4,0.0294,0.0485,dgfx-models-splat-dev-1224-083532: tells up from down on seven places and four objects
+2026-12-24,splat to dataset,T4,0.0116,0.0024,dgfx-models-prove-depth-1224-083657: measures our depth on splats whose depth is known exactly

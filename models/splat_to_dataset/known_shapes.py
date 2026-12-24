@@ -22,6 +22,8 @@ class Shape(Protocol):
 
     def depth(self, rays: np.ndarray, grown: float) -> np.ndarray: ...
 
+    def normals(self, points: np.ndarray) -> np.ndarray: ...
+
 
 @dataclass(frozen=True)
 class Sheet:
@@ -35,17 +37,13 @@ class Sheet:
     spacing: float = SPACING
 
     def discs(self) -> tuple[np.ndarray, np.ndarray]:
-        sides = [np.asarray(side) for side in (self.across, self.down)]
         steps = []
-        for side in sides:
-            length = np.linalg.norm(side)
-            count = round(2 * length / self.spacing)
+        for side in (np.asarray(self.across), np.asarray(self.down)):
+            count = round(2 * np.linalg.norm(side) / self.spacing)
             steps.append(((np.arange(count) + 0.5) / count * 2 - 1)[:, None] * side)
         points = self.middle + steps[0][:, None] + steps[1][None]
-        normal = np.cross(*sides)
-        normal /= np.linalg.norm(normal)
         points = points.reshape(-1, 3)
-        return points, np.broadcast_to(normal, points.shape)
+        return points, self.normals(points)
 
     def depth(self, rays: np.ndarray, grown: float) -> np.ndarray:
         normal = np.cross(self.across, self.down)
@@ -58,6 +56,10 @@ class Sheet:
             length = np.linalg.norm(side)
             inside &= np.abs(hits @ side) / length < length + grown
         return np.where(inside, depth, np.inf)
+
+    def normals(self, points: np.ndarray) -> np.ndarray:
+        normal = np.cross(self.across, self.down)
+        return np.broadcast_to(normal / np.linalg.norm(normal), points.shape)
 
 
 @dataclass(frozen=True)
@@ -87,6 +89,9 @@ class Ball:
         rest = np.maximum(self.radius**2 - apart, 0)
         depth = along / length - np.sqrt(rest / length)
         return np.where(np.sqrt(apart) < self.radius + grown, depth, np.inf)
+
+    def normals(self, points: np.ndarray) -> np.ndarray:
+        return (points - self.middle) / self.radius
 
 
 def turns_to(normals: np.ndarray) -> np.ndarray:
@@ -121,16 +126,18 @@ def splat_of(shapes: Sequence[Shape]) -> Splat:
     )
 
 
-def true_depth(
+def depths_of(
     shapes: Sequence[Shape], rays: np.ndarray, grown: float = 0
 ) -> np.ndarray:
-    """The depth at which half of the light is stopped, infinite where it never is."""
-    depths = np.stack([shape.depth(rays, grown) for shape in shapes], -1)
+    """The depth of every shape along each ray, infinite where the ray misses it."""
+    return np.stack([shape.depth(rays, grown) for shape in shapes], -1)
+
+
+def shape_at(shapes: Sequence[Shape], depths: np.ndarray, share: float) -> np.ndarray:
+    """The number of the shape at which this share of the stopped light is stopped."""
     order = depths.argsort(-1)
-    depths = np.take_along_axis(depths, order, -1)
-    passes = np.array([1 - shape.covers for shape in shapes])[order]
-    passed = np.where(np.isfinite(depths), passes, 1).cumprod(-1)
-    stopped = 1 - passed
-    half = stopped[..., -1:] / 2
-    index = (stopped < half).sum(-1, keepdims=True).clip(max=depths.shape[-1] - 1)
-    return np.take_along_axis(depths, index, -1)[..., 0]
+    passes = np.array([1 - shape.covers for shape in shapes])
+    passes = np.where(np.isfinite(depths), passes, 1)
+    stopped = 1 - np.take_along_axis(passes, order, -1).cumprod(-1)
+    before = (stopped < share * stopped[..., -1:]).sum(-1, keepdims=True)
+    return np.take_along_axis(order, before.clip(max=len(shapes) - 1), -1)

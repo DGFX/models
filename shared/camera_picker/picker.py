@@ -19,6 +19,7 @@ from shared.camera_picker.places import (
 )
 from shared.camera_picker.sight import (
     Candidates,
+    bad_around,
     bad_shares,
     clear_rays,
     joined,
@@ -44,11 +45,12 @@ SIZES_TO_SURFACE = 100
 BOX_SHARES = (0.02, 0.98)
 MARGIN = 0.05
 FIRST_PLACES = 1000
-MORE_PLACES = 500
-MORE_ROUNDS = 2
+MORE_PLACES = 250
+MORE_ROUNDS = 4
 STEP = 0.5
 MOST_BAD = 0.05
-BEST_PLACES = 0.05
+WORSE_THAN_BEST = 0.1
+BEST_PLACES = 0.01
 CELLS_PER_DISTANCE = 16
 CELLS_PER_TARGET = 8
 SURROUNDINGS = 3
@@ -111,7 +113,12 @@ def target_of(positions: torch.Tensor) -> Target:
 
 
 class Scout:
-    """Goes to places and keeps those from which some picture is worth taking."""
+    """Goes to places and keeps those from which some picture is worth taking.
+
+    Where nobody stood with a camera, most of what lies around is broken, even when
+    one of the pictures looks fine. So the whole surroundings of a place count too,
+    measured against the best places of the same splat.
+    """
 
     def __init__(self, splats: CardSplats, frame: Frame, rays: Rays) -> None:
         self.splats = splats
@@ -119,18 +126,23 @@ class Scout:
         self.rays = rays
         self.visited = 0
         self.most_bad = MOST_BAD
+        self.most_bad_around = WORSE_THAN_BEST
 
     def visit(self, places: torch.Tensor, turns: torch.Tensor) -> Candidates:
         return self.judge(look_around(self.splats, places, self.rays), turns)
 
     def judge(self, panoramas: Panoramas, turns: torch.Tensor) -> Candidates:
+        around = bad_around(panoramas, self.rays)
         bad = bad_shares(panoramas, self.rays, turns, self.frame)
         if not self.visited:
-            best = quantiles(bad.amin(1, keepdim=True), [BEST_PLACES])
-            self.most_bad = max(MOST_BAD, best.item())
+            signs = torch.stack([bad.amin(1), around], 1)
+            [[best, best_around]] = quantiles(signs, [BEST_PLACES]).tolist()
+            self.most_bad = max(MOST_BAD, best)
+            self.most_bad_around = WORSE_THAN_BEST + best_around
         self.visited += len(panoramas)
         usable = torch.zeros((len(turns), LOOKS), dtype=torch.bool, device="cuda")
         usable[:, : bad.shape[1]] = bad <= self.most_bad
+        usable[around > self.most_bad_around] = False
         candidates = Candidates(panoramas, turns.expand(-1, LOOKS, -1, -1), usable)
         return candidates[usable.any(1).nonzero()[:, 0]]
 
@@ -233,7 +245,7 @@ def warnings_about_file(left_out: int, up: Up) -> Iterator[str]:
     if up.certainty < SURE:
         yield (
             "The up direction is a guess: "
-            f"only {up.certainty:.0%} of the test pictures agree on it."
+            f"only {up.certainty:.0%} of the evidence speaks for it."
         )
 
 

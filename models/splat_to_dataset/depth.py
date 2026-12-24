@@ -8,7 +8,8 @@ from shared.drawing import CardSplats, draw
 
 BINS = 64
 NEAR = 0.01
-FIRST_SURFACE = 0.1
+FIRST = 0.1
+HALF = 0.5
 SOLID_FROM = 0.5
 SAME_DEPTH = 0.05
 SAME_DIRECTION = math.cos(math.radians(30))
@@ -16,7 +17,11 @@ SAME_DIRECTION = math.cos(math.radians(30))
 
 @dataclass(frozen=True)
 class Layers:
-    """What one camera sees. Depth is measured along the viewing axis."""
+    """What one camera sees. Depth is measured along the viewing axis.
+
+    `first` and `median` are the depths at which a tenth and half of the light is
+    stopped. Where these two and the mean agree, the pixel shows one surface.
+    """
 
     photo: torch.Tensor
     solid: torch.Tensor
@@ -77,12 +82,11 @@ def look_through(
     depths = sums / weights.clamp(min=1e-6)
     summed = weights.cumsum(-1)
 
-    def depth_at(bins: torch.Tensor) -> torch.Tensor:
-        return depths.gather(-1, bins.clamp(max=BINS - 1)[..., None])[..., 0]
+    def depth_at(share: float) -> torch.Tensor:
+        before = (summed < share * summed[..., -1:]).sum(-1, keepdim=True)
+        return depths.gather(-1, before.clamp(max=BINS - 1))[..., 0]
 
-    median = depth_at((summed < summed[..., -1:] / 2).sum(-1))
-    strongest = depth_at(weights.argmax(-1))
-    expected = photo.depth[0]
+    first, median, expected = depth_at(FIRST), depth_at(HALF), photo.depth[0]
     solid = photo.opacity[0] > SOLID_FROM
     normals = torch.nn.functional.normalize(normals, dim=-1)
     return Layers(
@@ -90,10 +94,10 @@ def look_through(
         solid=solid,
         expected=expected,
         median=median,
-        first=depth_at((summed < FIRST_SURFACE).sum(-1)),
+        first=first,
         normals=normals,
         one_surface=solid
-        & ((expected - median).abs() < SAME_DEPTH * median)
-        & ((strongest - median).abs() < SAME_DEPTH * median),
+        & ((first - median).abs() < SAME_DEPTH * median)
+        & ((expected - median).abs() < SAME_DEPTH * median),
         normals_agree=(normals * depth_normals(median, lens)).sum(-1) > SAME_DIRECTION,
     )
