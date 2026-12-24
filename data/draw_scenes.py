@@ -1,3 +1,4 @@
+import sys
 from argparse import ArgumentParser
 from itertools import batched
 from pathlib import Path
@@ -193,14 +194,13 @@ def draw_overlay_sheet(source: str, shown: list[str], out: Path) -> None:
         cores=1,
         memory_gib=2,
     )
-    shown = shown or list_scenes(source)[:4]
     (sheet,) = run_job(job, draw_overlay, [(source, shown)])
     out.write_bytes(sheet)
     print(f"{out}: {len(sheet) / 1000:.0f} KB")
 
 
 def draw_contact_pages(source: str, scenes: list[str], out: Path) -> None:
-    pages = [list(page) for page in batched(scenes or list_scenes(source), 30)]
+    pages = [list(page) for page in batched(scenes, 30)]
     job = Job(
         name="draw-contact",
         work="training scenes",
@@ -232,8 +232,13 @@ def main() -> None:
     )
     options = parser.parse_args()
     shown = options.show.split(",") if options.show else []
-    draw = draw_overlay_sheet if options.sheet == "overlay" else draw_contact_pages
-    draw(options.source, shown, options.out)
+    scenes = shown or list_scenes(options.source)
+    if not scenes:
+        sys.exit(f"{options.source} has no scenes on the volume")
+    if options.sheet == "overlay":
+        draw_overlay_sheet(options.source, shown or scenes[:4], options.out)
+    else:
+        draw_contact_pages(options.source, scenes, options.out)
 
 
 if __name__ == "__main__":

@@ -15,7 +15,7 @@ from shared.modal_jobs import Job, paid, run_job
 from shared.splats import SplatFileError
 
 SCENES_PER_BATCH = 16
-SECONDS_PER_SCENE = 7
+SECONDS_PER_SCENE = 4
 
 app = modal.App(image=image)
 
@@ -84,6 +84,8 @@ def main() -> None:
     )
     options = parser.parse_args()
     names = options.scenes.split(",") if options.scenes else list_scenes(options.source)
+    if not names:
+        sys.exit(f"{options.source} has no scenes on the volume")
     batches = [list(batch) for batch in batched(names, SCENES_PER_BATCH)]
     containers = min(4, len(batches))
     minutes = 0.5 + SECONDS_PER_SCENE * ceil(len(names) / containers) / 60
