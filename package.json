@@ -9,6 +9,7 @@
     "test": "uv run gpu-runs && uv run python -m data.scene_list && vite build web"
   },
   "dependencies": {
+    "@playcanvas/splat-transform": "3.13.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
