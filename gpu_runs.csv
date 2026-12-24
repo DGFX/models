@@ -33,3 +33,36 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,T4,0.0303,0.0254,dgfx-models-evaluate-1224-075700: measures 48 pictures
 2026-12-24,shared base,CPU,0.0428,0.0047,"dgfx-models-check-evaluation-1224-080323: metrics against outside truth, and a stand-in for a model on real photos"
 2026-12-24,shared base,T4,0.0303,0.0121,dgfx-models-evaluate-1224-080414: measures 48 pictures
+2026-12-24,splat reader,T4,0.1000,0.0437,dgfx-models-splat-reader-look: first look at the scene and comparison with LitePT
+2026-12-24,splat reader,T4,0.1000,0.0180,dgfx-models-splat-reader-speed: first speed of the convolution against spconv and of the neighbour search
+2026-12-24,splat reader,T4,0.0365,0.0073,"dgfx-models-splat-reader-tune-1224-071611: faster forms of the convolution, the neighbour table and the neighbour search"
+2026-12-24,splat reader,L4,0.0465,0.0085,"dgfx-models-splat-reader-tune-1224-071613: faster forms of the convolution, the neighbour table and the neighbour search"
+2026-12-24,splat reader,A10,0.0590,0.0070,"dgfx-models-splat-reader-tune-1224-071615: faster forms of the convolution, the neighbour table and the neighbour search"
+2026-12-24,splat reader,CPU,0.0053,0.0018,"dgfx-models-splat-reader-slowly-1224-073847: stem, pooling, voxel to splat and heads against a slow calculation"
+2026-12-24,splat reader,T4,0.0551,0.0326,"dgfx-models-splat-reader-litept-1224-073848: our network with the weights of LitePT, layer by layer"
+2026-12-24,splat reader,CPU,0.0159,0.0033,"dgfx-models-splat-reader-labels-1224-080344: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0159,0.0023,dgfx-models-splat-reader-inputs-1224-080345: the 32 numbers of moved and turned copies
+2026-12-24,splat reader,CPU,0.0159,0.0026,dgfx-models-splat-reader-store-1224-080354: stores one scene with stand-in labels
+2026-12-24,splat reader,CPU,0.0084,0.0024,dgfx-models-splat-reader-transport-1224-080701: rounds of the direction loss against an exact solver
+2026-12-24,splat reader,CPU,0.0084,0.0010,dgfx-models-splat-reader-transport-1224-080832: rounds of the direction loss against an exact solver
+2026-12-24,splat reader,CPU,0.0053,0.0011,"dgfx-models-splat-reader-labels-1224-080950: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0053,0.0025,dgfx-models-splat-reader-inputs-1224-080952: the 32 numbers of moved and turned copies
+2026-12-24,splat reader,CPU,0.0423,0.0062,dgfx-models-splat-reader-made-up-1224-080954: 160 made-up scenes at full size
+2026-12-24,splat reader,T4,0.0551,0.0269,"dgfx-models-splat-reader-litept-1224-080958: our network with the weights of LitePT, layer by layer"
+2026-12-24,splat reader,CPU,0.0053,0.0025,dgfx-models-splat-reader-inputs-1224-081125: the 32 numbers of moved and turned copies
+2026-12-24,splat reader,CPU,0.0159,0.0025,dgfx-models-splat-reader-interruption-cpu-1224-081128: a run that dies and goes on
+2026-12-24,splat reader,CPU,0.0169,0.0093,dgfx-models-splat-reader-reading-1224-081141: seconds per batch from the volume and a copy
+2026-12-24,splat reader,L4,0.0705,0.0563,"dgfx-models-splat-reader-speed-l4-1224-081147: seconds, memory and waiting per step and per file"
+2026-12-24,splat reader,CPU,0.0211,0.0246,dgfx-models-splat-reader-profile-reader-1224-081852: where the time of a batch goes on the CPU
+2026-12-24,splat reader,CPU,0.0053,0.0014,"dgfx-models-splat-reader-labels-1224-081909: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0159,0.0009,dgfx-models-splat-reader-interruption-cpu-1224-081926: a run that dies and goes on
+2026-12-24,splat reader,L4,0.0529,0.0244,dgfx-models-splat-reader-profile-step-1224-081857: where the time of a step goes
+2026-12-24,splat reader,T4,0.0714,0.1097,"dgfx-models-splat-reader-speed-t4-1224-083309: seconds, memory and waiting per step and per file"
+2026-12-24,splat reader,L4,0.0705,0.1320,"dgfx-models-splat-reader-speed-l4-1224-083319: seconds, memory and waiting per step and per file"
+2026-12-24,splat reader,A10,0.0654,0.1453,"dgfx-models-splat-reader-speed-a10-1224-083323: seconds, memory and waiting per step and per file"
+2026-12-24,splat reader,CPU,0.0053,0.0030,dgfx-models-splat-reader-store-1224-083337: stores one scene with stand-in labels
+2026-12-24,splat reader,CPU,0.0053,0.0011,"dgfx-models-splat-reader-labels-1224-083446: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0159,0.0009,dgfx-models-splat-reader-interruption-cpu-1224-083459: a run that dies and goes on
+2026-12-24,splat reader,T4,0.0381,0.0055,dgfx-models-splat-reader-interruption-gpu-1224-083500: a run that dies and goes on
+2026-12-24,splat reader,CPU,0.0053,0.0019,dgfx-models-splat-reader-slowly-1224-083538: our own parts against a slow calculation
+2026-12-24,splat reader,CPU,0.0116,0.0066,dgfx-models-splat-reader-cold-reads-1224-083703: how fast the volume is before anything is cached
