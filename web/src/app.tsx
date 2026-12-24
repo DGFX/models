@@ -26,7 +26,7 @@ function Pages() {
     main.current?.focus();
   }, [pathname]);
 
-  const id = decodeURIComponent(pathname.slice(1).replace(/\/$/, ""));
+  const id = pathname.slice(1).replace(/\/$/, "");
   const model = models.find((candidate) => candidate.id === id);
 
   return (

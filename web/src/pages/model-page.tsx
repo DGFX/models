@@ -49,7 +49,7 @@ function NothingYet({ model }: { model: Model }) {
       <p>There is nothing to run here and no result to show.</p>
       {usable && (
         <Link href={`/${usable.id}`} className="button">
-          Open {usable.name}, it has something to run
+          Open {usable.name}
         </Link>
       )}
     </div>
@@ -163,6 +163,7 @@ function JobArea({ model }: { model: Model }) {
           model={model}
           sampleId={sampleId}
           onSample={onSample}
+          openedJob={opened.job}
           activeJob={activeJob}
           onStart={onStart}
         />
@@ -238,7 +239,7 @@ function JobProgress({
           style={{ width: `${percent}%` }}
         />
       </Progress.Root>
-      <p role="status">{problem ?? job.step}</p>
+      <p role="status">{problem ?? job.step ?? "Starting"}</p>
       <p>You can close this page. The run goes on.</p>
     </div>
   );

@@ -44,7 +44,7 @@ export class CompareScene {
 
   private constructor(
     private readonly renderer: WebGPURenderer,
-    canvas: HTMLCanvasElement,
+    private readonly canvas: HTMLCanvasElement,
   ) {
     this.controls = new CameraControls({
       canvas,
@@ -161,12 +161,17 @@ export class CompareScene {
     this.placeCamera(target, orbit);
   }
 
-  dispose() {
+  async dispose() {
     this.renderer.setAnimationLoop(null);
     this.controls.dispose();
     this.scene.remove(this.splatRenderer);
     this.splatRenderer.dispose();
-    this.renderer.dispose();
+    await this.renderer.dispose();
+    if (this.canvas.isConnected) return;
+    this.canvas
+      .getContext("webgl2")
+      ?.getExtension("WEBGL_lose_context")
+      ?.loseContext();
   }
 
   private requestRender() {

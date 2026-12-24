@@ -27,12 +27,14 @@ export function JobForm({
   model,
   sampleId,
   onSample,
+  openedJob,
   activeJob,
   onStart,
 }: {
   model: Model;
   sampleId: string | undefined;
   onSample: (id: string) => void;
+  openedJob: Job | undefined;
   activeJob: Job | undefined;
   onStart: (job: Job) => void;
 }) {
@@ -55,12 +57,12 @@ export function JobForm({
     ? upload?.id && { file: upload.id }
     : sampleId && { sample: sampleId };
   const request: JobRequest | null =
-    status.signed_in && source
+    status.signed_in && source && !isAhead(status.opens_at)
       ? { model: model.id, settings, ...source }
       : null;
   const { forecast, forecastProblem } = useForecast(request);
   const shownProblem = problem ?? forecastProblem;
-  const opensAt = status.opens_at ?? shownProblem?.opensAt;
+  const opensAt = [status.opens_at, shownProblem?.opensAt].find(isAhead);
 
   const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -134,6 +136,7 @@ export function JobForm({
         onSubmit();
       }}
     >
+      {openedJob && status.signed_in && <h2 className="lead">New run</h2>}
       {(status.signed_in || samples.length > 1) && (
         <RadioGroup.Root
           className="sources"
@@ -161,7 +164,7 @@ export function JobForm({
                     ]
                       .filter(Boolean)
                       .join(", ")
-                  : `Sending ${Math.floor(upload.fraction * 100)}% of ${fileSize(upload.file.size)}`
+                  : `Sending and checking ${fileSize(upload.file.size)}, ${Math.floor(upload.fraction * 100)}% done`
               }
             />
           )}
@@ -189,6 +192,7 @@ export function JobForm({
                 <input
                   type="file"
                   className="visually-hidden"
+                  disabled={Boolean(opensAt)}
                   onChange={onFile}
                 />
               </label>
@@ -223,8 +227,8 @@ export function JobForm({
               <p className="forecast" aria-live="polite">
                 {forecast ? (
                   <>
-                    <strong>{usd(forecast.usd)}</strong> and about{" "}
-                    {duration(forecast.seconds)}
+                    This run costs about <strong>{usd(forecast.usd)}</strong>{" "}
+                    and takes about {duration(forecast.seconds)}.
                   </>
                 ) : isOwnFile && !upload?.id ? (
                   "The cost shows when your file has arrived."
@@ -237,7 +241,7 @@ export function JobForm({
             )}
             <button
               type="submit"
-              className="button button-main"
+              className={openedJob?.result ? "button" : "button button-main"}
               disabled={
                 !forecast ||
                 isStarting ||
@@ -250,9 +254,11 @@ export function JobForm({
             {activeJob && (
               <p className="meta">
                 One run at a time.{" "}
-                <Link href={`/${model.id}?run=${activeJob.id}`}>
-                  See the one that is going
-                </Link>
+                {activeJob.id !== openedJob?.id && (
+                  <Link href={`/${model.id}?run=${activeJob.id}`}>
+                    See the one that is going
+                  </Link>
+                )}
               </p>
             )}
             {shownProblem && !opensAt && (
@@ -265,6 +271,10 @@ export function JobForm({
       )}
     </form>
   );
+}
+
+function isAhead(time: string | null | undefined) {
+  return Boolean(time && Date.parse(time) > Date.now());
 }
 
 function SourceItem({

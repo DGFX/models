@@ -55,6 +55,10 @@ ul {
   list-style: none;
 }
 
+p {
+  text-wrap: pretty;
+}
+
 h1 {
   font-size: var(--title);
   line-height: 1;
@@ -166,7 +170,8 @@ h2.lead {
   color: var(--bg);
 }
 
-.button:disabled {
+.button:disabled,
+.button:has(:disabled) {
   background: var(--bg);
   color: var(--fg);
   border-style: dashed;
@@ -585,14 +590,15 @@ h2.lead {
   gap: 0 var(--gutter);
   padding-block: 12px;
   border-top: 1px solid var(--fg);
+  text-decoration: none;
 }
 
 .history li:last-child .history-row {
   border-bottom: 1px solid var(--fg);
 }
 
-.history-row:not(:hover) span:not(:first-child) {
-  text-decoration: none;
+.history-row .file-name {
+  text-decoration: underline;
 }
 
 .history-row[aria-current] {
@@ -607,7 +613,7 @@ h2.lead {
     text-underline-offset: 0.15em;
   }
 
-  .button:hover:not(:disabled),
+  .button:hover:not(:disabled, :has(:disabled)),
   .viewpoint:hover,
   .choice:hover {
     outline: 1px solid var(--fg);

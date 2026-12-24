@@ -29,7 +29,7 @@ export function SignInPage() {
       {token ? (
         <>
           <p className="lead">This link works once and signs in this device.</p>
-          <p>Are you in the browser that you want to use? Then press it.</p>
+          <p>Only press the button in the browser that you want to use.</p>
           <button
             type="button"
             className="button button-main"

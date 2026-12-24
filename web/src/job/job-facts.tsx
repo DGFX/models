@@ -45,7 +45,11 @@ export function JobFacts({ job, model }: { job: Job; model: Model }) {
           <dt>Cost</dt>
           <dd>
             <strong>{usd(job.usd)}</strong>
-            {forecast && `, forecast ${usd(forecast.usd)}`}
+            {forecast && (
+              <>
+                , <span className="meta">forecast {usd(forecast.usd)}</span>
+              </>
+            )}
           </dd>
         </div>
       )}
@@ -54,7 +58,14 @@ export function JobFacts({ job, model }: { job: Job; model: Model }) {
           <dt>Time</dt>
           <dd>
             <strong>{duration(job.seconds)}</strong>
-            {forecast && `, forecast ${duration(forecast.seconds)}`}
+            {forecast && (
+              <>
+                ,{" "}
+                <span className="meta">
+                  forecast {duration(forecast.seconds)}
+                </span>
+              </>
+            )}
           </dd>
         </div>
       )}
@@ -68,13 +79,13 @@ export function JobFacts({ job, model }: { job: Job; model: Model }) {
         ))}
       {job.deleted_at && (
         <div>
-          <dt>Deleted</dt>
+          <dt>Deleted on</dt>
           <dd>{localTime(job.deleted_at)}</dd>
         </div>
       )}
       {status.signed_in && (
         <div>
-          <dt>All runs this month</dt>
+          <dt>Whole app this month</dt>
           <dd>{usd(status.month_usd)}</dd>
         </div>
       )}
