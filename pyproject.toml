@@ -13,6 +13,8 @@ check-files = "shared.check_files:main"
 check-cameras = "shared.check_cameras:main"
 check-on-modal = "shared.check_on_modal:main"
 check-jobs = "shared.check_jobs:main"
+check-test-scenes = "shared.check_test_scenes:main"
+copy-test-scenes = "shared.copy_test_scenes:main"
 modal-spend = "shared.spend:main"
 
 [dependency-groups]
@@ -39,4 +41,4 @@ extend-exclude = ["4danyone"]
 extend-select = ["ANN"]
 
 [tool.ty.analysis]
-allowed-unresolved-imports = ["pycolmap.**"]
+allowed-unresolved-imports = ["PIL.**", "pycolmap.**"]
