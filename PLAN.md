@@ -10,7 +10,7 @@ Read this first after a restart. There is one row per piece of work, in the orde
 | Work | State | Branch | Next step | Limit (USD) | Spent (USD) |
 |---|---|---|---|---|---|
 | setup | done | | None | 0 | 0 |
-| shared base | in progress | `base/fitting` | Files, cameras, jobs on Modal, the 15 test scenes, the evaluation command and the renderer work. Next: the fitting, then the splats of the test scenes | 6 | 0.62 |
+| shared base | in progress | `base/fitting` | Files, cameras, jobs on Modal, the 15 test scenes, the evaluation command and the renderer work. Next: the fitting, then the splats of the test scenes | 6 | 0.76 |
 | training scenes | in progress | `data/training-scenes` | 4,757 scenes of seven sources are on the Modal volume, checked, and listed with fixed splits in `data/scenes.csv` (see [docs/training-scenes.md](docs/training-scenes.md)). Next: our own fits of the same places in several qualities | 7 | 2.78 |
 | test app | in progress | `web/test-app` | First version with the compressor page. It runs the best public tool until our own model is ready. Then the brush | 1.5 | 0 |
 | splat reader | in progress | `model/splat-reader` | The network that several models share. It says for every splat from where it was photographed, how much it matters and whether it is broken. First the network and its labels on one scene, then a pilot, then the full training | 9 | 0 |
