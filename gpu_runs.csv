@@ -117,3 +117,17 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,splat reader,CPU,0.0095,0.0032,dgfx-models-splat-reader-look-at-signs-1224-090501: why the network does not learn the stand-in surface labels
 2026-12-24,splat reader,CPU,0.0042,0.0026,dgfx-models-splat-reader-reader-start-1224-090632: whether the reader keeps up from the first step
 2026-12-24,splat reader,CPU,0.0053,0.0031,dgfx-models-splat-reader-store-1224-090632: stores one scene with stand-in labels
+2026-12-24,splat reader,T4,0.0233,0.0141,"dgfx-models-splat-reader-tiny-batch-1224-091052: learns stand-in labels by heart, no trained model"
+2026-12-24,splat reader,CPU,0.0053,0.0012,"dgfx-models-splat-reader-labels-1224-091208: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0159,0.0016,dgfx-models-splat-reader-interruption-cpu-1224-091208: a run that dies and goes on
+2026-12-24,splat reader,CPU,0.0063,0.0059,dgfx-models-splat-reader-look-at-directions-1224-091442: why the direction error of the tiny batch stops at 9 degrees
+2026-12-24,splat reader,CPU,0.0053,0.0014,"dgfx-models-splat-reader-labels-1224-092149: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0053,0.0037,dgfx-models-splat-reader-store-1224-092150: stores one scene with stand-in labels
+2026-12-24,splat reader,CPU,0.0011,0.0004,dgfx-models-splat-reader-look-at-scales-1224-092211: whether 16-bit gradients overflowed in the GPU runs so far
+2026-12-24,splat reader,T4,0.0233,0.0133,"dgfx-models-splat-reader-tiny-batch-1224-092316: learns stand-in labels by heart, no trained model"
+2026-12-24,splat reader,CPU,0.0159,0.0010,dgfx-models-splat-reader-interruption-cpu-1224-092316: a run that dies and goes on
+2026-12-24,splat reader,CPU,0.0040,0.0138,dgfx-models-splat-reader-look-at-balance-1224-093251: whether finished heads hold back the directions
+2026-12-24,splat reader,CPU,0.0048,0.0009,dgfx-models-splat-reader-look-at-rounding-1224-093251: whether another processor type changes the last bits
+2026-12-24,splat reader,CPU,0.0048,0.0032,dgfx-models-splat-reader-look-at-rounding-1224-093349: whether another processor type changes the last bits
+2026-12-24,splat reader,CPU,0.0040,0.0030,dgfx-models-splat-reader-look-at-balance-1224-093846: whether finished heads hold back the directions
+2026-12-24,splat reader,CPU,0.0040,0.0004,dgfx-models-splat-reader-interruption-cpu-1224-094037: a run that dies and goes on

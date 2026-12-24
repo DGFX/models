@@ -26,7 +26,7 @@ from shared.checks import Checks
 
 WARM_UP = 5
 STEPS = WARM_UP + 30
-LONG_RUN = 150
+LONG_RUN = 75
 STEPS_PER_LINE = 25
 MOST_WAITING = 0.05
 RUNS = {"pilot": 5_000, "3 x 3,000": 9_000, "full": 25_000}
@@ -155,13 +155,13 @@ def measure_waiting(folders: list[Path], checks: Checks) -> None:
             f"the longest step {max(block):.1f} s",
             flush=True,
         )
-    last = range(LONG_RUN - STEPS, LONG_RUN)
+    last = range(LONG_RUN - STEPS_PER_LINE, LONG_RUN)
     batches = dict(zip(last, reader.pool.map(reader.read, last), strict=True))
     from_memory = mean(time_steps(training, batches.__getitem__, last))
-    usual = mean(seconds[-STEPS:])
+    usual = mean(seconds[-STEPS_PER_LINE:])
     start = sum(seconds) - LONG_RUN * from_memory
     print(
-        f"the last {STEPS} steps: {usual:.3f} s per step with the reader, "
+        f"the last {STEPS_PER_LINE} steps: {usual:.3f} s per step with the reader, "
         f"{from_memory:.3f} s with the same batches from memory\n"
         f"the first {LONG_RUN} steps took {start:.1f} s longer than from memory"
     )

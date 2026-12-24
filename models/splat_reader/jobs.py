@@ -44,9 +44,17 @@ def with_our_code(image: modal.Image) -> modal.Image:
     )
 
 
-plain_image = with_our_code(
-    modal.Image.debian_slim(python_version="3.13").uv_pip_install(
-        "torch==2.16.0", "numpy==2.5.5", "scipy==1.18.1"
+plain_packages = modal.Image.debian_slim(python_version="3.13").uv_pip_install(
+    "torch==2.16.0", "numpy==2.5.5", "scipy==1.18.1"
+)
+plain_image = with_our_code(plain_packages)
+same_bits_image = with_our_code(
+    plain_packages.env(
+        {
+            "ATEN_CPU_CAPABILITY": "default",
+            "MKL_CBWR": "COMPATIBLE",
+            "ONEDNN_MAX_CPU_ISA": "SSE41",
+        }
     )
 )
 spconv_packages = (
@@ -172,7 +180,7 @@ def make_up_scenes(numbers: list[int]) -> int:
     return failed
 
 
-@app.function(image=plain_image, volumes={"/data": volume})
+@app.function(image=same_bits_image, volumes={"/data": volume})
 @paid
 def interruption(name: str, run: str) -> int:
     checks = Checks()
@@ -309,9 +317,11 @@ COMMANDS: dict[str, Callable[[], Command]] = {
     },
     "waiting": lambda: Command(
         waiting,
-        job("waiting", "time the GPU waits for data", 2, 4, gpu="A10", **CPU),
+        job("waiting", "time the GPU waits for data", 1, 3, gpu="A10", **CPU),
     ),
-    "interruption-cpu": lambda: interruption_on("interruption-cpu", "ON_CPU", **CPU),
+    "interruption-cpu": lambda: interruption_on(
+        "interruption-cpu", "ON_CPU", cores=1, memory_gib=4
+    ),
     "interruption-gpu": lambda: interruption_on(
         "interruption-gpu", "ON_GPU", gpu="T4", memory_gib=16
     ),
