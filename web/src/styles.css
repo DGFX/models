@@ -288,6 +288,13 @@ h2.lead {
   color: #fff;
 }
 
+@media (max-height: 500px) {
+  .viewer-frame {
+    height: calc(100svh - 48px - env(safe-area-inset-bottom));
+    min-height: 0;
+  }
+}
+
 .viewer-frame canvas {
   position: absolute;
   inset: 0;
