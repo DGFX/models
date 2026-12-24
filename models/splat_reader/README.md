@@ -83,9 +83,9 @@ The first number is the error of the best constant answer, the second one the er
 **One error misses its limit in the two pieces, and three miss it in the whole scene.**
 
 - **What the network can work out from the splats is almost solved:** the rank and the broken splats.
-- **What is left hangs on the invented cameras.** Directions, distance and the side of a surface depend on where they stand, and nothing in the input shows that. So the network has to remember the answer place by place, and a whole scene has many more places than two small pieces. This is our reading of the numbers and not a measured cause. The losses were still falling slowly after 1,100 steps, which was all that the money for this part allowed.
+- **What is left depends on the invented cameras.** Directions, distance and the side of a surface change with the place of the cameras, and the input does not say where that is. So the network has to remember the answer place by place, and a whole scene has many more places than two small pieces. The surface labels also come from the neighbours in the full scene, of which the network sees only a tenth. This is our reading of the numbers and not a measured cause. The losses were still falling slowly after 1,100 steps, which was all that the money for this part allowed.
 - **The labels and the loss of the directions are fine.** A small network that learns nothing but these directions gets to 3.3 degrees. Without any network the loss finds them to 1 degree.
-- **Solved answers cost the directions 1.5 degrees,** in a test with a small network. An answer that is already right keeps pulling on the shared layers, because its loss is divided by its own small mean. No real training gets this close to zero, so we keep the rule and look at it again in the pilot.
+- **Solved answers cost the directions 1.5 degrees,** in a test with a small network and one run per rule. An answer that is already right keeps pulling on the shared layers, because its loss is divided by its own small mean. No real training gets this close to zero, so we keep the rule and look at it again in the pilot.
 
 Whether a real splat shows where its cameras stood is the question that the pilot answers.
 
@@ -165,7 +165,7 @@ The forecasts leave out the start of the container, the saves and the tests in b
 
 **Take the A10 with our own convolution.** It is the cheapest and the fastest of the three. Our convolution alone is 1.6 to 2.3 times slower than spconv, but the whole step only 1.14 to 1.15 times. spconv would save 0.44 USD per full training, but its last wheels are from December 2024 and tie us to CUDA 12.6. Both use the same weights, so the choice is one argument.
 
-**The GPU hardly waits for data.** With 160 made-up scenes at full size an A10 waited 4.4% of the time in a run of 3,000 steps, 3.6% in 5,000 and 2.4% in 25,000. That was an earlier version of the reader, and most of the wait came at the start, where 50 steps took 2.0 s each. The present version starts with 4 scenes and works 16 batches in advance. It has not run on a GPU yet. On a machine without one, which took a batch every 0.33 s, it kept the first 15 steps waiting for 3.8 s in total and the next 60 for 0.9 s.
+**The GPU hardly waits for data.** We timed 300 steps on an A10 with 160 made-up scenes at full size. Carried on to a whole run, the GPU waits 4.4% of the time in 3,000 steps, 3.6% in 5,000 and 2.4% in 25,000. That was an earlier version of the reader, and most of the wait came at the start, where 50 steps took 2.0 s each. The present version starts with 4 scenes and works 16 batches in advance. It has not run on a GPU yet. On a machine without one, which took a batch every 0.33 s, it kept the first 15 steps waiting for 3.8 s in total and the next 60 for 0.9 s.
 
 Nobody has measured a run of several hours. It reads the same 35 GB many times, and we do not know whether Modal keeps them close to the container. So the pilot should print how long each step waits.
 

@@ -1,81 +1,339 @@
 started,work,gpu,estimate_usd,actual_usd,note
-2026-12-24,shared base,CPU,0.0190,,dgfx-models-check-files-and-cameras-1224-060706: the checks of the file and camera code
+2026-12-24,fill and repair model,CPU,0.2300,0.0277,"dgfx-models-fill-and-repair: three runs before run_job existed: one photo of every BlendedMVS place, the published weights, a first try at the made-up examples"
+2026-12-24,shared base,CPU,0.0190,0.0005,dgfx-models-check-files-and-cameras-1224-060706: the checks of the file and camera code
 2026-12-24,shared base,CPU,0.0026,,dgfx-models-check-resume-1224-060913: a container that dies once
-2026-12-24,shared base,CPU,0.0026,0.0000,dgfx-models-check-resume-1224-061049: a container that dies once
-2026-12-24,shared base,CPU,0.0190,0.0004,dgfx-models-check-files-and-cameras-1224-061051: the checks of the file and camera code
-2026-12-24,shared base,CPU,0.0053,0.0008,"dgfx-models-check-containers-1224-061115: six inputs, two containers"
-2026-12-24,shared base,CPU,0.0013,0.0022,dgfx-models-check-time-limit-1224-061140: a run that never ends
-2026-12-24,shared base,CPU,0.0119,0.0006,"dgfx-models-check-clone-1224-061651: a stranger clones, installs and checks the repo"
-2026-12-24,shared base,CPU,0.0190,0.0005,dgfx-models-check-files-and-cameras-1224-061711: the checks of the file and camera code
-2026-12-24,shared base,CPU,0.0026,0.0000,dgfx-models-check-resume-1224-061713: a container that dies once
-2026-12-24,shared base,CPU,0.0053,0.0008,dgfx-models-check-containers-1224-061800: six inputs on two containers
-2026-12-24,shared base,CPU,0.0013,0.0023,dgfx-models-check-time-1224-061839: a run that never ends
-2026-12-24,shared base,CPU,0.0119,0.0012,"dgfx-models-check-clone-1224-063731: a stranger clones, installs and checks the repo"
-2026-12-24,shared base,CPU,0.0026,0.0000,dgfx-models-check-resume-1224-063732: a container that dies once
-2026-12-24,shared base,CPU,0.0190,0.0008,dgfx-models-check-files-and-cameras-1224-063733: the checks of the file and camera code
-2026-12-24,shared base,CPU,0.0053,0.0008,dgfx-models-check-containers-1224-064008: six inputs on two containers
-2026-12-24,shared base,CPU,0.0013,0.0024,dgfx-models-check-time-1224-064203: a run that never ends
+2026-12-24,shared base,CPU,0.0026,0.0002,dgfx-models-check-resume-1224-061049: a container that dies once
+2026-12-24,shared base,CPU,0.0190,0.0017,dgfx-models-check-files-and-cameras-1224-061051: the checks of the file and camera code
+2026-12-24,shared base,CPU,0.0053,0.0009,"dgfx-models-check-containers-1224-061115: six inputs, two containers"
+2026-12-24,shared base,CPU,0.0013,0.0012,dgfx-models-check-time-limit-1224-061140: a run that never ends
+2026-12-24,shared base,CPU,0.0119,0.0016,"dgfx-models-check-clone-1224-061651: a stranger clones, installs and checks the repo"
+2026-12-24,shared base,CPU,0.0190,0.0008,dgfx-models-check-files-and-cameras-1224-061711: the checks of the file and camera code
+2026-12-24,shared base,CPU,0.0026,0.0002,dgfx-models-check-resume-1224-061713: a container that dies once
+2026-12-24,shared base,CPU,0.0053,0.0011,dgfx-models-check-containers-1224-061800: six inputs on two containers
+2026-12-24,shared base,CPU,0.0013,0.0016,dgfx-models-check-time-1224-061839: a run that never ends
+2026-12-24,shared base,CPU,0.0119,0.0013,"dgfx-models-check-clone-1224-063731: a stranger clones, installs and checks the repo"
+2026-12-24,shared base,CPU,0.0026,0.0002,dgfx-models-check-resume-1224-063732: a container that dies once
+2026-12-24,shared base,CPU,0.0190,0.0018,dgfx-models-check-files-and-cameras-1224-063733: the checks of the file and camera code
+2026-12-24,shared base,CPU,0.0053,0.0012,dgfx-models-check-containers-1224-064008: six inputs on two containers
+2026-12-24,shared base,CPU,0.0013,0.0014,dgfx-models-check-time-1224-064203: a run that never ends
 2026-12-24,shared base,T4,0.0116,0.0697,dgfx-models-check-gpu-image-1224-070605: builds the image with gsplat and draws one splat
-2026-12-24,shared base,T4,0.0116,,dgfx-models-check-gpu-image-1224-071727: builds the image with gsplat and draws one splat
-2026-12-24,shared base,CPU,0.0295,0.0122,dgfx-models-try-viewers-1224-074134: tries the converter and the web viewer on software graphics
-2026-12-24,shared base,T4,0.0254,0.0655,dgfx-models-try-renderer-1224-074257: draws cases with a hand-known answer with every setting
-2026-12-24,shared base,CPU,0.0295,0.0041,dgfx-models-try-viewers-1224-075002: tries the converter and the web viewer on software graphics
-2026-12-24,shared base,CPU,0.0295,,dgfx-models-try-viewers-1224-075253: tries the converter and the web viewer on software graphics
-2026-12-24,shared base,T4,0.0254,,dgfx-models-try-renderer-1224-075256: draws cases with a hand-known answer with every setting
-2026-12-24,shared base,CPU,0.0295,0.0157,dgfx-models-try-viewers-1224-075729: tries the converter and the web viewer on software graphics
-2026-12-24,shared base,T4,0.0254,0.0078,dgfx-models-try-renderer-1224-075939: draws cases with a hand-known answer with every setting
-2026-12-24,shared base,T4,0.0857,0.0279,dgfx-models-check-renderer-1224-080708: the checks of the renderer
-2026-12-24,shared base,T4,0.0857,0.0673,dgfx-models-check-renderer-1224-081611: the checks of the renderer
-2026-12-24,shared base,T4,0.0857,0.0616,dgfx-models-check-renderer-1224-082643: the checks of the renderer
+2026-12-24,shared base,CPU,0.0428,0.0226,"dgfx-models-check-evaluation-1224-070830: metrics against outside truth, and a stand-in for a model on real photos"
 2026-12-24,shared base,CPU,0.0159,0.0012,dgfx-models-copy-test-scenes-1224-070831: copies 2 test scenes to their volume
 2026-12-24,shared base,CPU,0.0084,0.0003,dgfx-models-check-test-scenes-1224-071012: compares 2 test scenes with the list
 2026-12-24,shared base,CPU,0.0396,0.0214,dgfx-models-copy-test-scenes-1224-071012: copies 13 test scenes to their volume
 2026-12-24,shared base,CPU,0.0079,0.0006,dgfx-models-check-stored-errors-1224-071118: compares the errors stored in COLMAP files with recomputed ones
+2026-12-24,shared base,CPU,0.0428,0.0045,"dgfx-models-check-evaluation-1224-071129: metrics against outside truth, and a stand-in for a model on real photos"
 2026-12-24,shared base,CPU,0.0159,0.0011,dgfx-models-copy-test-scenes-1224-071228: copies 2 test scenes to their volume
 2026-12-24,shared base,CPU,0.0396,0.0089,dgfx-models-copy-test-scenes-1224-071308: copies 13 test scenes to their volume
 2026-12-24,shared base,CPU,0.0053,0.0004,dgfx-models-check-rig-1224-071642: compares cameras without points with the rig they belong to
+2026-12-24,shared base,T4,0.0116,,dgfx-models-check-gpu-image-1224-071727: builds the image with gsplat and draws one splat
 2026-12-24,shared base,CPU,0.0042,0.0001,dgfx-models-check-test-scenes-1224-071808: compares 1 test scenes with the list
+2026-12-24,shared base,CPU,0.0428,0.0093,"dgfx-models-check-evaluation-1224-071823: metrics against outside truth, and a stand-in for a model on real photos"
 2026-12-24,shared base,CPU,0.0042,0.0001,dgfx-models-check-test-scenes-1224-071840: compares 1 test scenes with the list
 2026-12-24,shared base,CPU,0.0042,0.0001,dgfx-models-check-test-scenes-1224-071937: compares 1 test scenes with the list
 2026-12-24,shared base,CPU,0.0211,0.0042,dgfx-models-check-test-scenes-1224-072035: compares 15 test scenes with the list
-2026-12-24,shared base,CPU,0.0428,0.0226,"dgfx-models-check-evaluation-1224-070830: metrics against outside truth, and a stand-in for a model on real photos"
-2026-12-24,shared base,CPU,0.0428,0.0045,"dgfx-models-check-evaluation-1224-071129: metrics against outside truth, and a stand-in for a model on real photos"
-2026-12-24,shared base,CPU,0.0428,0.0093,"dgfx-models-check-evaluation-1224-071823: metrics against outside truth, and a stand-in for a model on real photos"
-2026-12-24,shared base,CPU,0.0428,0.0057,"dgfx-models-check-evaluation-1224-075540: metrics against outside truth, and a stand-in for a model on real photos"
-2026-12-24,shared base,T4,0.0303,0.0254,dgfx-models-evaluate-1224-075700: measures 48 pictures
-2026-12-24,shared base,CPU,0.0428,0.0047,"dgfx-models-check-evaluation-1224-080323: metrics against outside truth, and a stand-in for a model on real photos"
-2026-12-24,shared base,T4,0.0303,0.0121,dgfx-models-evaluate-1224-080414: measures 48 pictures
-2026-12-24,shared base,CPU,0.0190,0.0004,dgfx-models-check-files-and-cameras-1224-082724: the checks of the file and camera code
-2026-12-24,shared base,T4,0.0857,0.0622,dgfx-models-check-renderer-1224-082947: the checks of the renderer
-2026-12-24,shared base,CPU,0.0119,0.0008,"dgfx-models-check-clone-1224-083703: a stranger clones, installs and checks the repo"
-2026-12-24,fill and repair model,CPU,0.2300,0.0277,"dgfx-models-fill-and-repair: three runs before run_job existed: one photo of every BlendedMVS place, the published weights, a first try at the made-up examples"
 2026-12-24,fill and repair model,CPU,0.0079,0.0051,dgfx-models-examples-1224-072736: ten made-up pairs per job
 2026-12-24,fill and repair model,CPU,0.0037,0.0011,dgfx-models-look-at-examples-1224-072932: sheets of the made-up pairs
 2026-12-24,fill and repair model,CPU,0.0106,0.0089,"dgfx-models-check-measuring-1224-073106: planted shifts, zooms and colours"
 2026-12-24,fill and repair model,CPU,0.0106,0.0145,"dgfx-models-check-measuring-1224-073510: planted shifts, zooms and colours"
 2026-12-24,fill and repair model,A10,0.0784,0.0512,"dgfx-models-smoke-1224-073530: every code path with a tiny random model: edges, speed, look"
 2026-12-24,fill and repair model,A10,0.0784,0.0448,"dgfx-models-smoke-1224-074001: every code path with a tiny random model: step, resume, overfit"
-2026-12-24,fill and repair model,A10,0.0261,0.0266,dgfx-models-smoke-1224-074451: every code path with a tiny random model: edges
+2026-12-24,shared base,CPU,0.0295,0.0122,dgfx-models-try-viewers-1224-074134: tries the converter and the web viewer on software graphics
+2026-12-24,shared base,T4,0.0254,0.0655,dgfx-models-try-renderer-1224-074257: draws cases with a hand-known answer with every setting
 2026-12-24,fill and repair model,L40S,0.1154,0.0516,"dgfx-models-speed-1224-074450: seconds, memory and USD"
-2026-12-24,fill and repair model,L40S,0.1923,0.0157,dgfx-models-check-resume-1224-074804: a run killed twice
+2026-12-24,fill and repair model,A10,0.0261,0.0266,dgfx-models-smoke-1224-074451: every code path with a tiny random model: edges
 2026-12-24,fill and repair model,L40S,0.0769,0.0300,"dgfx-models-check-step-1224-074801: our step, stock step"
+2026-12-24,fill and repair model,L40S,0.1923,0.0157,dgfx-models-check-resume-1224-074804: a run killed twice
 2026-12-24,fill and repair model,A10,0.0654,0.0590,"dgfx-models-speed-1224-074804: seconds, memory and USD"
 2026-12-24,fill and repair model,A10,0.0871,0.0885,dgfx-models-first-look-1224-074807: the untrained model
-2026-12-24,fill and repair model,A100-40GB,0.1671,0.1206,dgfx-models-probe-a100-40gb-1224-080033: seconds and memory of a few training samples in three settings
+2026-12-24,shared base,CPU,0.0295,0.0041,dgfx-models-try-viewers-1224-075002: tries the converter and the web viewer on software graphics
+2026-12-24,shared base,CPU,0.0295,,dgfx-models-try-viewers-1224-075253: tries the converter and the web viewer on software graphics
+2026-12-24,shared base,T4,0.0254,,dgfx-models-try-renderer-1224-075256: draws cases with a hand-known answer with every setting
+2026-12-24,shared base,CPU,0.0428,0.0057,"dgfx-models-check-evaluation-1224-075540: metrics against outside truth, and a stand-in for a model on real photos"
+2026-12-24,shared base,T4,0.0303,0.0254,dgfx-models-evaluate-1224-075700: measures 48 pictures
+2026-12-24,shared base,CPU,0.0295,0.0157,dgfx-models-try-viewers-1224-075729: tries the converter and the web viewer on software graphics
+2026-12-24,shared base,T4,0.0254,0.0078,dgfx-models-try-renderer-1224-075939: draws cases with a hand-known answer with every setting
 2026-12-24,fill and repair model,A10,0.0523,0.0432,"dgfx-models-smoke-1224-080032: every code path with a tiny random model: resume, overfit"
+2026-12-24,fill and repair model,A100-40GB,0.1671,0.1206,dgfx-models-probe-a100-40gb-1224-080033: seconds and memory of a few training samples in three settings
 2026-12-24,fill and repair model,L40S,0.1538,0.1526,dgfx-models-probe-l40s-1224-080039: seconds and memory of a few training samples in three settings
+2026-12-24,shared base,CPU,0.0428,0.0047,"dgfx-models-check-evaluation-1224-080323: metrics against outside truth, and a stand-in for a model on real photos"
+2026-12-24,shared base,T4,0.0303,0.0121,dgfx-models-evaluate-1224-080414: measures 48 pictures
 2026-12-24,fill and repair model,L40S,0.1923,0.1812,dgfx-models-overfit-1224-080623: one made-up pair per job
 2026-12-24,fill and repair model,L40S,0.1923,0.0178,dgfx-models-check-resume-1224-080627: a run killed twice
 2026-12-24,fill and repair model,A100-40GB,0.2089,0.1821,dgfx-models-first-steps-1224-080630: seconds and memory
 2026-12-24,fill and repair model,H100,0.1536,0.0781,dgfx-models-probe-h100-1224-080632: seconds and memory of a few training samples in three settings
 2026-12-24,fill and repair model,L40S,0.0385,0.0025,dgfx-models-encode-time-1224-080636: what encoding a picture and reading a pair takes
+2026-12-24,shared base,T4,0.0857,0.0279,dgfx-models-check-renderer-1224-080708: the checks of the renderer
 2026-12-24,fill and repair model,L40S,0.1154,0.0443,"dgfx-models-speed-1224-081545: seconds, memory and USD"
 2026-12-24,fill and repair model,L40S,0.1154,0.1122,dgfx-models-check-saved-1224-081546: saved weights load
 2026-12-24,fill and repair model,A10,0.0436,0.0283,dgfx-models-try-overfit-1224-081553: how well 220 samples know their pairs
+2026-12-24,shared base,T4,0.0857,0.0673,dgfx-models-check-renderer-1224-081611: the checks of the renderer
 2026-12-24,fill and repair model,L40S,0.1923,0.2336,dgfx-models-first-steps-1224-081958: seconds and memory
 2026-12-24,fill and repair model,L40S,0.2307,0.2128,dgfx-models-overfit-1224-081959: one made-up pair per job
+2026-12-24,shared base,T4,0.0857,0.0616,dgfx-models-check-renderer-1224-082643: the checks of the renderer
+2026-12-24,shared base,CPU,0.0190,0.0004,dgfx-models-check-files-and-cameras-1224-082724: the checks of the file and camera code
 2026-12-24,fill and repair model,CPU,0.0106,0.0037,dgfx-models-loader-test-1224-082907: 240 pairs to read them from cold containers
+2026-12-24,shared base,T4,0.0857,0.0622,dgfx-models-check-renderer-1224-082947: the checks of the renderer
 2026-12-24,fill and repair model,CPU,0.0317,0.0122,dgfx-models-loader-test-1224-083027: how fast cold containers read training pairs
+2026-12-24,shared base,CPU,0.0119,0.0008,"dgfx-models-check-clone-1224-083703: a stranger clones, installs and checks the repo"
+2026-12-24,training scenes,CPU,0.15,0.0383,look inside the files of every source and time the downloads
+2026-12-24,training scenes,CPU,0.65,0.4618,"copy one and then five scenes of every source, and try the checks on them"
+2026-12-24,training scenes,CPU,0.05,0.0319,copy all 110 places of BlendedMVS
+2026-12-24,training scenes,CPU,0.0015,0.0000,dgfx-models-check-cameras-1224-071337: checks the cameras of 8 scenes of broken
+2026-12-24,training scenes,CPU,0.0008,0.0001,dgfx-models-check-cameras-1224-071339: checks the cameras of 2 scenes of one-wrong
+2026-12-24,training scenes,CPU,0.0015,0.0007,dgfx-models-check-cameras-1224-071549: checks the cameras of 8 scenes of broken
+2026-12-24,training scenes,CPU,0.0008,0.0006,dgfx-models-check-cameras-1224-071557: checks the cameras of 2 scenes of one-wrong
+2026-12-24,training scenes,CPU,0.0007,0.0000,dgfx-models-check-cameras-1224-071608: checks the cameras of 1 scenes of standin
+2026-12-24,training scenes,CPU,0.0002,0.0005,dgfx-models-list-blendedmvs-1224-071729: list the places of BlendedMVS
+2026-12-24,training scenes,CPU,0.0000,0.0001,dgfx-models-copy-check-copying-1224-071734: copy 3 of the 3 wanted scenes
+2026-12-24,training scenes,CPU,0.0011,0.0012,dgfx-models-check-copy-1224-071735: one BlendedMVS place against the copy on the volume
+2026-12-24,training scenes,CPU,0.0005,0.0000,dgfx-models-copy-blendedmvs-1224-071801: copy 3 of the 110 wanted scenes
+2026-12-24,training scenes,CPU,0.0000,0.0003,dgfx-models-copy-check-copying-1224-071813: copy 3 of the 3 wanted scenes
+2026-12-24,training scenes,CPU,0.0116,0.0085,dgfx-models-check-sides-1224-071820: compares left and right photos of Wanderland
+2026-12-24,training scenes,CPU,0.0009,0.0009,dgfx-models-scene-list-1224-071918: brings the list of scenes up to date
+2026-12-24,training scenes,CPU,0.0274,0.0154,dgfx-models-same-place-1224-072019: searches blendedmvs for scenes that show the same place
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-blendedmvs-1224-072022: sizes of the BlendedMVS places, to set the forecast"
+2026-12-24,training scenes,CPU,0.0002,0.0000,dgfx-models-list-blendedmvs-1224-072106: list the places of BlendedMVS
+2026-12-24,training scenes,CPU,0.0007,0.0000,dgfx-models-copy-blendedmvs-1224-072148: copy 3 of the 110 wanted scenes
+2026-12-24,training scenes,CPU,0.0011,0.0007,dgfx-models-check-cameras-1224-072236: checks the cameras of 5 scenes of tartanair
+2026-12-24,training scenes,CPU,0.0159,0.0077,dgfx-models-check-cameras-1224-072246: checks the cameras of 110 scenes of blendedmvs
+2026-12-24,training scenes,CPU,0.0008,0.0005,dgfx-models-check-cameras-1224-072247: checks the cameras of 2 scenes of ppisp
+2026-12-24,training scenes,CPU,0.0007,0.0007,dgfx-models-check-cameras-1224-072248: checks the cameras of 1 scenes of uco3d
+2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-check-cameras-1224-072252: checks the cameras of 5 scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0085,0.0002,dgfx-models-check-cameras-1224-072255: checks the cameras of 50 scenes of megalith
+2026-12-24,training scenes,CPU,0.0002,0.0001,"dgfx-models-list-uco3d-1224-072401: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0004,0.0001,dgfx-models-copy-uco3d-1224-072427: copy 1 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0009,0.0011,dgfx-models-check-cameras-1224-072610: checks the cameras of 5 scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-072616: draws the overlay sheet of splatpipe
+2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-072617: draws the overlay sheet of blendedmvs
+2026-12-24,training scenes,CPU,0.0042,0.0028,dgfx-models-list-megalith-1224-072902: choose the photos of Megalith
+2026-12-24,training scenes,CPU,0.0009,0.0000,dgfx-models-draw-contact-1224-072926: draws 1 contact pages of tartanair
+2026-12-24,training scenes,CPU,0.0003,0.0001,dgfx-models-list-wanderland-1224-072941: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.0019,0.0016,dgfx-models-copy-wanderland-1224-073034: copy 1 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0063,0.0069,"dgfx-models-uco3d-measure-1224-073043: time of each part of an uCO3D object, the up directions and the known painted frames"
+2026-12-24,training scenes,CPU,0.0058,0.0018,dgfx-models-list-megalith-1224-073304: choose the photos of Megalith
+2026-12-24,training scenes,CPU,0.0063,0.0070,"dgfx-models-check-three-sources-1224-073410: one scene of SplatPipe, TartanAir and PPISP and a long capture against the volume"
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-073430: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.0015,0.0050,dgfx-models-copy-megalith-1224-073459: copy 100 of the 3000 wanted scenes
+2026-12-24,training scenes,CPU,0.0112,0.0097,dgfx-models-copy-wanderland-1224-073547: copy 5 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0006,0.0005,dgfx-models-check-cameras-1224-073654: checks the cameras of 1 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0095,0.0072,dgfx-models-check-wanderland-1224-073908: draw the points and the splat of 5 Wanderland scenes into their photos
+2026-12-24,training scenes,CPU,0.0021,0.0032,"dgfx-models-uco3d-measure-1224-073928: the faster code of uCO3D against the old one, and the up directions"
+2026-12-24,training scenes,CPU,0.0009,0.0008,dgfx-models-check-cameras-1224-073956: checks the cameras of 5 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0063,0.0045,dgfx-models-check-sides-1224-074008: compares left and right photos of Wanderland
+2026-12-24,training scenes,CPU,0.0149,0.0213,dgfx-models-copy-tartanair-1224-074010: copy 44 of the 44 wanted scenes
+2026-12-24,training scenes,CPU,0.0041,0.0044,dgfx-models-copy-ppisp-1224-074012: copy 8 of the 8 wanted scenes
+2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-list-splatpipe-1224-074013: list the files of the SplatPipe captures
+2026-12-24,training scenes,CPU,0.0082,0.0286,dgfx-models-copy-splatpipe-1224-074149: copy 25 of the 25 wanted scenes
+2026-12-24,training scenes,CPU,0.0058,0.0024,dgfx-models-list-megalith-1224-074241: choose the photos of Megalith
+2026-12-24,training scenes,CPU,0.0021,0.0038,"dgfx-models-uco3d-measure-1224-074326: the faster code of uCO3D against the old one, and the up directions"
+2026-12-24,training scenes,CPU,0.0003,0.0001,dgfx-models-list-wanderland-1224-074338: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.0112,0.0002,dgfx-models-copy-wanderland-1224-074419: copy 5 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0461,0.0361,dgfx-models-copy-megalith-1224-074438: copy 3000 of the 3000 wanted scenes
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-074806: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0041,0.0002,dgfx-models-copy-ppisp-1224-074813: copy 8 of the 8 wanted scenes
+2026-12-24,training scenes,CPU,0.0149,0.0005,dgfx-models-copy-tartanair-1224-074818: copy 44 of the 44 wanted scenes
+2026-12-24,training scenes,CPU,0.0005,0.0003,dgfx-models-list-splatpipe-1224-074820: list the files of the SplatPipe captures
+2026-12-24,training scenes,CPU,0.0003,0.0006,dgfx-models-audit-list-1224-074827: names of the scene folders
+2026-12-24,training scenes,CPU,0.0004,0.0001,dgfx-models-copy-uco3d-1224-074846: copy 1 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0102,0.0046,dgfx-models-audit-1224-074857: compares 118 scene folders with their scene files
+2026-12-24,training scenes,CPU,0.0082,0.0003,dgfx-models-copy-splatpipe-1224-074908: copy 25 of the 25 wanted scenes
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-074931: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0015,0.0019,dgfx-models-copy-uco3d-1224-074947: copy 5 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0016,0.0005,dgfx-models-uco3d-preflight-1224-075123: are all files of the chosen uCO3D objects in the archives
+2026-12-24,training scenes,CPU,0.0005,0.0002,dgfx-models-list-splatpipe-1224-075204: list the files of the SplatPipe captures
+2026-12-24,training scenes,CPU,0.0136,0.0003,dgfx-models-copy-splatpipe-1224-075239: copy 25 of the 25 wanted scenes
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-075542: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0015,0.0022,dgfx-models-copy-uco3d-1224-075558: copy 5 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-075659: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0015,0.0001,dgfx-models-copy-uco3d-1224-075729: copy 5 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0011,0.0014,dgfx-models-uco3d-look-1224-075748: pictures of the first uCO3D objects with the splats on the masks
+2026-12-24,training scenes,CPU,0.0029,0.0029,dgfx-models-check-cameras-1224-075849: checks the cameras of 25 scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0003,0.0001,dgfx-models-list-wanderland-1224-075901: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.5659,0.4824,dgfx-models-copy-wanderland-1224-075933: copy 281 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0058,0.0017,dgfx-models-list-megalith-1224-080039: choose the photos of Megalith
+2026-12-24,training scenes,CPU,0.0119,0.0053,dgfx-models-uco3d-masks-1224-080041: do the masks of uCO3D stay on one thing
+2026-12-24,training scenes,CPU,0.0047,0.0043,dgfx-models-check-cameras-1224-080108: checks the cameras of 44 scenes of tartanair
+2026-12-24,training scenes,CPU,0.0661,0.0070,dgfx-models-copy-megalith-1224-080130: copy 3000 of the 3000 wanted scenes
+2026-12-24,training scenes,CPU,0.0158,0.0073,"dgfx-models-uco3d-close-1224-080258: photos of uCO3D from close up, and the time of videos of other sizes"
+2026-12-24,training scenes,CPU,0.0058,0.0021,dgfx-models-list-megalith-1224-080330: choose the photos of Megalith
+2026-12-24,training scenes,CPU,0.0011,0.0016,dgfx-models-check-cameras-1224-080336: checks the cameras of 8 scenes of ppisp
+2026-12-24,training scenes,CPU,0.0274,0.0044,dgfx-models-same-place-trial-1224-080413: how alike the Megalith photos of one place are
+2026-12-24,training scenes,CPU,0.0661,0.0045,dgfx-models-copy-megalith-1224-080429: copy 3000 of the 3000 wanted scenes
+2026-12-24,training scenes,CPU,0.0009,0.0011,dgfx-models-check-cameras-1224-080438: checks the cameras of 6 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0007,0.0004,dgfx-models-check-cameras-1224-080505: checks the cameras of 3 scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0011,0.0021,dgfx-models-draw-overlay-1224-080531: draws the overlay sheet of splatpipe
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-080634: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0013,0.0002,dgfx-models-copy-uco3d-1224-080649: copy 5 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0040,0.0052,dgfx-models-check-wanderland-1224-080701: why the right photos of 1 Wanderland scenes fit worse
+2026-12-24,training scenes,CPU,0.0016,0.0041,dgfx-models-uco3d-choose-again-1224-080741: choose the uCO3D objects again and compare
+2026-12-24,training scenes,CPU,0.0295,0.0435,dgfx-models-same-place-trial-1224-080818: how alike the Megalith photos of one place are
+2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-080821: draws the overlay sheet of ppisp
+2026-12-24,training scenes,CPU,0.0006,0.0007,dgfx-models-check-cameras-1224-080838: checks the cameras of 1 scenes of uco3d
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-080857: draws the overlay sheet of tartanair
+2026-12-24,training scenes,CPU,0.0003,0.0008,dgfx-models-audit-list-1224-080934: names of the scene folders
+2026-12-24,training scenes,CPU,0.0032,0.0017,dgfx-models-uco3d-choose-again-1224-080946: choose the uCO3D objects again and compare
+2026-12-24,training scenes,CPU,0.0094,0.0065,dgfx-models-audit-1224-081003: compares 3077 scene folders with their scene files
+2026-12-24,training scenes,CPU,0.0021,0.0009,dgfx-models-uco3d-bad-1224-081007: the cameras and masks of bad uCO3D objects
+2026-12-24,training scenes,CPU,0.0021,0.0006,dgfx-models-uco3d-bad-1224-081110: the cameras and masks of bad uCO3D objects
+2026-12-24,training scenes,CPU,0.0032,0.0023,dgfx-models-uco3d-choose-again-1224-081202: choose the uCO3D objects again and compare
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-081259: draws the overlay sheet of splatpipe
+2026-12-24,training scenes,CPU,0.0020,0.0005,dgfx-models-same-place-show-1224-081534: pictures of the matches that the trial found
+2026-12-24,training scenes,CPU,0.0002,0.0004,dgfx-models-list-blendedmvs-1224-081600: list the places of BlendedMVS
+2026-12-24,training scenes,CPU,0.0261,0.0043,dgfx-models-copy-blendedmvs-1224-081704: copy 110 of the 110 wanted scenes
+2026-12-24,training scenes,CPU,0.0369,0.0430,dgfx-models-same-place-1224-081926: searches megalith for scenes that show the same place
+2026-12-24,training scenes,CPU,0.0369,0.0336,dgfx-models-same-place-1224-081933: searches blendedmvs for scenes that show the same place
+2026-12-24,training scenes,CPU,0.0002,0.0002,dgfx-models-list-judge-wanderland-1224-082057: list the Wanderland scenes with right photos
+2026-12-24,training scenes,CPU,0.0007,0.0002,dgfx-models-check-cameras-1224-082116: checks the cameras of 2 scenes of blendedmvs
+2026-12-24,training scenes,CPU,0.0048,0.0026,dgfx-models-judge-wanderland-1224-082127: apply the final rule for the right photos to 8 Wanderland scenes on the volume
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-contact-1224-082140: draws 1 pictures of the scenes of ppisp
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-082229: draws 1 pictures of the scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0119,0.0077,dgfx-models-uco3d-between-1224-082302: photos of uCO3D between two painted ones
+2026-12-24,training scenes,CPU,0.0002,0.0006,dgfx-models-list-judge-wanderland-1224-082325: list the Wanderland scenes with right photos
+2026-12-24,training scenes,CPU,0.0037,0.0029,dgfx-models-draw-contact-1224-082334: draws 10 contact pages of wanderland
+2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-082348: draws the overlay sheet of splatpipe
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-audit-list-1224-082350: names of the scene folders
+2026-12-24,training scenes,CPU,0.0135,0.0122,dgfx-models-audit-1224-082410: compares 281 scene folders with their scene files
+2026-12-24,training scenes,CPU,0.0221,0.0388,dgfx-models-check-cameras-1224-082410: checks the cameras of 281 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0048,0.0082,dgfx-models-judge-wanderland-1224-082414: apply the final rule for the right photos to 8 Wanderland scenes on the volume
+2026-12-24,training scenes,CPU,0.0009,0.0002,dgfx-models-scene-list-1224-082431: brings the list of scenes up to date
+2026-12-24,training scenes,CPU,0.0178,0.0122,dgfx-models-uco3d-between-1224-082450: photos of uCO3D between two painted ones
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-082540: draws 1 pictures of the scenes of blendedmvs
+2026-12-24,training scenes,CPU,0.0002,0.0003,dgfx-models-list-judge-wanderland-1224-082600: list the Wanderland scenes with right photos
+2026-12-24,training scenes,CPU,0.0005,0.0003,dgfx-models-look-up-wanderland-1224-082601: measure which way is up in every Wanderland scene
+2026-12-24,training scenes,CPU,0.0702,0.0815,dgfx-models-judge-wanderland-1224-082634: apply the final rule for the right photos to 253 Wanderland scenes on the volume
+2026-12-24,training scenes,CPU,0.0005,0.0002,dgfx-models-look-up-wanderland-1224-082654: measure which way is up in every Wanderland scene
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-082713: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0005,0.0011,dgfx-models-fix-up-wanderland-1224-082721: write the measured up direction into scene.json of the Wanderland scenes
+2026-12-24,training scenes,CPU,0.0014,0.0016,dgfx-models-copy-uco3d-1224-082728: copy 5 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0040,0.0015,dgfx-models-same-place-dolls-1224-082759: trial of the search on four scenes of BlendedMVS
+2026-12-24,training scenes,CPU,0.0395,0.0647,dgfx-models-same-place-1224-082836: searches wanderland for scenes that show the same place
+2026-12-24,training scenes,CPU,0.0005,0.0002,dgfx-models-look-up-wanderland-1224-082840: measure which way is up in every Wanderland scene
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-082925: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.2537,0.2315,dgfx-models-copy-uco3d-1224-082940: copy 1300 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0369,0.0467,dgfx-models-same-place-1224-083150: searches megalith for scenes that show the same place
+2026-12-24,training scenes,CPU,0.0010,0.0000,dgfx-models-uco3d-twice-1224-083150: photos of uCO3D that are the same frame of the video
+2026-12-24,training scenes,CPU,0.0010,0.0002,dgfx-models-uco3d-twice-1224-083228: cameras of uCO3D photos that share a time in the video
+2026-12-24,training scenes,CPU,0.0005,0.0002,dgfx-models-delete-wanderland-1224-083422: delete 32 of our Wanderland scenes to judge their right photos again
+2026-12-24,training scenes,CPU,0.0003,0.0001,dgfx-models-list-wanderland-1224-083503: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.0011,0.0003,dgfx-models-draw-overlay-1224-083504: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.5659,0.1077,dgfx-models-copy-wanderland-1224-083545: copy 281 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-083613: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-083634: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.0011,0.0013,dgfx-models-check-cameras-1224-083706: checks the cameras of 8 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0040,0.0011,dgfx-models-same-place-dolls-1224-083708: trial of the search on four scenes of BlendedMVS
+2026-12-24,training scenes,CPU,0.0040,0.0015,dgfx-models-same-place-dolls-1224-083731: trial of the search on four scenes of BlendedMVS
+2026-12-24,training scenes,CPU,0.0040,0.0011,dgfx-models-same-place-dolls-1224-083812: trial of the search on four scenes of BlendedMVS
+2026-12-24,training scenes,CPU,0.0084,0.0056,dgfx-models-camera-probe-1224-083824: looks at the scenes that the camera check could not judge
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-083855: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.0089,0.0088,dgfx-models-camera-probe-1224-084005: looks at the scenes that the camera check could not judge
+2026-12-24,training scenes,CPU,0.0003,0.0001,dgfx-models-list-wanderland-1224-084154: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.5659,0.0014,dgfx-models-copy-wanderland-1224-084216: copy 281 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0032,0.0054,dgfx-models-check-megalith-wanderland-1224-084303: count the scenes of Megalith and Wanderland on the volume
+2026-12-24,training scenes,CPU,0.0159,0.0150,dgfx-models-check-wanderland-1224-084303: why the right photos of 4 Wanderland scenes fit worse
+2026-12-24,training scenes,CPU,0.0005,0.0002,dgfx-models-look-up-wanderland-1224-084305: measure which way is up in every Wanderland scene
+2026-12-24,training scenes,CPU,0.0173,0.0190,dgfx-models-check-trial-1224-084732: tries the camera check on 58 cases
+2026-12-24,training scenes,CPU,0.0005,0.0000,dgfx-models-look-wanderland-1224-084740: count left and right photos in the lists of some Wanderland scenes
+2026-12-24,training scenes,CPU,0.0005,0.0000,dgfx-models-delete-wanderland-1224-084850: delete 3 of our Wanderland scenes to correct their notes
+2026-12-24,training scenes,CPU,0.0003,0.0001,dgfx-models-list-wanderland-1224-085027: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.5659,0.0155,dgfx-models-copy-wanderland-1224-085052: copy 281 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0063,0.0043,dgfx-models-up-scan-1224-085140: compares the up direction of all uCO3D scenes with their photos
+2026-12-24,training scenes,CPU,0.0003,0.0001,dgfx-models-list-wanderland-1224-085158: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.5659,0.0014,dgfx-models-copy-wanderland-1224-085224: copy 281 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0110,0.0130,dgfx-models-check-trial-1224-085235: tries the camera check on 28 cases
+2026-12-24,training scenes,CPU,0.0032,0.0041,dgfx-models-check-megalith-wanderland-1224-085252: count the scenes of Megalith and Wanderland on the volume
+2026-12-24,training scenes,CPU,0.0079,0.0066,dgfx-models-double-exposures-1224-085310: measures the photos of 3 places of BlendedMVS
+2026-12-24,training scenes,CPU,0.0009,0.0007,dgfx-models-scene-list-1224-085342: brings the list of scenes up to date
+2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-look-up-wanderland-1224-085546: measure which way is up in every Wanderland scene
+2026-12-24,training scenes,CPU,0.0274,0.0161,dgfx-models-check-cameras-1224-085710: checks the cameras of 110 scenes of blendedmvs
+2026-12-24,training scenes,CPU,0.0070,0.0071,dgfx-models-check-cameras-1224-085719: checks the cameras of 25 scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0116,0.0088,dgfx-models-check-cameras-1224-085728: checks the cameras of 44 scenes of tartanair
+2026-12-24,training scenes,CPU,0.0019,0.0010,dgfx-models-check-cameras-1224-085737: checks the cameras of 8 scenes of ppisp
+2026-12-24,training scenes,CPU,0.0032,0.0022,dgfx-models-draw-double-exposures-1224-085740: draws 6 photos of BlendedMVS with their neighbours
+2026-12-24,training scenes,CPU,0.0116,0.0055,dgfx-models-check-cameras-1224-085750: checks the cameras of 43 scenes of uco3d
+2026-12-24,training scenes,CPU,0.0005,0.0000,dgfx-models-draw-double-exposures-1224-085911: draws 3 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-list-photos-1224-090022: lists the photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0119,0.0133,dgfx-models-double-exposures-1224-090049: measures 640 photos of 3 places of BlendedMVS
+2026-12-24,training scenes,CPU,0.0103,0.0091,dgfx-models-check-trial-1224-090050: tries the camera check on 12 cases
+2026-12-24,training scenes,CPU,0.0063,0.0006,dgfx-models-up-scan-1224-090212: compares the up direction of all Wanderland scenes with their photos
+2026-12-24,training scenes,CPU,0.0024,0.0013,dgfx-models-copy-uco3d-1224-090224: copy 1 of the 1 wanted scenes
+2026-12-24,training scenes,CPU,0.0145,0.0188,dgfx-models-double-exposures-1224-090248: measures 610 photos of 13 places of BlendedMVS
+2026-12-24,training scenes,CPU,0.0274,0.0116,dgfx-models-check-cameras-1224-090254: checks the cameras of 110 scenes of blendedmvs
+2026-12-24,training scenes,CPU,0.0070,0.0070,dgfx-models-check-cameras-1224-090303: checks the cameras of 25 scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0116,0.0081,dgfx-models-check-cameras-1224-090312: checks the cameras of 44 scenes of tartanair
+2026-12-24,training scenes,CPU,0.0019,0.0010,dgfx-models-check-cameras-1224-090322: checks the cameras of 8 scenes of ppisp
+2026-12-24,training scenes,CPU,0.0002,0.0001,"dgfx-models-list-uco3d-1224-090344: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.2537,0.0068,dgfx-models-copy-uco3d-1224-090404: copy 1300 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0620,0.0810,dgfx-models-double-exposures-1224-090439: measures 17773 photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0148,0.0081,dgfx-models-uco3d-count-1224-090531: count what the copied uCO3D objects hold
+2026-12-24,training scenes,CPU,0.0002,0.0001,"dgfx-models-list-uco3d-1224-090531: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.2537,0.0007,dgfx-models-copy-uco3d-1224-090552: copy 1300 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0570,0.1130,dgfx-models-check-cameras-1224-090604: checks the cameras of 281 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0037,0.0009,dgfx-models-photo-look-1224-090622: compares four doubtful photos with their partners
+2026-12-24,training scenes,CPU,0.0030,0.0023,dgfx-models-photo-look-1224-090700: compares four doubtful photos with their partners
+2026-12-24,training scenes,CPU,0.0534,0.0314,dgfx-models-uco3d-hits-1224-090725: count the painted photos of uCO3D again
+2026-12-24,training scenes,CPU,0.0011,0.0006,dgfx-models-uco3d-look-1224-090734: pictures of the first uCO3D objects with the splats on the masks
+2026-12-24,training scenes,CPU,0.0009,0.0001,dgfx-models-draw-double-exposures-1224-090758: draws 10 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0202,0.0316,dgfx-models-double-exposures-1224-090857: compares 1997 photos of BlendedMVS with spoiled copies
+2026-12-24,training scenes,CPU,0.0011,0.0003,dgfx-models-uco3d-look-1224-091013: pictures of the first uCO3D objects with the splats on the masks
+2026-12-24,training scenes,CPU,0.0092,0.0146,dgfx-models-double-exposures-1224-091337: looks for faded outlines in 1204 photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-091538: draws 1 pictures of the scenes of uco3d
+2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-draw-double-exposures-1224-091635: draws 4 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0009,0.0006,dgfx-models-scene-list-1224-091701: brings the list of scenes up to date
+2026-12-24,training scenes,CPU,0.0032,0.0009,dgfx-models-draw-double-exposures-1224-091707: draws 31 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0142,0.0162,dgfx-models-wanderland-look-1224-091750: compares left and right photos of the Wanderland scenes with odd cameras
+2026-12-24,training scenes,CPU,0.0005,0.0000,dgfx-models-draw-double-exposures-1224-091754: draws 3 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-draw-double-exposures-1224-091817: draws 5 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0005,0.0000,dgfx-models-draw-double-exposures-1224-091848: draws 3 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0005,0.0000,dgfx-models-draw-double-exposures-1224-091853: draws 4 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0005,0.0000,dgfx-models-draw-double-exposures-1224-091858: draws 3 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0018,0.0001,dgfx-models-draw-double-exposures-1224-091959: draws 18 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0023,0.0014,dgfx-models-draw-double-exposures-1224-092005: draws 23 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0046,0.0033,dgfx-models-draw-double-exposures-1224-092011: draws 60 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-draw-double-exposures-1224-092017: draws 4 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0234,0.0281,dgfx-models-check-trial-1224-092026: tries the camera check on 26 cases
+2026-12-24,training scenes,CPU,0.0011,0.0022,dgfx-models-double-exposures-1224-092152: looks for raised lines in 1153 photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0037,0.0018,dgfx-models-draw-double-exposures-1224-092244: draws 45 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0005,0.0000,dgfx-models-draw-double-exposures-1224-092323: draws 3 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0028,0.0082,dgfx-models-check-cameras-1224-092334: checks the cameras of 10 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0011,0.0015,dgfx-models-check-cameras-1224-092344: checks the cameras of 3 scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0018,0.0001,dgfx-models-draw-double-exposures-1224-092417: draws 13 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0009,0.0001,dgfx-models-draw-double-exposures-1224-092556: draws 9 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0014,0.0001,dgfx-models-draw-double-exposures-1224-092629: draws 7 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0026,0.0017,dgfx-models-prove-left-out-photos-1224-092753: copies four places of BlendedMVS into the container only
+2026-12-24,training scenes,CPU,0.0003,0.0005,dgfx-models-read-wanderland-tags-1224-092845: reads the tags of the Wanderland scenes on the volume
+2026-12-24,training scenes,CPU,0.0018,0.0001,dgfx-models-draw-double-exposures-1224-092930: draws 20 rows of photos of BlendedMVS
+2026-12-24,training scenes,CPU,0.0053,0.0122,dgfx-models-check-cameras-1224-093048: checks the cameras of 20 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0009,0.0006,dgfx-models-scene-list-1224-093612: brings the list of scenes up to date
+2026-12-24,training scenes,CPU,0.0002,0.0004,dgfx-models-list-places-1224-093633: names of the blendedmvs scenes
+2026-12-24,training scenes,CPU,0.0295,0.0434,dgfx-models-still-background-1224-093701: looks in 110 blendedmvs scenes for backgrounds that do not turn with the object
+2026-12-24,training scenes,CPU,0.0006,0.0004,dgfx-models-look-at-depth-1224-094145: draws where 9 turning objects of BlendedMVS have depth
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-094406: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-094418: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.0011,0.0003,dgfx-models-draw-overlay-1224-094430: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.0011,0.0007,dgfx-models-draw-overlay-1224-094442: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-094454: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.2363,0.0723,dgfx-models-check-cameras-1224-095139: checks the cameras of 1300 scenes of uco3d
+2026-12-24,training scenes,CPU,0.0002,0.0001,dgfx-models-list-blendedmvs-1224-095204: list the places of BlendedMVS
+2026-12-24,training scenes,CPU,0.0260,0.0057,dgfx-models-copy-blendedmvs-1224-095226: copy 109 of the 109 wanted scenes
+2026-12-24,training scenes,CPU,0.0032,0.0016,dgfx-models-check-cameras-1224-095325: checks the cameras of 11 scenes of blendedmvs
+2026-12-24,training scenes,CPU,0.0003,0.0001,dgfx-models-audit-list-1224-095453: names of the scene folders
+2026-12-24,training scenes,CPU,0.0169,0.0154,dgfx-models-audit-1224-095515: compares 3457 scene folders with their scene files
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-audit-list-1224-095800: names of the scene folders
+2026-12-24,training scenes,CPU,0.0336,0.0064,dgfx-models-audit-1224-095821: compares 1301 scene folders with their scene files
+2026-12-24,training scenes,CPU,0.0009,0.0003,dgfx-models-scene-list-1224-095851: brings the list of scenes up to date
+2026-12-24,training scenes,CPU,0.0011,0.0002,dgfx-models-draw-overlay-1224-095906: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-095922: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.0009,0.0007,dgfx-models-scene-list-1224-095938: brings the list of scenes up to date
+2026-12-24,training scenes,CPU,0.0011,0.0002,dgfx-models-draw-overlay-1224-095938: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-095941: draws 1 pictures of the scenes of uco3d
+2026-12-24,training scenes,CPU,0.0011,0.0003,dgfx-models-draw-overlay-1224-095954: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.0011,0.0007,dgfx-models-draw-overlay-1224-095957: draws 1 pictures of the scenes of uco3d
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-100010: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.0011,0.0007,dgfx-models-draw-overlay-1224-100013: draws 1 pictures of the scenes of uco3d
+2026-12-24,training scenes,CPU,0.0011,0.0006,dgfx-models-draw-overlay-1224-100408: draws 1 pictures of the scenes of uco3d
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-100423: draws 1 pictures of the scenes of uco3d
+2026-12-24,training scenes,CPU,0.0055,0.0030,dgfx-models-mask-rays-1224-100604: do the masks agree with the cameras in 71 objects of uCO3D
 2026-12-24,splat reader,T4,0.1000,0.0437,dgfx-models-splat-reader-look: first look at the scene and comparison with LitePT
 2026-12-24,splat reader,T4,0.1000,0.0180,dgfx-models-splat-reader-speed: first speed of the convolution against spconv and of the neighbour search
 2026-12-24,splat reader,T4,0.0365,0.0083,"dgfx-models-splat-reader-tune-1224-071611: faster forms of the convolution, the neighbour table and the neighbour search"
