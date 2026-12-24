@@ -5,7 +5,7 @@ one. The right photos are therefore turned by 1 to 9 degrees against their camer
 """
 
 import json
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass, replace
 
 import cv2
@@ -24,6 +24,7 @@ POINT_SIZE = 0.05
 PATCH = 24
 SEARCH = 32
 FEWEST_PATCHES = 100
+FEWEST_PHOTOS = 6
 
 
 @dataclass(frozen=True)
@@ -211,22 +212,34 @@ def find_shifts(
     return np.array(shifts, np.float64).reshape(-1, 4)
 
 
-def measure_misfit(shifts: Iterable[NDArray[np.float64]]) -> dict[str, float | None]:
-    """Returns the shift that all patches share, by part of the photo.
+def measure_misfit(shifts: Collection[NDArray[np.float64]]) -> dict[str, float | None]:
+    """Says how far the drawn points are from the photos. Takes one array per photo.
 
-    It is in pixels of a photo that is 800 wide, as in the source.
+    `middle` and `border` are the shift that all patches in this part of the photos
+    share. Three of four photos are shifted by less than `photo`, which also finds
+    photos that are wrong in different directions. The values are in pixels of a
+    photo that is 800 wide, as in the source. What rests on too little has no value.
 
-    One patch can be found in a wrong place, so the middle half of them counts. A
-    part with too few patches has no value.
+    One patch can be found in a wrong place, so the middle half of them counts.
     """
+    scale = 800 / DRAWN_SIDE
     found = np.concatenate([np.empty((0, 4)), *shifts])
     from_middle = np.abs(found[:, :2] - DRAWN_SIDE / 2).max(axis=1)
     parts = {"middle": from_middle < 90, "border": from_middle >= 130}
-    return {
-        part: float(np.linalg.norm(trim_mean(found[chosen, 2:], 0.25)))
-        * 800
-        / DRAWN_SIDE
+    misfit: dict[str, float | None] = {
+        part: float(np.linalg.norm(trim_mean(found[chosen, 2:], 0.25))) * scale
         if chosen.sum() >= FEWEST_PATCHES
         else None
         for part, chosen in parts.items()
     }
+    by_photo = [
+        np.linalg.norm(np.median(photo[:, 2:], axis=0))
+        for photo in shifts
+        if len(photo) > 10
+    ]
+    misfit["photo"] = (
+        float(np.quantile(by_photo, 0.75)) * scale
+        if len(by_photo) >= FEWEST_PHOTOS
+        else None
+    )
+    return misfit

@@ -57,9 +57,10 @@ REPOSITORY = "ai4ce/wanderland"
 REVISION = "2ef8b26ff077af751bb37440b5d8fc6b27f8acbc"
 MACHINE = Machine(cores=2, memory_gib=6, max_containers=10)
 WANTED_POINTS = 4_000_000
-# In pixels of a photo that is 800 wide. After the correction, 11 measured scenes had
-# right photos at most 2.5 worse than the left ones.
-ALLOWED_SHIFT = 5
+# How much worse the right photos may fit than the left ones, in pixels of a photo that
+# is 800 wide. In 11 measured scenes this was at most 3.4 for the middle and the border
+# and 4 for a photo. A scene with wrong photos had 18 for a photo.
+ALLOWED_SHIFTS = {"middle": 5, "border": 5, "photo": 10}
 
 # A trial with `--first 5` meets every hard case.
 FIRST_SCENES = (
@@ -220,7 +221,7 @@ def do_right_photos_fit(
         if None not in (*left.values(), *right.values()):
             break
     return all(
-        shift is not None and shift <= (left[part] or 0) + ALLOWED_SHIFT
+        shift is not None and shift <= (left[part] or 0) + ALLOWED_SHIFTS[part]
         for part, shift in right.items()
     )
 
