@@ -66,7 +66,7 @@ Each command covers both languages. `uv` installs the Python tools the first tim
 
 ## Sign in to the web app
 
-Everyone may look at the app and its samples. Starting a run needs a signed-in device, because it costs money. This command prints a link that works once and stays valid for 7 days. Put a name behind it for another person.
+Everyone may look at the app and its samples. Starting a run needs a signed-in device, because it costs money. This command prints a link that works once and stays valid for 7 days. Put a name behind it for another person. The part of the link before `/sign-in` is the address of the app. It holds the name of our Modal account, so it is not written down in this repo.
 
 ```sh
 uv run python -m server.sign_in_link

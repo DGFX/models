@@ -95,3 +95,4 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,fill and repair model,L40S,0.2307,0.2128,dgfx-models-overfit-1224-081959: one made-up pair per job
 2026-12-24,fill and repair model,CPU,0.0106,0.0037,dgfx-models-loader-test-1224-082907: 240 pairs to read them from cold containers
 2026-12-24,fill and repair model,CPU,0.0317,0.0122,dgfx-models-loader-test-1224-083027: how fast cold containers read training pairs
+2026-12-24,test app,CPU,0.0184,0.0191,dgfx-models-app-side-views-1224-091116: all camera buttons for four first views of the park scan
