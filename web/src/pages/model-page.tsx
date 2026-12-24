@@ -70,6 +70,7 @@ function JobArea({ model }: { model: Model }) {
   );
   const sample = model.samples?.find(({ id }) => id === sampleId);
   const shownJob = jobId ? opened.job : (sample?.job ?? undefined);
+  const isLookingForRun = status.signed_in && isFirstLook && !jobId;
 
   useEffect(() => {
     if (!isFirstLook || !jobs) return;
@@ -102,17 +103,27 @@ function JobArea({ model }: { model: Model }) {
           {shownJob ? (
             <CompareViewer
               key={shownJob.id}
-              urls={{
-                before: shownJob.input.view_url,
-                after: shownJob.result?.view_url ?? null,
-              }}
+              urls={
+                isLookingForRun
+                  ? { before: null, after: null }
+                  : {
+                      before: shownJob.input.view_url,
+                      after: shownJob.result?.view_url ?? null,
+                    }
+              }
               camera={shownJob.input.camera}
-              notes={{
-                before: isActive(shownJob)
-                  ? "Your file shows here when it has been read."
-                  : "This file cannot be shown.",
-                after: <JobProgress job={shownJob} problem={opened.problem} />,
-              }}
+              notes={
+                isLookingForRun
+                  ? { before: "Loading", after: "Loading" }
+                  : {
+                      before: isActive(shownJob)
+                        ? "Your file shows here when it has been read."
+                        : "This file cannot be shown.",
+                      after: (
+                        <JobProgress job={shownJob} problem={opened.problem} />
+                      ),
+                    }
+              }
             />
           ) : (
             <ViewerPlaceholder
