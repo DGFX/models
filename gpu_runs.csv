@@ -53,4 +53,12 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0048,0.0050,dgfx-models-judge-wanderland-1224-082414: apply the final rule for the right photos to 8 Wanderland scenes on the volume
 2026-12-24,training scenes,CPU,0.0002,0.0002,dgfx-models-list-judge-wanderland-1224-082600: list the Wanderland scenes with right photos
 2026-12-24,training scenes,CPU,0.0005,0.0003,dgfx-models-look-up-wanderland-1224-082601: measure which way is up in every Wanderland scene
-2026-12-24,training scenes,CPU,0.0702,,dgfx-models-judge-wanderland-1224-082634: apply the final rule for the right photos to 253 Wanderland scenes on the volume
+2026-12-24,training scenes,CPU,0.0702,0.0789,dgfx-models-judge-wanderland-1224-082634: apply the final rule for the right photos to 253 Wanderland scenes on the volume
+2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-look-up-wanderland-1224-082654: measure which way is up in every Wanderland scene
+2026-12-24,training scenes,CPU,0.0005,0.0011,dgfx-models-fix-up-wanderland-1224-082721: write the measured up direction into scene.json of the Wanderland scenes
+2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-look-up-wanderland-1224-082840: measure which way is up in every Wanderland scene
+2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-delete-wanderland-1224-083422: delete 32 of our Wanderland scenes to judge their right photos again
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-083503: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.5659,0.0765,dgfx-models-copy-wanderland-1224-083545: copy 281 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-084154: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.5659,0.0002,dgfx-models-copy-wanderland-1224-084216: copy 281 of the 281 wanted scenes
