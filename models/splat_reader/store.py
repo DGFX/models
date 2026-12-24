@@ -2,6 +2,7 @@ import math
 import os
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, fields
+from functools import cache
 from pathlib import Path
 from typing import Self
 
@@ -30,6 +31,8 @@ FULL_16_BITS = 2**15 - 1
 FULL_8_BITS = 2**7 - 1
 CROPS_PER_STEP = (8, 4, 1)
 SHARE_OF_STEPS = (0.5, 0.3, 0.2)
+FIRST_SCENES = 4
+STEPS_PER_NEW_SCENE = 3
 COLUMNS = {
     "position": ("<f4", 3),
     "log_size": ("<f2", 3),
@@ -73,14 +76,6 @@ class Piece:
 class Batch:
     records: Tensor
     pieces: list[Piece]
-
-
-def empty_records(count: int) -> np.ndarray:
-    return torch.empty(
-        (count, RECORD.itemsize),
-        dtype=torch.uint8,
-        pin_memory=torch.cuda.is_available(),
-    ).numpy()
 
 
 def pack_bits(flags: Tensor) -> Tensor:
@@ -224,7 +219,8 @@ class StoredScene:
         begins, ends = self.starts[blocks], self.starts[blocks + 1]
         breaks = np.flatnonzero(begins[1:] != ends[:-1])
         begins, ends = begins[np.append(0, breaks + 1)], ends[np.append(breaks, -1)]
-        records, row = empty_records(int((ends - begins).sum())), 0
+        rows, row = int((ends - begins).sum()), 0
+        records = np.empty((rows, RECORD.itemsize), np.uint8)
         with (self.folder / RECORDS_FILE).open("rb", buffering=0) as file:
             for begin, end in zip(begins.tolist(), ends.tolist(), strict=True):
                 target = records[row : row + end - begin]
@@ -276,9 +272,13 @@ def positions(records: np.ndarray) -> np.ndarray:
 
 
 def join_crops(found: list[tuple[np.ndarray, Piece]]) -> Batch:
-    records = empty_records(sum(piece.count for _, piece in found))
-    np.concatenate([crop for crop, _ in found], out=records)
-    return Batch(torch.from_numpy(records), [piece for _, piece in found])
+    records = torch.empty(
+        (sum(piece.count for _, piece in found), RECORD.itemsize),
+        dtype=torch.uint8,
+        pin_memory=torch.cuda.is_available(),
+    )
+    np.concatenate([crop for crop, _ in found], out=records.numpy())
+    return Batch(records, [piece for _, piece in found])
 
 
 class BatchReader:
@@ -287,14 +287,17 @@ class BatchReader:
         folders: list[Path],
         seed: int,
         splats: int = 800_000,
-        threads: int = 4,
+        threads: int = 8,
         ahead: int = 8,
     ) -> None:
-        self.scenes = [StoredScene.open(folder) for folder in folders]
+        refuse_test_scenes(*folders, *(folder.name for folder in folders))
+        order = np.random.default_rng(seed).permutation(len(folders))
+        self.folders = [folders[place] for place in order]
+        self.open = cache(StoredScene.open)
+        self.pool = ThreadPoolExecutor(threads)
         self.seed = seed
         self.splats = splats
         self.ahead = ahead
-        self.pool = ThreadPoolExecutor(threads)
         self.coming: dict[int, Future[Batch]] = {}
 
     def __call__(self, step: int) -> Batch:
@@ -307,9 +310,10 @@ class BatchReader:
         chance = np.random.default_rng((self.seed, step))
         crops = int(chance.choice(CROPS_PER_STEP, p=SHARE_OF_STEPS))
         count = self.splats // crops
+        joined = min(len(self.folders), FIRST_SCENES + step // STEPS_PER_NEW_SCENE)
         found = []
-        for number in chance.integers(len(self.scenes), size=crops):
-            scene = self.scenes[number]
+        for number in chance.integers(joined, size=crops):
+            scene = self.open(self.folders[number])
             parts = PARTS * count / len(scene)
             least = 1 if crops == 1 else min(PARTS, math.ceil(parts))
             most = max(1, min(PARTS, math.floor(parts))) if crops == 1 else PARTS

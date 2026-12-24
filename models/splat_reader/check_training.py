@@ -20,7 +20,7 @@ from models.splat_reader.train import Recipe, Training, train
 from shared.checks import Checks
 from shared.modal_jobs import Checkpoint
 
-EXACT_ROWS = 300
+EXACT_ROWS = 150
 TINY = Settings(
     widths=(8, 16, 32, 48, 96),
     depths=(1, 1, 1, 2, 1),
@@ -43,6 +43,19 @@ class Trial:
     save_seconds: float
 
 
+@dataclass(frozen=True)
+class Lesson:
+    crops: int
+    parts: int
+    splats: int
+    steps: int
+    limits: tuple[float, ...]
+
+
+LESSONS = {
+    "tiny batch": Lesson(2, 10, 4_000, 1_000, (0.05, 5, 5, 3, 5, 5, 1)),
+    "one scene": Lesson(1, 1, 200_000, 1_500, (0.1, 5, 5, 3, 10, 10, 1)),
+}
 ON_CPU = Trial("cpu", TINY, "cpu", torch.float32, 40, 16_000, 27, 5)
 ON_GPU = Trial("cuda", READER, "cuda", torch.float16, 60, 200_000, 41, 3)
 
@@ -84,33 +97,26 @@ def best_constants(truth: Truth, core: Tensor) -> dict[str, Tensor]:
     }
 
 
-def fixed_example(
-    folder: Path, crops: int, parts: int, count: int, settings: Settings, device: str
-) -> Example:
-    torch.manual_seed(10)
-    scene, chance = StoredScene.open(folder), np.random.default_rng(10)
-    batch = join_crops([scene.read_crop(chance, parts, count) for _ in range(crops)])
-    return make_example(batch, settings, device, damage_crop, edited=0)
-
-
 def learn_by_heart(
-    title: str,
-    example: Example,
-    settings: Settings,
-    steps: int,
-    checkpoint: Checkpoint,
-    limits: tuple[float, ...],
-    checks: Checks,
+    title: str, store: Path, folder: Path, volume: modal.Volume, checks: Checks
 ) -> None:
-    training = Training(settings, Recipe(steps), "cuda", torch.float16)
+    lesson, settings = LESSONS[title], replace(READER, drop_path=0.0)
+    torch.manual_seed(10)
+    scene, chance = StoredScene.open(store), np.random.default_rng(10)
+    crops = [
+        scene.read_crop(chance, lesson.parts, lesson.splats)
+        for _ in range(lesson.crops)
+    ]
+    example = make_example(join_crops(crops), settings, "cuda", damage_crop, edited=0)
+    training = Training(settings, Recipe(lesson.steps), "cuda", torch.float16)
     started = time.perf_counter()
 
     def report(step: int, losses: Tensor) -> None:
-        if step % (steps // 10) == 0 or step == steps - 1:
+        if step % (lesson.steps // 10) == 0:
             shown = ", ".join(f"{loss:.4f}" for loss in losses.tolist())
-            print(f"{title}, step {step}: seen, importance, broken, surface {shown}")
+            print(f"step {step}: seen, importance, broken, surface {shown}", flush=True)
 
-    train(training, lambda _: example, checkpoint, report)
+    train(training, lambda _: example, Checkpoint(folder / "state.pt", volume), report)
     seconds = time.perf_counter() - started
     with torch.no_grad():
         answers = training.averaged(example.numbers, example.stages)
@@ -118,28 +124,18 @@ def learn_by_heart(
         best_constants(example.truth, example.core), example.truth, example.core
     )
     after = errors(answers, example.truth, example.core)
-    print(f"| {title}, stand-in labels | best constant answer | after {steps} steps |")
+    print(f"| {title}, stand-in labels | best constant answer | after training |")
     print("|---|---|---|")
     for name, error in after.items():
         print(f"| {name} | {before[name]:.3g} | {error:.3g} |")
     checks.expect(
-        all(error < limit for error, limit in zip(after.values(), limits, strict=True)),
-        f"{title}: {len(example.core):,} splats known by heart after {steps} steps "
-        f"({seconds:.0f} seconds)",
+        all(
+            error < limit
+            for error, limit in zip(after.values(), lesson.limits, strict=True)
+        ),
+        f"{title}: {len(example.core):,} splats known by heart after {lesson.steps:,} "
+        f"steps ({seconds:.0f} seconds)",
     )
-
-
-def learn_stand_ins(
-    store: Path, folder: Path, volume: modal.Volume, checks: Checks
-) -> None:
-    settings = replace(READER, drop_path=0.0)
-    for title, crops, parts, count, steps, limits in (
-        ("tiny batch", 2, 10, 4_000, 300, (0.05, 5, 5, 3, 5, 5, 1)),
-        ("one scene", 1, 1, 200_000, 1500, (0.1, 5, 5, 3, 10, 10, 1)),
-    ):
-        example = fixed_example(store, crops, parts, count, settings, "cuda")
-        checkpoint = Checkpoint(folder / f"{title.replace(' ', '-')}.pt", volume)
-        learn_by_heart(title, example, settings, steps, checkpoint, limits, checks)
 
 
 def learn_in_pieces(

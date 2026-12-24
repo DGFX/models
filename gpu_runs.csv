@@ -81,3 +81,11 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,splat reader,T4,0.0381,0.0055,dgfx-models-splat-reader-interruption-gpu-1224-083500: a run that dies and goes on
 2026-12-24,splat reader,CPU,0.0053,0.0019,dgfx-models-splat-reader-slowly-1224-083538: our own parts against a slow calculation
 2026-12-24,splat reader,CPU,0.0116,0.0066,dgfx-models-splat-reader-cold-reads-1224-083703: how fast the volume is before anything is cached
+2026-12-24,splat reader,A10,0.0871,0.0876,dgfx-models-splat-reader-waiting-1224-084840: time the GPU waits for data
+2026-12-24,splat reader,A10,0.0303,0.0093,"dgfx-models-splat-reader-tiny-batch-1224-084848: learns stand-in labels by heart, no trained model"
+2026-12-24,splat reader,A10,0.0327,0.0111,"dgfx-models-splat-reader-largest-file-a10-1224-084859: seconds, memory and price per step and per file"
+2026-12-24,splat reader,CPU,0.0159,0.0070,"dgfx-models-splat-reader-look-at-labels-1224-085534: how rough the stand-in labels are, and where the time to open the store goes"
+2026-12-24,splat reader,CPU,0.0095,0.0023,dgfx-models-splat-reader-look-at-signs-1224-090231: why the network does not learn the stand-in surface labels
+2026-12-24,splat reader,CPU,0.0095,0.0032,dgfx-models-splat-reader-look-at-signs-1224-090501: why the network does not learn the stand-in surface labels
+2026-12-24,splat reader,CPU,0.0042,0.0026,dgfx-models-splat-reader-reader-start-1224-090632: whether the reader keeps up from the first step
+2026-12-24,splat reader,CPU,0.0053,0.0031,dgfx-models-splat-reader-store-1224-090632: stores one scene with stand-in labels

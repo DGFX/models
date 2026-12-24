@@ -3,6 +3,7 @@ import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 
 import modal
@@ -28,7 +29,7 @@ STORED_SCENE = DATA / "store" / SCENE
 MADE_UP = DATA / "made-up"
 LITEPT = "bf898d7fd73cc4dbd0cbd4e2897b65f6141824dd"
 LITEPT_FOLDER = Path("/litept")
-THREADS = 4
+GPUS = ("T4", "L4", "A10")
 
 app = modal.App()
 volume = modal.Volume.from_name(
@@ -184,18 +185,35 @@ def interruption(name: str, run: str) -> int:
 
 @app.function(image=plain_image, volumes={"/data": volume})
 @paid
-def stand_ins(run: str) -> int:
+def stand_ins(title: str, run: str) -> int:
     checks = Checks()
-    check_training.learn_stand_ins(STORED_SCENE, DATA / "runs" / run, volume, checks)
+    check_training.learn_by_heart(
+        title, STORED_SCENE, DATA / "runs" / run, volume, checks
+    )
     return checks.failed
 
 
 @app.function(image=spconv_image, volumes={"/data": read_only})
 @paid
-def speed(threads: int, hourly_usd: float) -> int:
-    measure.measure_training(sorted(MADE_UP.iterdir()), threads, hourly_usd)
-    measure.measure_answers(load_splats(), hourly_usd)
+def speed(hourly_usd: float) -> int:
+    measure.measure_training(sorted(MADE_UP.iterdir()), hourly_usd)
+    measure.measure_answers(load_splats(), (1_000_000, 3_000_000), hourly_usd)
     return 0
+
+
+@app.function(image=spconv_image, volumes={"/data": read_only})
+@paid
+def largest_file(hourly_usd: float) -> int:
+    measure.measure_answers(load_splats(), (8_000_000,), hourly_usd)
+    return 0
+
+
+@app.function(image=plain_image, volumes={"/data": read_only})
+@paid
+def waiting() -> int:
+    checks = Checks()
+    measure.measure_waiting(sorted(MADE_UP.iterdir()), checks)
+    return checks.failed
 
 
 @dataclass(frozen=True)
@@ -212,27 +230,37 @@ def job(
     return replace(own, **machine)
 
 
-def speed_on(gpu: str, minutes: float) -> Command:
-    own = job(
-        f"speed-{gpu.lower()}",
-        "seconds, memory and waiting per step and per file",
-        minutes,
-        2 * minutes,
-        gpu=gpu,
-        cores=THREADS,
-        memory_gib=16,
-    )
+CPU = {"cores": 4, "memory_gib": 16}
+
+
+def priced_on(gpu: str, name: str, function: modal.Function, minutes: float) -> Command:
+    note = "seconds, memory and price per step and per file"
+    own = job(f"{name}-{gpu.lower()}", note, minutes, 2 * minutes, gpu=gpu, **CPU)
     hourly_usd = own.hourly_usd(Workspace.from_context().billing.rates())
-    return Command(speed, own, ((THREADS, float(hourly_usd)),))
+    return Command(function, own, ((float(hourly_usd),),))
+
+
+def run_name() -> str:
+    return f"{datetime.now(UTC):%m%d-%H%M%S}"
 
 
 def interruption_on(name: str, trial: str, **machine: object) -> Command:
-    run = f"{datetime.now(UTC):%m%d-%H%M%S}"
     own = job(name, "a run that dies and goes on", 3, 10, retries=1, **machine)
-    return Command(interruption, own, ((trial, run),))
+    return Command(interruption, own, ((trial, run_name()),))
 
 
-CPU = {"cores": 4, "memory_gib": 16}
+def stand_ins_of(title: str, minutes: float, **machine: object) -> Command:
+    own = job(
+        title.replace(" ", "-"),
+        "learns stand-in labels by heart, no trained model",
+        minutes,
+        2 * minutes,
+        retries=1,
+        **machine,
+    )
+    return Command(stand_ins, own, ((title, run_name()),))
+
+
 COMMANDS: dict[str, Callable[[], Command]] = {
     "scene": lambda: Command(
         download_scene, job("scene", "downloads the scene of all checks", 1, 5)
@@ -269,26 +297,26 @@ COMMANDS: dict[str, Callable[[], Command]] = {
         job("made-up", "160 made-up scenes at full size", 4, 10, containers=4),
         tuple((list(range(first, 160, 4)),) for first in range(4)),
     ),
-    "speed-t4": lambda: speed_on("T4", 5),
-    "speed-l4": lambda: speed_on("L4", 4),
-    "speed-a10": lambda: speed_on("A10", 3),
+    **{
+        f"speed-{gpu.lower()}": partial(priced_on, gpu, "speed", speed, 3)
+        for gpu in GPUS
+    },
+    **{
+        f"largest-file-{gpu.lower()}": partial(
+            priced_on, gpu, "largest-file", largest_file, 1.5
+        )
+        for gpu in GPUS
+    },
+    "waiting": lambda: Command(
+        waiting,
+        job("waiting", "time the GPU waits for data", 2, 4, gpu="A10", **CPU),
+    ),
     "interruption-cpu": lambda: interruption_on("interruption-cpu", "ON_CPU", **CPU),
     "interruption-gpu": lambda: interruption_on(
         "interruption-gpu", "ON_GPU", gpu="T4", memory_gib=16
     ),
-    "stand-ins": lambda: Command(
-        stand_ins,
-        job(
-            "stand-ins",
-            "learns stand-in labels by heart, no trained model",
-            6,
-            12,
-            gpu="T4",
-            retries=1,
-            memory_gib=16,
-        ),
-        ((f"{datetime.now(UTC):%m%d-%H%M%S}",),),
-    ),
+    "tiny-batch": lambda: stand_ins_of("tiny batch", 2, gpu="T4"),
+    "one-scene": lambda: stand_ins_of("one scene", 3, gpu="A10", memory_gib=16),
 }
 
 

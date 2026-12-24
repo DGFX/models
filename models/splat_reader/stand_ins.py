@@ -10,13 +10,15 @@ from models.splat_reader.labels import (
     DIRECTIONS,
     KINDS,
     KNOWN,
+    NORMAL,
     Truth,
     direction_bin,
     surely_good,
 )
 
 RING = 60
-PLANE_NEIGHBOURS = 16
+PLANE_NEIGHBOURS = 64
+EDGE_ON = 0.2
 ROWS_AT_ONCE = 200_000
 
 
@@ -64,19 +66,20 @@ def stand_in_truth(splats: Splats, cameras: Tensor) -> Truth:
         towards_nearest = torch.where(closer[:, None], towards, towards_nearest)
     amount = weights.sum(1)
     normal = plane_normals(position)
-    side = (normal * towards_nearest).sum(1, keepdim=True)
+    side = (normal * towards_nearest).sum(1)
     volume = splats.log_size.sum(1).exp()
     score = 0.3 * standard(splats.opacity) + 0.7 * standard(volume)
     rank = score.argsort().argsort() / (count - 1)
     amount_seen = (amount / amount.median()).log1p()
     known = torch.ones(count, KNOWN, dtype=torch.bool, device=position.device)
     known[:, : len(KINDS)] = surely_good(splats, amount_seen)[:, None]
+    known[:, NORMAL] = side.abs() > EDGE_ON
     return Truth(
         amount_seen,
         nearest.log(),
         weights / amount.clamp(min=1e-30)[:, None],
         rank[:, None].expand(-1, 3).float(),
-        torch.where(side < 0, -normal, normal),
+        torch.where(side[:, None] < 0, -normal, normal),
         torch.zeros(count, len(KINDS), dtype=torch.bool, device=position.device),
         known,
     )

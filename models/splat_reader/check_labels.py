@@ -261,10 +261,11 @@ def check_losses(crop: Crop, checks: Checks) -> None:
     for answer in answers.values():
         answer.requires_grad_()
     losses = head_losses(answers, truth, crops, core)
+    values = losses.tolist()
     fixed = {name: answer.detach() for name, answer in answers.items()}
     slow = slow_losses(fixed, truth, crops, core)
     for name, expected in slow.items():
-        found = float(losses[HEADS.index(name)])
+        found = values[HEADS.index(name)]
         checks.expect(
             abs(found / expected - 1) < 1e-4,
             f"loss of {name}: {found:.5f}, slow calculation {expected:.5f}",

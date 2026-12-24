@@ -1,7 +1,7 @@
 import gc
 import math
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from pathlib import Path
 
@@ -22,12 +22,14 @@ from models.splat_reader.store import (
     decode,
 )
 from models.splat_reader.train import Recipe, Training
+from shared.checks import Checks
 
 WARM_UP = 5
 STEPS = WARM_UP + 30
-READ_BATCHES = 40
+LONG_RUN = 150
+STEPS_PER_LINE = 25
+MOST_WAITING = 0.05
 RUNS = {"pilot": 5_000, "3 x 3,000": 9_000, "full": 25_000}
-FILE_SIZES = (1_000_000, 3_000_000, 8_000_000)
 
 
 def finished() -> float:
@@ -56,16 +58,6 @@ def mean(values: list[float]) -> float:
     return sum(values) / len(values)
 
 
-def time_reading(folders: list[Path], threads: int) -> None:
-    reader = BatchReader(folders, seed=13, threads=threads)
-    for title in ("for the first time", "again"):
-        began = time.perf_counter()
-        for _ in reader.pool.map(reader.read, range(READ_BATCHES)):
-            pass
-        seconds = (time.perf_counter() - began) / READ_BATCHES
-        print(f"{threads} threads read a batch {title} in {seconds:.3f} s", flush=True)
-
-
 def time_neighbour_search(batch: Batch) -> float:
     splats, _ = decode(batch.records.cuda())
     counts = torch.tensor([piece.count for piece in batch.pieces])
@@ -82,7 +74,7 @@ def time_steps(
     training: Training,
     batch_of: Callable[[int], Batch],
     steps: range,
-    find_neighbours: Callable[[Tensor, Tensor], Neighbours],
+    find_neighbours: Callable[[Tensor, Tensor], Neighbours] = neighbour_table,
 ) -> list[float]:
     seconds = []
     for step in steps:
@@ -94,48 +86,93 @@ def time_steps(
             )
         )
         seconds.append(finished() - began)
-    return seconds[WARM_UP:]
+    return seconds
 
 
 def measure_convolution(
-    name: str, reader: BatchReader, steps: range, searching: float, hourly_usd: float
+    name: str, batches: list[Batch], searching: float, hourly_usd: float
 ) -> str:
     clear_memory()
     training = Training(READER, Recipe(1000), "cuda", torch.float16)
-    find_neighbours = convolutions()[name]
-    from_volume = time_steps(training, reader, steps, find_neighbours)
+    seconds = time_steps(
+        training, batches.__getitem__, range(STEPS), convolutions()[name]
+    )
     used, held = peak_gib()
-    batches = dict(zip(steps, reader.pool.map(reader.read, steps), strict=True))
-    from_memory = time_steps(training, batches.__getitem__, steps, find_neighbours)
-    is_whole = [len(batches[step].pieces) == 1 for step in steps[WARM_UP:]]
-    pairs = list(zip(from_memory, is_whole, strict=True))
-    crops = mean([seconds for seconds, whole in pairs if not whole])
-    scene = mean([seconds for seconds, whole in pairs if whole])
+    crops, scene = (
+        mean(
+            [
+                took
+                for took, batch in zip(
+                    seconds[WARM_UP:], batches[WARM_UP:], strict=True
+                )
+                if (len(batch.pieces) == 1) == is_whole
+            ]
+        )
+        for is_whole in (False, True)
+    )
     share = SHARE_OF_STEPS[CROPS_PER_STEP.index(1)]
     usual = (1 - share) * crops + share * scene
-    waiting = 1 - sum(from_memory) / sum(from_volume)
     prices = [count * usual / 3600 * hourly_usd for count in RUNS.values()]
     return (
-        f"| {name} | {crops:.3f} | {scene:.3f} | {usual:.3f} | {waiting:.1%} "
+        f"| {name} | {crops:.3f} | {scene:.3f} | {usual:.3f} "
         f"| {used:.1f}, {held:.1f} | {searching * 1000:.0f} ms, "
         f"{searching / usual:.1%} | " + " | ".join(f"{usd:.2f}" for usd in prices)
     ) + " |"
 
 
-def measure_training(folders: list[Path], threads: int, hourly_usd: float) -> None:
-    time_reading(folders, threads)
-    reader = BatchReader(folders, seed=12, threads=threads)
-    searching = time_neighbour_search(reader.read(0))
+def measure_training(folders: list[Path], hourly_usd: float) -> None:
+    reader = BatchReader(folders, seed=12)
+    batches = list(reader.pool.map(reader.read, range(STEPS)))
+    searching = time_neighbour_search(batches[0])
     print(
         "| Convolution | Step of crops, s | Step of a whole scene, s | Usual step, s "
-        "| GPU waits for data | Memory used, held, GiB | 8th neighbour | "
+        "| Memory used, held, GiB | 8th neighbour | "
         + " | ".join(f"{name}, USD" for name in RUNS)
         + " |"
     )
-    for number, name in enumerate(convolutions()):
-        steps = range(number * STEPS, (number + 1) * STEPS)
-        row = measure_convolution(name, reader, steps, searching, hourly_usd)
-        print(row, flush=True)
+    for name in convolutions():
+        print(measure_convolution(name, batches, searching, hourly_usd), flush=True)
+
+
+def measure_waiting(folders: list[Path], checks: Checks) -> None:
+    training = Training(READER, Recipe(LONG_RUN), "cuda", torch.float16)
+    reader = BatchReader(folders, seed=14)
+    waited, seconds = [], []
+
+    def next_batch(step: int) -> Batch:
+        asked = time.perf_counter()
+        batch = reader(step)
+        waited.append(time.perf_counter() - asked)
+        return batch
+
+    for first in range(0, LONG_RUN, STEPS_PER_LINE):
+        steps = range(first, first + STEPS_PER_LINE)
+        block = time_steps(training, next_batch, steps)
+        seconds += block
+        print(
+            f"steps {first} to {steps[-1]}: {mean(block):.3f} s per step, "
+            f"{mean(waited[first:]):.3f} s of them without data, "
+            f"the longest step {max(block):.1f} s",
+            flush=True,
+        )
+    last = range(LONG_RUN - STEPS, LONG_RUN)
+    batches = dict(zip(last, reader.pool.map(reader.read, last), strict=True))
+    from_memory = mean(time_steps(training, batches.__getitem__, last))
+    usual = mean(seconds[-STEPS:])
+    start = sum(seconds) - LONG_RUN * from_memory
+    print(
+        f"the last {STEPS} steps: {usual:.3f} s per step with the reader, "
+        f"{from_memory:.3f} s with the same batches from memory\n"
+        f"the first {LONG_RUN} steps took {start:.1f} s longer than from memory"
+    )
+    for count in (3_000, 5_000, 25_000):
+        rest = count - LONG_RUN
+        lost = start + rest * max(0, usual - from_memory)
+        share = lost / (sum(seconds) + rest * usual)
+        checks.expect(
+            share < MOST_WAITING,
+            f"in a run of {count:,} steps the GPU waits {share:.1%} of the time",
+        )
 
 
 def file_of(splats: SplatArrays, count: int) -> SplatArrays:
@@ -150,34 +187,35 @@ def file_of(splats: SplatArrays, count: int) -> SplatArrays:
     return SplatArrays.join(parts)[:count]
 
 
-def measure_answers(splats: SplatArrays, hourly_usd: float) -> None:
+def time_answers(
+    model: SplatReader,
+    file: SplatArrays,
+    find_neighbours: Callable[[Tensor, Tensor], Neighbours],
+) -> float:
+    clear_memory()
+    began = finished()
+    answers, states = answer_splats(
+        model, READER, **vars(file.to("cuda")), find_neighbours=find_neighbours
+    )
+    seconds = finished() - began
+    if not torch.equal(answers["seen"].isfinite().all(1), states.cpu() == ANSWERED):
+        raise AssertionError("splats without an answer")
+    return seconds
+
+
+def measure_answers(
+    splats: SplatArrays, sizes: Sequence[int], hourly_usd: float
+) -> None:
     model = SplatReader(READER).cuda().eval()
     print("| Splats | Convolution | Seconds | Memory used, held, GiB | USD |")
     print("|---|---|---|---|---|")
-    for count in FILE_SIZES:
+    for count in sizes:
         file = file_of(splats, count)
         for name, find_neighbours in convolutions().items():
-            seconds = []
-            for _ in range(2):
-                clear_memory()
-                begin = finished()
-                answers, states = answer_splats(
-                    model,
-                    READER,
-                    file.position.cuda(),
-                    file.log_size.cuda(),
-                    file.rotation.cuda(),
-                    file.opacity.cuda(),
-                    file.harmonics.cuda(),
-                    find_neighbours=find_neighbours,
-                )
-                seconds.append(finished() - begin)
-            answered = states.cpu() == ANSWERED
-            if not torch.equal(answers["seen"].isfinite().all(1), answered):
-                raise AssertionError(f"{name}: splats without an answer")
+            seconds = min(time_answers(model, file, find_neighbours) for _ in range(2))
             used, held = peak_gib()
             print(
-                f"| {count:,} | {name} | {min(seconds):.2f} | {used:.1f}, {held:.1f} "
-                f"| {min(seconds) / 3600 * hourly_usd:.5f} |",
+                f"| {count:,} | {name} | {seconds:.2f} | {used:.1f}, {held:.1f} "
+                f"| {seconds / 3600 * hourly_usd:.5f} |",
                 flush=True,
             )
