@@ -214,13 +214,12 @@ def turn_pair_wrong(pair: PhotoPair, wrong: str) -> PhotoPair:
     )
 
 
-def get_median_px(errors_of_pairs: list[np.ndarray], pair: PhotoPair) -> float | None:
+def get_median_px(errors_of_pairs: list[np.ndarray], photo_px: int) -> float | None:
     medians = [
         np.median(errors) for errors in errors_of_pairs if len(errors) >= MIN_MATCHES
     ]
     if len(medians) < MIN_PAIRS:
         return None
-    photo_px = max(pair.second.width, pair.second.height)
     return round(float(min(np.median(medians), photo_px)), 2)
 
 
@@ -278,6 +277,7 @@ def check_scene(folder: Path) -> dict:
         reason = f"only {len(pairs)} photos show the same thing as another photo"
         return {"result": "cannot decide", "reason": reason, **counts}
 
+    photo_px = max(pairs[0].first.width, pairs[0].first.height)
     depth_maps = [read_depth(folder, pair.first.photo) for pair in pairs]
     clouds = read_clouds(folder)
     object_splats = None
@@ -290,7 +290,7 @@ def check_scene(folder: Path) -> dict:
         measured: dict[str, float | None] = {}
         if wrong != OTHER_UP:
             measured["cameras_px"] = get_median_px(
-                [get_view_errors(pair) for pair in turned], pairs[0]
+                [get_view_errors(pair) for pair in turned], photo_px
             )
             if any(depth_map is not None for depth_map in depth_maps):
                 measured["depth_px"] = get_median_px(
@@ -301,7 +301,7 @@ def check_scene(folder: Path) -> dict:
                         for pair, depth_map in zip(turned, depth_maps, strict=True)
                         if depth_map is not None
                     ],
-                    pairs[0],
+                    photo_px,
                 )
         for part, cloud in clouds.items():
             errors = []
@@ -309,7 +309,7 @@ def check_scene(folder: Path) -> dict:
                 depth_map = draw_depth_map(cloud, pair.first, cell_px=8)
                 depth = sample_depth_map(depth_map, pair.first_px, pair.first)
                 errors.append(get_transfer_errors(pair, depth))
-            measured[f"{part}_px"] = get_median_px(errors, pairs[0])
+            measured[f"{part}_px"] = get_median_px(errors, photo_px)
         if object_splats is not None:
             measured["object_on_mask"] = get_share_on_mask(
                 folder, object_splats, [pair.first for pair in turned]
@@ -318,5 +318,11 @@ def check_scene(folder: Path) -> dict:
 
     errors = measure(None)
     wrong_errors = {wrong: found for wrong in WRONG_POSES if (found := measure(wrong))}
-    verdict = judge(errors, wrong_errors)
-    return {**verdict, **counts, "errors": errors, "wrong": wrong_errors}
+    worst_pair_px = max(np.median(get_view_errors(pair)) for pair in pairs)
+    return {
+        **judge(errors, wrong_errors),
+        **counts,
+        "worst_pair_px": round(float(min(worst_pair_px, photo_px)), 2),
+        "errors": errors,
+        "wrong": wrong_errors,
+    }

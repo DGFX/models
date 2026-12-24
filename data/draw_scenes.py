@@ -158,8 +158,9 @@ def draw_overlay(source: str, shown: list[str]) -> bytes:
     sheet = stack_rows(
         tiles, columns=max(1, 1700 // max(tile.shape[1] for tile in tiles))
     )
-    credit = read_scene(SCENES / source / shown[0].partition("/")[0])["credit"]
-    sheet = np.vstack([sheet, write_text(sheet.shape[1], f"Photos: {credit}")])
+    scene = read_scene(SCENES / source / shown[0].partition("/")[0])
+    credit = f"Photos: {scene['credit']}, {scene['licence']}, {scene['url']}"
+    sheet = np.vstack([sheet, write_text(sheet.shape[1], credit)])
     for quality in range(88, 20, -4):
         jpeg = cv2.imencode(".jpg", sheet, [cv2.IMWRITE_JPEG_QUALITY, quality])[1]
         if len(jpeg) < 290_000:
