@@ -26,23 +26,6 @@
   ],
   "samples": [
     {
-      "id": "street",
-      "name": "Street",
-      "credit": "Wanderland, Apache 2.0",
-      "credit_url": "https://huggingface.co/datasets/ai4ce/wanderland",
-      "download": {
-        "url": "https://huggingface.co/datasets/ai4ce/wanderland/resolve/2ef8b26ff077af751bb37440b5d8fc6b27f8acbc/data/v1/01_showcase/1sGqN9LMZ4kiA3DQ-qN8XX5E1ZkxEFOGq/3dgs.ply",
-        "sha256": "5bb7ca878619a1988f9f6481821baa158942d05801fa413cc4e9673f1911b7a9"
-      },
-      "camera": {
-        "position": [6.95, -4.84, -29.86],
-        "target": [5.97, -6.04, -35.66]
-      },
-      "settings": {
-        "splats": 1000000
-      }
-    },
-    {
       "id": "park",
       "name": "Park",
       "credit": "Wanderland, Apache 2.0",
