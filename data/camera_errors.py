@@ -63,7 +63,7 @@ def is_in_frame(pixels: np.ndarray, depth: np.ndarray, camera: Camera) -> np.nda
     return (depth > 0) & np.all((pixels >= 0) & (pixels < size), axis=1)
 
 
-def find_partners(cameras: list[Camera], index: int) -> list[int]:
+def find_partners(cameras: list[Camera], index: int, similar: int = 2) -> list[int]:
     poses = np.stack([np.linalg.inv(camera.world_to_camera) for camera in cameras])
     directions, centres = poses[:, :3, 2], poses[:, :3, 3]
     cosines = np.clip(directions @ directions[index], -1, 1)
@@ -77,7 +77,7 @@ def find_partners(cameras: list[Camera], index: int) -> list[int]:
     ][:10]
     similar_views.sort(key=lambda other: abs(angles[other] - 12))
     next_photo = index + 1 if index + 1 < len(cameras) else index - 1
-    return [*map(int, similar_views[:2]), next_photo]
+    return list(dict.fromkeys([*map(int, similar_views[:similar]), next_photo]))
 
 
 class PhotoMatcher:
@@ -223,6 +223,41 @@ def get_median_px(errors_of_pairs: list[np.ndarray], photo_px: int) -> float | N
     return round(float(min(np.median(medians), photo_px)), 2)
 
 
+def get_pair_error(folder: Path, pair: PhotoPair) -> float:
+    errors = [get_view_errors(pair)]
+    depth_map = read_depth(folder, pair.first.photo)
+    if depth_map is not None:
+        depth = sample_depth_map(depth_map, pair.first_px, pair.first)
+        errors.append(get_transfer_errors(pair, depth))
+    return max(float(np.median(e)) for e in errors if len(e) >= MIN_MATCHES)
+
+
+def judge_suspects(
+    folder: Path, cameras: list[Camera], pairs: list[PhotoPair], matcher: PhotoMatcher
+) -> dict[str, list[str]]:
+    """A pair over the limit has a wrong camera or wrong matches, so both of its
+    photos are compared with more photos. A wrong camera agrees with none of them.
+    A double exposed photo or a facade that repeats agrees with some."""
+    suspects = {
+        camera.photo
+        for pair in pairs
+        if get_pair_error(folder, pair) > LIMIT_PX
+        for camera in (pair.first, pair.second)
+    }
+    found: dict[str, list[str]] = {"wrong_photos": [], "undecided_photos": []}
+    for index, camera in enumerate(cameras):
+        if camera.photo not in suspects:
+            continue
+        partners = find_partners(cameras, index, similar=8)
+        matched = [matcher.match(camera, cameras[partner]) for partner in partners]
+        errors = [get_pair_error(folder, pair) for pair in matched if pair]
+        if len(errors) >= MIN_PAIRS and min(errors) > LIMIT_PX:
+            found["wrong_photos"].append(camera.photo)
+        elif len(errors) < MIN_PAIRS or np.median(errors) > LIMIT_PX:
+            found["undecided_photos"].append(camera.photo)
+    return found
+
+
 def get_share_on_mask(
     folder: Path, splats: np.ndarray, cameras: list[Camera]
 ) -> float | None:
@@ -243,17 +278,23 @@ def is_good(part: str, error: float) -> bool:
 
 
 def judge(
-    errors: dict[str, float | None], wrong_errors: dict[str, dict[str, float | None]]
+    errors: dict[str, float | None],
+    wrong_errors: dict[str, dict[str, float | None]],
+    suspects: dict[str, list[str]],
 ) -> dict[str, str]:
     bad = [
         f"{part} is {error}"
         for part, error in errors.items()
         if error is not None and not is_good(part, error)
     ]
+    bad += [f"camera of {photo} is wrong" for photo in suspects["wrong_photos"]]
     if bad:
         return {"result": "not ok", "reason": ", ".join(bad)}
 
     unclear = [f"no {part}" for part, error in errors.items() if error is None]
+    unclear += [
+        f"{photo} agrees with too few photos" for photo in suspects["undecided_photos"]
+    ]
     for wrong, parts in wrong_errors.items():
         unclear += [
             f"{part} does not notice: {wrong}"
@@ -318,11 +359,13 @@ def check_scene(folder: Path) -> dict:
 
     errors = measure(None)
     wrong_errors = {wrong: found for wrong in WRONG_POSES if (found := measure(wrong))}
+    suspects = judge_suspects(folder, cameras, pairs, matcher)
     worst_pair_px = max(np.median(get_view_errors(pair)) for pair in pairs)
     return {
-        **judge(errors, wrong_errors),
+        **judge(errors, wrong_errors, suspects),
         **counts,
         "worst_pair_px": round(float(min(worst_pair_px, photo_px)), 2),
+        **suspects,
         "errors": errors,
         "wrong": wrong_errors,
     }
