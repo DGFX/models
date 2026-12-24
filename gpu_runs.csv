@@ -63,3 +63,7 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,test app,CPU,0.0020,0.0002,dgfx-models-web-scan-tools-1224-082532: times and checks of the splat tools on two real scans
 2026-12-24,test app,CPU,0.0020,0.0001,dgfx-models-web-scan-tools-1224-082608: times and checks of the splat tools on two real scans
 2026-12-24,test app,CPU,0.0064,0.0023,"dgfx-models-web-scan-results-1224-083312: results of the sample runs against their inputs, in numbers and pictures"
+2026-12-24,test app,CPU,0.0093,0.0059,"dgfx-models-app-safety-1224-085224: strangers, a second person, broken and hostile files"
+2026-12-24,test app,CPU,0.0774,0.0438,dgfx-models-app-in-a-browser-1224-085224: both scans from all sides and one full run in a real browser
+2026-12-24,test app,CPU,0.0190,0.0213,dgfx-models-app-big-file-1224-090037: a whole scan of 464 MB as the file of a person
+2026-12-24,test app,CPU,0.0221,0.0220,dgfx-models-app-first-view-1224-090037: first view of the park scan and the automatic view of a whole scan
