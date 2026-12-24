@@ -334,6 +334,10 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0011,0.0006,dgfx-models-draw-overlay-1224-100408: draws 1 pictures of the scenes of uco3d
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-100423: draws 1 pictures of the scenes of uco3d
 2026-12-24,training scenes,CPU,0.0055,0.0030,dgfx-models-mask-rays-1224-100604: do the masks agree with the cameras in 71 objects of uCO3D
+2026-12-24,shared base,T4,0.0571,0.0130,"dgfx-models-compare-fast-settings-1224-101636: two ways to draw the rule of the web viewer with gsplat, on two large scenes"
+2026-12-24,shared base,T4,0.0857,0.0690,dgfx-models-check-renderer-1224-101755: the checks of the renderer
+2026-12-24,shared base,T4,0.0571,0.0605,dgfx-models-compare-fast-settings-1224-101759: the fast setting and many cameras at once on two outdoor scenes
+2026-12-24,shared base,T4,0.0429,0.0159,"dgfx-models-compare-order-1224-101827: how much the order of the splats counts, on four large scenes"
 2026-12-24,splat reader,T4,0.1000,0.0437,dgfx-models-splat-reader-look: first look at the scene and comparison with LitePT
 2026-12-24,splat reader,T4,0.1000,0.0180,dgfx-models-splat-reader-speed: first speed of the convolution against spconv and of the neighbour search
 2026-12-24,splat reader,T4,0.0365,0.0083,"dgfx-models-splat-reader-tune-1224-071611: faster forms of the convolution, the neighbour table and the neighbour search"
