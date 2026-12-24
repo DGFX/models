@@ -14,6 +14,10 @@ check-cameras = "shared.check_cameras:main"
 check-on-modal = "shared.check_on_modal:main"
 check-jobs = "shared.check_jobs:main"
 check-renderer = "shared.check_renderer:main"
+check-test-scenes = "shared.check_test_scenes:main"
+copy-test-scenes = "shared.copy_test_scenes:main"
+evaluate = "shared.evaluate:main"
+check-evaluation = "shared.check_evaluation:main"
 modal-spend = "shared.spend:main"
 
 [dependency-groups]
@@ -40,4 +44,15 @@ extend-exclude = ["4danyone"]
 extend-select = ["ANN"]
 
 [tool.ty.analysis]
-allowed-unresolved-imports = ["gsplat.**", "PIL.**", "playwright.**", "pycolmap.**", "torch.**"]
+allowed-unresolved-imports = [
+    "PIL.**",
+    "gsplat.**",
+    "lpips.**",
+    "playwright.**",
+    "pycolmap.**",
+    "remotezip.**",
+    "scipy.**",
+    "skimage.**",
+    "torch.**",
+    "torchmetrics.**",
+]

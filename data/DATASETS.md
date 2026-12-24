@@ -2,18 +2,42 @@
 
 Every dataset that a model in this repo may be trained or tested on, with its source, licence and use.
 A dataset may be used here only when its licence allows commercial use and derived works and has no clause against machine learning.
-No dataset file is stored in git. The data will live on Modal volumes, and scripts will fetch it from the links below. So far nothing is downloaded.
+No dataset file is stored in git. The data lives on Modal volumes, and scripts fetch it from the links below. So far the test scenes are there.
 
 Licences read at the source on 2026-12-24.
 
 ## Test only
 
-These scenes are locked. Never train a model on them. Training code must stop with an error when it asks for one of them.
+These scenes are locked. Never train a model on them. Training code must stop with an error when it asks for one of them. [shared/README.md](../shared/README.md#test-scenes) shows how to open a test scene and how the lock works.
 
 | Dataset | Source | Licence | Planned use | Size |
 |---|---|---|---|---|
-| Mip-NeRF 360 (9 scenes) | [project page](https://jonbarron.info/mipnerf360/) | CC BY 4.0, stated by the authors on the [SMERF page](https://smerf-3d.github.io/) | all 9 scenes, every 8th photo held out | 17.0 GB |
-| Eyeful Tower (20 indoor scenes) | [facebookresearch/EyefulTower](https://github.com/facebookresearch/EyefulTower) | [MIT](https://github.com/facebookresearch/EyefulTower/blob/main/LICENSE), "all content" since 2026-03-11 | apartment, seating_area, office_view2, riverview, lounge_room, workshop2; one whole camera held out per scene | 3.6 GB at 720 x 1080 |
+| Mip-NeRF 360 (9 scenes) | [project page](https://jonbarron.info/mipnerf360/) | CC BY 4.0, stated by the authors on the [SMERF page](https://smerf-3d.github.io/) | all 9 scenes, every 8th photo held out | 17.0 GB, of which 2.0 GB are copied |
+| Eyeful Tower (20 indoor scenes) | [facebookresearch/EyefulTower](https://github.com/facebookresearch/EyefulTower) | [MIT](https://github.com/facebookresearch/EyefulTower/blob/main/LICENSE), "all content" since 2026-03-11 | apartment, seating_area, office_view2, riverview, lounge_room, workshop2; one whole camera held out per scene | 3.6 GB for these six rooms in `images_8`, of which 1.4 GB are copied |
+
+Copied on 2026-12-24 to the volume `dgfx-models-test-scenes`. [test-scenes.json](test-scenes.json) lists every photo with its checksum.
+
+| Scene | Photos to fit | Held out | Size of the photos | 3D points |
+|---|---|---|---|---|
+| `mipnerf360/bicycle` | 169 | 25 | 1237 x 822 | 54,275 |
+| `mipnerf360/garden` | 161 | 24 | 1297 x 840 | 138,766 |
+| `mipnerf360/stump` | 109 | 16 | 1245 x 825 | 32,049 |
+| `mipnerf360/flowers` | 151 | 22 | 1256 x 828 | 38,347 |
+| `mipnerf360/treehill` | 123 | 18 | 1267 x 832 | 52,363 |
+| `mipnerf360/bonsai` | 255 | 37 | 1559 x 1039 | 206,613 |
+| `mipnerf360/counter` | 210 | 30 | 1558 x 1038 | 155,767 |
+| `mipnerf360/kitchen` | 244 | 35 | 1558 x 1039 | 241,367 |
+| `mipnerf360/room` | 272 | 39 | 1557 x 1038 | 112,627 |
+| `eyefultower/apartment` | 500 | 180 | 735 to 742 x 1106 to 1124 | 1,543,105 |
+| `eyefultower/seating_area` | 500 | 168 | 638 to 827 x 925 to 1160 | 568,663 |
+| `eyefultower/office_view2` | 500 | 67 | 734 to 740 x 1105 to 1120 | 967,950 |
+| `eyefultower/riverview` | 500 | 48 | 734 to 740 x 1109 to 1121 | 784,473 |
+| `eyefultower/lounge_room` | 468 | 36 | 684 to 690 x 456 to 459 | 107,301 |
+| `eyefultower/workshop2` | 500 | 126 | 684 to 690 x 456 to 460 | 256,712 |
+
+- Mip-NeRF 360 uses the sizes that published results use: `images_4` outdoors and `images_2` indoors.
+- **Never publish a picture of `flowers` or `treehill`, also no render.** The first archive says "We are not permitted to share this scene publicly", but the authors now link both scenes on their project page. We use them for numbers only.
+- Credit for Mip-NeRF 360: Barron, Mildenhall, Verbin, Srinivasan and Hedman, CVPR 2022. Credit for Eyeful Tower: Meta Platforms, Inc. and affiliates, from VR-NeRF by Xu and others, SIGGRAPH Asia 2023.
 
 Reserve for later tests: the four Zip-NeRF scenes (alameda, berlin, london, nyc), CC BY 4.0, same page as above.
 
