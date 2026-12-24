@@ -80,6 +80,8 @@ def copy_scene(
     if writer.cameras:
         write_cameras(folder / "sparse/0", writer.cameras)
     counts = count_files(folder)
+    if not counts["photos"] and not counts["splats"]:
+        raise ValueError(f"{source}/{scene} has no photos and no splat")
     # The scene file says that everything else is there, so that has to be safe first.
     volume.commit()
     description = {
@@ -145,7 +147,7 @@ def copy_scenes(
         print(
             f"forecast for all {len(wanted)} wanted scenes: "
             f"{total('bytes') * scale / 1e9:.1f} GB, {minutes:.1f} minutes, "
-            f"{usd * scale:.2f} USD"
+            f"{usd * scale:.2f} USD, without starting and stopping the containers"
         )
     if failed:
         errors = [
