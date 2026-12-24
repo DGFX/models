@@ -69,7 +69,7 @@ def web() -> Callable:
 def check_splats(stored_as: str, most_splats: int) -> dict:
     import json
 
-    from shared.jobs import JobFailed, billed_seconds, run_locked
+    from shared.app_jobs import JobFailed, billed_seconds, run_locked
 
     script = f"{SPLAT_TOOLS}/shared/splat_tools/check.mjs"
     try:
@@ -95,7 +95,7 @@ def check_splats(stored_as: str, most_splats: int) -> dict:
 def make_sample(script: str, file_id: str) -> tuple[int, float]:
     import subprocess
 
-    from shared.jobs import billed_seconds
+    from shared.app_jobs import billed_seconds
 
     target = UPLOADS / file_id / "input.ply"
     target.parent.mkdir()

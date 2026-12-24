@@ -8,7 +8,7 @@ from fastapi.concurrency import run_in_threadpool
 
 from server.money import WEB_CORES, WEB_GIB, settle, usd_per_second
 from server.records import now
-from shared.jobs import billed_seconds
+from shared.app_jobs import billed_seconds
 
 SECONDS_BETWEEN_PAYMENTS = 60
 CONTAINER = uuid4().hex[:8]

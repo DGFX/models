@@ -28,7 +28,7 @@ A page without `job` says that the model does not exist yet.
 | `settings` | Every setting of the page, already checked |
 | `most_seconds` | The job has to end by itself after this many seconds |
 
-The function wraps its work in `finish_job` of `shared/jobs.py`, which reports the steps and the time. The work does this:
+The function wraps its work in `finish_job` of `shared/app_jobs.py`, which reports the steps and the time. The work does this:
 
 1. Read the file only through `progress.run(command, sentence)`. It runs a program that reads a file of a stranger without keys, without rights and only in `/tmp/work`.
 2. Call `publish(made, name)` for `input-view` and `result-view`, the copies for the viewer, and for the result. `shared/splat_tools/view.mjs` makes a viewer copy that follows the rules of the viewer.

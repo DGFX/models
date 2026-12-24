@@ -82,6 +82,10 @@ Name the GPU, cores and memory in the `Job` and not in `@app.function`. A long j
 
 The sum covers one Modal workspace. Runs on another account do not count, so stay on the account that is active.
 
+## Runs that the web app starts
+
+`shared/app_jobs.py` holds the steps, the progress and the locked commands of a run that the web app starts for a person. [docs/add-a-model-page.md](../docs/add-a-model-page.md) shows how a job function uses it. These runs do not go through `run_job`, because the server has its own limits and counts their cost.
+
 ## Checks
 
 Each command compares our code with something from outside and prints one line per statement.

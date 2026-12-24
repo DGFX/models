@@ -3,7 +3,7 @@ from pathlib import Path
 
 import modal
 
-from shared.jobs import INPUT, JobFailed, Progress, Step, finish_job, publish
+from shared.app_jobs import INPUT, JobFailed, Progress, Step, finish_job, publish
 from shared.splat_tools.image import (
     SPLAT_TOOLS,
     SPLAT_TRANSFORM,

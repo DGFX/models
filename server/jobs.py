@@ -27,7 +27,7 @@ from server.records import (
     runs,
     uploads,
 )
-from shared.jobs import TOO_SLOW
+from shared.app_jobs import TOO_SLOW
 
 RUNS_PER_HOUR = 10
 LONGEST_WAIT_FOR_A_MACHINE = timedelta(minutes=10)
