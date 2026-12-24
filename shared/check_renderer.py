@@ -90,7 +90,7 @@ def check_by_hand(checks: Checks) -> None:
         np.array([0, 0, math.log(0.6 / 0.4)]),
         ((colours - 0.5) / 0.28209479177387814)[:, None],
     )
-    camera = Camera("", 64, 48, (50.0, 50.0), (30.5, 20.5), np.eye(4))
+    camera = Camera("", 61, 45, (50.0, 50.0), (30.5, 20.5), np.eye(4))
     away = replace(camera, world_to_camera=np.diag([-1.0, 1, -1, 1]))
     background = np.array([0.3, 0.6, 0.2])
     turned = math.radians(40)
@@ -287,9 +287,10 @@ def check_against_programs(
     return strips
 
 
-def check_rows(checks: Checks, camera: Camera) -> None:
-    count, strongest = 200, 4
+def check_rows(checks: Checks) -> None:
+    count, strongest = 200, 8
     splat = to_tensors(made_up_splat(count))
+    camera = look_at("", (0, 0, 0), (0, 0, 1), 64)
     for drawing in DRAWINGS:
         view = render(
             splat,
@@ -308,6 +309,15 @@ def check_rows(checks: Checks, camera: Camera) -> None:
             f"{drawing}: the rows of every pixel are its {strongest} strongest of "
             f"{count} splats, with the share of each (largest errors {of_rows:.1e} "
             f"for a share, {of_choice:.1e} for the choice)",
+        )
+        marks = torch.zeros(count, 1, device="cuda", requires_grad=True)
+        render(splat, camera, drawing, features=marks).features.sum().backward()
+        filled = view.features.sum((0, 1))
+        error = ((marks.grad[:, 0] - filled).abs().max() / filled.max()).item()
+        checks.expect(
+            error < 1e-4,
+            f"{drawing}: one backward pass finds how much of the picture each of "
+            f"the {count} splats fills (largest error {error:.1e} of the most)",
         )
 
 
@@ -409,7 +419,6 @@ def run_check() -> tuple[int, bytes]:
         ]
         files = {"converter": file, "web-viewer": file}
         check_against_programs(checks, "made-up splats", files, cameras)
-        check_rows(checks, cameras[0])
         for scan in ("hornedlizard", "racoonfamily"):
             whole, files = fetch_scan(scan, folder)
             splat = to_tensors(read_ply(whole))
@@ -426,6 +435,7 @@ def run_check() -> tuple[int, bytes]:
             measure_distances(f"{scan}, merged to 10,000", merged, large)
         speed_camera = large[0]
     measure_speed(splat, speed_camera)
+    check_rows(checks)
     check_recovery(checks)
     sheet = BytesIO()
     picture = np.vstack(strips)[..., :3]
