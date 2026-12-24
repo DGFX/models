@@ -82,6 +82,7 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0009,0.0000,dgfx-models-draw-contact-1224-072926: draws 1 contact pages of tartanair
 2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-072941: list the scenes of Wanderland
 2026-12-24,training scenes,CPU,0.0019,0.0014,dgfx-models-copy-wanderland-1224-073034: copy 1 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0063,0.0053,"dgfx-models-uco3d-measure-1224-073043: time of each part of an uCO3D object, the up directions and the known painted frames"
 2026-12-24,training scenes,CPU,0.0058,0.0011,dgfx-models-list-megalith-1224-073304: choose the photos of Megalith
 2026-12-24,training scenes,CPU,0.0063,0.0051,"dgfx-models-check-three-sources-1224-073410: one scene of SplatPipe, TartanAir and PPISP and a long capture against the volume"
 2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-073430: list the scenes of Wanderland
@@ -89,6 +90,7 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0112,0.0079,dgfx-models-copy-wanderland-1224-073547: copy 5 of the 281 wanted scenes
 2026-12-24,training scenes,CPU,0.0006,0.0003,dgfx-models-check-cameras-1224-073654: checks the cameras of 1 scenes of wanderland
 2026-12-24,training scenes,CPU,0.0095,0.0044,dgfx-models-check-wanderland-1224-073908: draw the points and the splat of 5 Wanderland scenes into their photos
+2026-12-24,training scenes,CPU,0.0021,0.0056,"dgfx-models-uco3d-measure-1224-073928: the faster code of uCO3D against the old one, and the up directions"
 2026-12-24,training scenes,CPU,0.0009,0.0007,dgfx-models-check-cameras-1224-073956: checks the cameras of 5 scenes of wanderland
 2026-12-24,training scenes,CPU,0.0063,0.0036,dgfx-models-check-sides-1224-074008: compares left and right photos of Wanderland
 2026-12-24,training scenes,CPU,0.0149,0.0130,dgfx-models-copy-tartanair-1224-074010: copy 44 of the 44 wanted scenes
@@ -96,23 +98,36 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-list-splatpipe-1224-074013: list the files of the SplatPipe captures
 2026-12-24,training scenes,CPU,0.0082,0.0140,dgfx-models-copy-splatpipe-1224-074149: copy 25 of the 25 wanted scenes
 2026-12-24,training scenes,CPU,0.0058,0.0018,dgfx-models-list-megalith-1224-074241: choose the photos of Megalith
+2026-12-24,training scenes,CPU,0.0021,0.0024,"dgfx-models-uco3d-measure-1224-074326: the faster code of uCO3D against the old one, and the up directions"
 2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-074338: list the scenes of Wanderland
 2026-12-24,training scenes,CPU,0.0112,0.0000,dgfx-models-copy-wanderland-1224-074419: copy 5 of the 281 wanted scenes
 2026-12-24,training scenes,CPU,0.0461,0.0397,dgfx-models-copy-megalith-1224-074438: copy 3000 of the 3000 wanted scenes
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-074806: choose the objects of uCO3D, or read the choice from the volume"
 2026-12-24,training scenes,CPU,0.0041,0.0000,dgfx-models-copy-ppisp-1224-074813: copy 8 of the 8 wanted scenes
 2026-12-24,training scenes,CPU,0.0149,0.0000,dgfx-models-copy-tartanair-1224-074818: copy 44 of the 44 wanted scenes
 2026-12-24,training scenes,CPU,0.0005,0.0002,dgfx-models-list-splatpipe-1224-074820: list the files of the SplatPipe captures
 2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-audit-list-1224-074827: names of the scene folders
+2026-12-24,training scenes,CPU,0.0004,0.0000,dgfx-models-copy-uco3d-1224-074846: copy 1 of the 1300 wanted scenes
 2026-12-24,training scenes,CPU,0.0102,0.0020,dgfx-models-audit-1224-074857: compares 118 scene folders with their scene files
 2026-12-24,training scenes,CPU,0.0082,0.0000,dgfx-models-copy-splatpipe-1224-074908: copy 25 of the 25 wanted scenes
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-074931: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0015,0.0013,dgfx-models-copy-uco3d-1224-074947: copy 5 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0016,0.0004,dgfx-models-uco3d-preflight-1224-075123: are all files of the chosen uCO3D objects in the archives
 2026-12-24,training scenes,CPU,0.0005,0.0002,dgfx-models-list-splatpipe-1224-075204: list the files of the SplatPipe captures
 2026-12-24,training scenes,CPU,0.0136,0.0000,dgfx-models-copy-splatpipe-1224-075239: copy 25 of the 25 wanted scenes
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-075542: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0015,0.0012,dgfx-models-copy-uco3d-1224-075558: copy 5 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-075659: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0015,0.0000,dgfx-models-copy-uco3d-1224-075729: copy 5 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0011,0.0012,dgfx-models-uco3d-look-1224-075748: pictures of the first uCO3D objects with the splats on the masks
 2026-12-24,training scenes,CPU,0.0029,0.0028,dgfx-models-check-cameras-1224-075849: checks the cameras of 25 scenes of splatpipe
 2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-075901: list the scenes of Wanderland
 2026-12-24,training scenes,CPU,0.5659,0.4594,dgfx-models-copy-wanderland-1224-075933: copy 281 of the 281 wanted scenes
 2026-12-24,training scenes,CPU,0.0058,0.0013,dgfx-models-list-megalith-1224-080039: choose the photos of Megalith
+2026-12-24,training scenes,CPU,0.0119,0.0039,dgfx-models-uco3d-masks-1224-080041: do the masks of uCO3D stay on one thing
 2026-12-24,training scenes,CPU,0.0047,0.0037,dgfx-models-check-cameras-1224-080108: checks the cameras of 44 scenes of tartanair
 2026-12-24,training scenes,CPU,0.0661,0.0005,dgfx-models-copy-megalith-1224-080130: copy 3000 of the 3000 wanted scenes
+2026-12-24,training scenes,CPU,0.0158,0.0028,"dgfx-models-uco3d-close-1224-080258: photos of uCO3D from close up, and the time of videos of other sizes"
 2026-12-24,training scenes,CPU,0.0058,0.0016,dgfx-models-list-megalith-1224-080330: choose the photos of Megalith
 2026-12-24,training scenes,CPU,0.0011,0.0010,dgfx-models-check-cameras-1224-080336: checks the cameras of 8 scenes of ppisp
 2026-12-24,training scenes,CPU,0.0274,0.0180,dgfx-models-same-place-trial-1224-080413: how alike the Megalith photos of one place are
@@ -120,13 +135,20 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0009,0.0010,dgfx-models-check-cameras-1224-080438: checks the cameras of 6 scenes of wanderland
 2026-12-24,training scenes,CPU,0.0007,0.0004,dgfx-models-check-cameras-1224-080505: checks the cameras of 3 scenes of splatpipe
 2026-12-24,training scenes,CPU,0.0011,0.0021,dgfx-models-draw-overlay-1224-080531: draws the overlay sheet of splatpipe
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-080634: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0013,0.0000,dgfx-models-copy-uco3d-1224-080649: copy 5 of the 1300 wanted scenes
 2026-12-24,training scenes,CPU,0.0040,0.0050,dgfx-models-check-wanderland-1224-080701: why the right photos of 1 Wanderland scenes fit worse
+2026-12-24,training scenes,CPU,0.0016,,dgfx-models-uco3d-choose-again-1224-080741: choose the uCO3D objects again and compare
 2026-12-24,training scenes,CPU,0.0295,0.0431,dgfx-models-same-place-trial-1224-080818: how alike the Megalith photos of one place are
 2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-080821: draws the overlay sheet of ppisp
 2026-12-24,training scenes,CPU,0.0006,0.0001,dgfx-models-check-cameras-1224-080838: checks the cameras of 1 scenes of uco3d
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-080857: draws the overlay sheet of tartanair
 2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-audit-list-1224-080934: names of the scene folders
+2026-12-24,training scenes,CPU,0.0032,0.0016,dgfx-models-uco3d-choose-again-1224-080946: choose the uCO3D objects again and compare
 2026-12-24,training scenes,CPU,0.0094,0.0052,dgfx-models-audit-1224-081003: compares 3077 scene folders with their scene files
+2026-12-24,training scenes,CPU,0.0021,0.0006,dgfx-models-uco3d-bad-1224-081007: the cameras and masks of bad uCO3D objects
+2026-12-24,training scenes,CPU,0.0021,0.0005,dgfx-models-uco3d-bad-1224-081110: the cameras and masks of bad uCO3D objects
+2026-12-24,training scenes,CPU,0.0032,0.0021,dgfx-models-uco3d-choose-again-1224-081202: choose the uCO3D objects again and compare
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-081259: draws the overlay sheet of splatpipe
 2026-12-24,training scenes,CPU,0.0020,0.0004,dgfx-models-same-place-show-1224-081534: pictures of the matches that the trial found
 2026-12-24,training scenes,CPU,0.0002,0.0000,dgfx-models-list-blendedmvs-1224-081600: list the places of BlendedMVS
@@ -138,6 +160,7 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0048,0.0054,dgfx-models-judge-wanderland-1224-082127: apply the final rule for the right photos to 8 Wanderland scenes on the volume
 2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-contact-1224-082140: draws 1 pictures of the scenes of ppisp
 2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-082229: draws 1 pictures of the scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0119,,dgfx-models-uco3d-between-1224-082302: photos of uCO3D between two painted ones
 2026-12-24,training scenes,CPU,0.0002,0.0002,dgfx-models-list-judge-wanderland-1224-082325: list the Wanderland scenes with right photos
 2026-12-24,training scenes,CPU,0.0037,0.0023,dgfx-models-draw-contact-1224-082334: draws 10 contact pages of wanderland
 2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-082348: draws the overlay sheet of splatpipe
@@ -146,16 +169,23 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0221,,dgfx-models-check-cameras-1224-082410: checks the cameras of 281 scenes of wanderland
 2026-12-24,training scenes,CPU,0.0048,0.0050,dgfx-models-judge-wanderland-1224-082414: apply the final rule for the right photos to 8 Wanderland scenes on the volume
 2026-12-24,training scenes,CPU,0.0009,0.0001,dgfx-models-scene-list-1224-082431: brings the list of scenes up to date
+2026-12-24,training scenes,CPU,0.0178,0.0046,dgfx-models-uco3d-between-1224-082450: photos of uCO3D between two painted ones
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-082540: draws 1 pictures of the scenes of blendedmvs
 2026-12-24,training scenes,CPU,0.0002,0.0002,dgfx-models-list-judge-wanderland-1224-082600: list the Wanderland scenes with right photos
 2026-12-24,training scenes,CPU,0.0005,0.0003,dgfx-models-look-up-wanderland-1224-082601: measure which way is up in every Wanderland scene
 2026-12-24,training scenes,CPU,0.0702,0.0789,dgfx-models-judge-wanderland-1224-082634: apply the final rule for the right photos to 253 Wanderland scenes on the volume
 2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-look-up-wanderland-1224-082654: measure which way is up in every Wanderland scene
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-082713: choose the objects of uCO3D, or read the choice from the volume"
 2026-12-24,training scenes,CPU,0.0005,0.0011,dgfx-models-fix-up-wanderland-1224-082721: write the measured up direction into scene.json of the Wanderland scenes
+2026-12-24,training scenes,CPU,0.0014,0.0008,dgfx-models-copy-uco3d-1224-082728: copy 5 of the 1300 wanted scenes
 2026-12-24,training scenes,CPU,0.0040,0.0009,dgfx-models-same-place-dolls-1224-082759: trial of the search on four scenes of BlendedMVS
 2026-12-24,training scenes,CPU,0.0395,0.0625,dgfx-models-same-place-1224-082836: searches wanderland for scenes that show the same place
 2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-look-up-wanderland-1224-082840: measure which way is up in every Wanderland scene
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-082925: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.2537,0.2338,dgfx-models-copy-uco3d-1224-082940: copy 1300 of the 1300 wanted scenes
 2026-12-24,training scenes,CPU,0.0369,0.0440,dgfx-models-same-place-1224-083150: searches megalith for scenes that show the same place
+2026-12-24,training scenes,CPU,0.0010,0.0003,dgfx-models-uco3d-twice-1224-083150: photos of uCO3D that are the same frame of the video
+2026-12-24,training scenes,CPU,0.0010,0.0002,dgfx-models-uco3d-twice-1224-083228: cameras of uCO3D photos that share a time in the video
 2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-delete-wanderland-1224-083422: delete 32 of our Wanderland scenes to judge their right photos again
 2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-083503: list the scenes of Wanderland
 2026-12-24,training scenes,CPU,0.0011,0.0009,dgfx-models-draw-overlay-1224-083504: draws 1 pictures of the scenes of wanderland
@@ -181,3 +211,12 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0032,0.0032,dgfx-models-check-megalith-wanderland-1224-085252: count the scenes of Megalith and Wanderland on the volume
 2026-12-24,training scenes,CPU,0.0009,0.0001,dgfx-models-scene-list-1224-085342: brings the list of scenes up to date
 2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-look-up-wanderland-1224-085546: measure which way is up in every Wanderland scene
+2026-12-24,training scenes,CPU,0.0024,0.0012,dgfx-models-copy-uco3d-1224-090224: copy 1 of the 1 wanted scenes
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-090344: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.2537,0.0046,dgfx-models-copy-uco3d-1224-090404: copy 1300 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0148,0.0041,dgfx-models-uco3d-count-1224-090531: count what the copied uCO3D objects hold
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-090531: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.2537,0.0003,dgfx-models-copy-uco3d-1224-090552: copy 1300 of the 1300 wanted scenes
+2026-12-24,training scenes,CPU,0.0534,0.0286,dgfx-models-uco3d-hits-1224-090725: count the painted photos of uCO3D again
+2026-12-24,training scenes,CPU,0.0011,0.0005,dgfx-models-uco3d-look-1224-090734: pictures of the first uCO3D objects with the splats on the masks
+2026-12-24,training scenes,CPU,0.0011,0.0003,dgfx-models-uco3d-look-1224-091013: pictures of the first uCO3D objects with the splats on the masks
