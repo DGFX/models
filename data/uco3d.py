@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import astuple, dataclass
 from functools import cache, lru_cache
 from io import BytesIO
+from itertools import pairwise
 from pathlib import Path
 from typing import Literal
 
@@ -31,7 +32,7 @@ from data.copying import (
     volume,
 )
 from data.download import RemoteFile, RemoteZip, list_hugging_face_files, save_file
-from data.scene import SceneFacts, SceneWriter, spread, write_cameras
+from data.scene import SceneFacts, SceneWriter, encode, spread, write_cameras
 from shared.cameras import Camera
 from shared.modal_jobs import Job, paid, run_job
 from shared.splats import Splat, build_splat
@@ -46,7 +47,10 @@ LOCKED_KINDS = (
     "umbrella",
 )
 OBJECTS = SCENES / "uco3d/objects.sqlite"
+LEFT_OUT_PIXELS = 190
 MACHINE = Machine(cores=1, memory_gib=1.5, max_containers=20)
+
+Box = tuple[int, int, int, int]
 
 app = modal.App(image=image, volumes={str(SCENES): volume})
 
@@ -132,16 +136,19 @@ def choose(candidates: Sequence[Candidate]) -> list[ChosenObject]:
             ChosenObject(name, "train", is_bad, place < photos_left[is_bad])
             for place, name in enumerate(train)
         ]
-    return mix(chosen)
+    return chosen
 
 
-def mix(chosen: Sequence[ChosenObject]) -> list[ChosenObject]:
-    """Puts one of every split, with and without photos, at the start of the list."""
+def mix(chosen: Iterable[ChosenObject]) -> list[ChosenObject]:
+    """Starts with one bad object, one good one of every split and one without photos."""
     by_name = {scene.name: scene for scene in chosen}
-    places = Counter[tuple[str, bool]]()
+    places = Counter[str]()
     ranks = {}
     for name in shuffle(by_name):
-        group = by_name[name].split, by_name[name].has_photos
+        scene = by_name[name]
+        group = "bad" if scene.is_bad else scene.split
+        if not scene.has_photos:
+            group = "without photos"
         ranks[name] = places[group], group
         places[group] += 1
     return [by_name[name] for name in sorted(ranks, key=lambda name: ranks[name])]
@@ -253,7 +260,7 @@ def list_objects() -> list[ChosenObject]:
             annotations = metadata.extract("metadata.sqlite", "/tmp")
         save_objects(Path(annotations))
     rows = select("SELECT sequence_name, split, is_bad, has_photos FROM objects")
-    return [ChosenObject(*row[:2], bool(row[2]), bool(row[3])) for row in rows]
+    return mix(ChosenObject(*row[:2], bool(row[2]), bool(row[3])) for row in rows)
 
 
 def read_splat(read: Callable[[str], bytes]) -> tuple[Splat, NDArray[np.bool]]:
@@ -382,6 +389,17 @@ def parse_camera(frame: sqlite3.Row) -> Camera:
     )
 
 
+def agree_with(up: NDArray, cameras: Sequence[Camera]) -> bool:
+    """People hold a camera level and upright, and look down at an object.
+
+    The source guesses the up direction, and some of its guesses are upside down.
+    """
+    axes = np.stack([camera.world_to_camera[:3, :3] for camera in cameras])
+    sideways, downwards, forwards = (axes @ up).T
+    is_level = np.sqrt(np.mean(sideways**2)) < 0.2
+    return bool(is_level and downwards.mean() < 0 and forwards.mean() < 0)
+
+
 def read_frames(
     video: bytes, timestamps: Sequence[float], pixel_format: str
 ) -> Iterator[NDArray]:
@@ -390,39 +408,51 @@ def read_frames(
         if rate is None:
             raise ValueError("the video has no frame rate")
         wanted = {round(timestamp * rate): timestamp for timestamp in timestamps}
-        found = 0
-        for index, frame in enumerate(container.decode(video=0)):
-            if index not in wanted:
-                continue
-            if frame.time is None or abs(frame.time - wanted[index]) > 0.5 / rate:
-                raise ValueError(f"frame {index} is at {frame.time} s")
-            if frame.rotation:
-                raise ValueError(f"the video is turned by {frame.rotation} degrees")
-            found += 1
-            yield frame.to_ndarray(format=pixel_format)
-        if found != len(timestamps):
-            raise ValueError(f"the video has {found} of {len(timestamps)} frames")
+        packets = [packet for packet in container.demux(video=0) if packet.size]
+        if max(wanted) >= len(packets):
+            raise ValueError(f"the video has only {len(packets)} frames")
+        key_frames = [
+            number for number, packet in enumerate(packets) if packet.is_keyframe
+        ]
+        for start, end in pairwise([*key_frames, len(packets)]):
+            # Nothing after the last wanted frame matters until the next key frame.
+            last = max(
+                (number for number in wanted if start <= number < end), default=0
+            )
+            for number in range(start, last + 1):
+                (frame,) = packets[number].decode()
+                if number not in wanted:
+                    continue
+                if frame.time is None or abs(frame.time - wanted[number]) > 0.5 / rate:
+                    raise ValueError(f"frame {number} is at {frame.time} s")
+                if frame.rotation:
+                    raise ValueError(f"the video is turned by {frame.rotation} degrees")
+                yield frame.to_ndarray(format=pixel_format)
 
 
-def has_flat_ellipse(is_flat: NDArray) -> bool:
-    count, areas, boxes, _ = cv2.connectedComponentsWithStats(
+def find_flat_ellipse(is_flat: NDArray[np.bool]) -> Box | None:
+    _, areas, boxes, _ = cv2.connectedComponentsWithStats(
         is_flat.astype(np.uint8), connectivity=4
     )
-    for number in range(1, count):
-        left, top, width, height, size = boxes[number]
-        if size < is_flat.size * 0.0005 or min(width, height) < 12:
-            continue
+    widths, heights, sizes = boxes[:, 2], boxes[:, 3], boxes[:, 4]
+    # Most areas are noise. Only those that fill their box like an ellipse are compared.
+    share = sizes / (widths * heights * np.pi / 4)
+    is_likely = (sizes >= is_flat.size * 0.0005) & (np.minimum(widths, heights) >= 12)
+    is_likely &= (share > 0.85) & (share < 1.18)
+    is_likely[0] = False
+    for number in np.flatnonzero(is_likely):
+        left, top, width, height = map(int, boxes[number, :4])
         area = areas[top : top + height, left : left + width] == number
         y, x = np.ogrid[:height, :width]
         ellipse = ((x + 0.5) * 2 / width - 1) ** 2 + (
             (y + 0.5) * 2 / height - 1
         ) ** 2 <= 1
         if (area & ellipse).sum() > 0.88 * (area | ellipse).sum():
-            return True
-    return False
+            return left, top, width, height
+    return None
 
 
-def has_painted_patch(photo: NDArray) -> bool:
+def find_painted_patch(photo: NDArray) -> Box | None:
     """Some videos have an ellipse of one flat colour painted over the object.
 
     See https://github.com/facebookresearch/uco3d/issues/15.
@@ -431,7 +461,42 @@ def has_painted_patch(photo: NDArray) -> bool:
     contrast = cv2.morphologyEx(small, cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8))
     strongest = contrast.max(axis=2)
     # How flat a patch is depends on how hard the video is compressed.
-    return any(has_flat_ellipse(strongest <= limit) for limit in (2, 4, 6))
+    for limit in (2, 4, 6):
+        if box := find_flat_ellipse(strongest <= limit):
+            left, top, width, height = box
+            return 2 * left, 2 * top, 2 * width, 2 * height
+    return None
+
+
+def draw_left_out(name: str, photo: NDArray, patch: Box) -> NDArray:
+    """Makes a small picture with a frame around the patch."""
+    height, width = photo.shape[:2]
+    shrink = LEFT_OUT_PIXELS / max(height, width)
+    small = cv2.resize(photo, None, fx=shrink, fy=shrink, interpolation=cv2.INTER_AREA)
+    left, top, patch_width, patch_height = (round(side * shrink) for side in patch)
+    corner = left + patch_width + 2, top + patch_height + 2
+    cv2.rectangle(small, (left - 3, top - 3), corner, (0, 0, 255), 1)
+    tile = np.zeros((LEFT_OUT_PIXELS + 16, LEFT_OUT_PIXELS, 3), np.uint8)
+    tile[: small.shape[0], : small.shape[1]] = small
+    bottom = 2, LEFT_OUT_PIXELS + 12
+    cv2.putText(tile, name, bottom, cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255,) * 3)
+    return tile
+
+
+def save_left_out(name: str, pictures: Sequence[NDArray], photo_count: int) -> None:
+    """Shows a person what the search for painted patches has thrown away."""
+    folder = SCENES / "left_out/uco3d"
+    if len(pictures) > photo_count / 2:
+        folder /= "more_than_half"
+    folder.mkdir(parents=True, exist_ok=True)
+    columns = 10
+    empty = [np.zeros_like(pictures[0])] * (-len(pictures) % columns)
+    tiles = [*pictures, *empty]
+    rows = [
+        np.hstack(tiles[start : start + columns])
+        for start in range(0, len(tiles), columns)
+    ]
+    (folder / f"{name}.jpg").write_bytes(encode(".jpg", np.vstack(rows)))
 
 
 def write_object(name: str, writer: SceneWriter) -> SceneFacts:
@@ -444,9 +509,10 @@ def write_object(name: str, writer: SceneWriter) -> SceneFacts:
     writer.write_splat(
         *read_splat(lambda file: splats.read(f"{folder}/gaussian_splats/{file}"))
     )
-    write_cameras(writer.folder / "sparse/all", map(parse_camera, frames))
+    cameras = [parse_camera(frame) for frame in frames]
+    write_cameras(writer.folder / "sparse/all", cameras)
 
-    painted = 0
+    left_out = []
     if scene["has_photos"]:
         # The group `miscellaneous` has videos in three parts, but no splats.
         part = scene["splat_part"]
@@ -462,20 +528,22 @@ def write_object(name: str, writer: SceneWriter) -> SceneFacts:
             read_frames(masks, timestamps, "gray"),
             strict=True,
         ):
-            if has_painted_patch(photo):
-                painted += 1
+            photo_name = get_photo_name(frame)
+            if patch := find_painted_patch(photo):
+                left_out.append(draw_left_out(photo_name, photo, patch))
                 continue
             straighten = get_straight_lens(frame).straighten
             writer.write_photo(
-                get_photo_name(frame),
+                photo_name,
                 straighten(photo),
                 camera=parse_camera(frame),
                 mask=straighten(mask) > 127,
             )
 
     notes = [f"uCO3D calls this kind {scene['category']}"]
-    if painted:
-        notes.append(f"{painted} photos with a painted patch are left out")
+    if left_out:
+        save_left_out(name, left_out, len(left_out) + len(writer.cameras))
+        notes.append(f"{len(left_out)} photos with a painted patch are left out")
     # The source turns every object upright: x_upright = scale * (x @ R + T), y is up.
     upright = np.frombuffer(scene["_alignment_R"], "<f4").reshape(3, 3)
     up_x, up_y, up_z = map(float, upright[:, 1])
@@ -485,7 +553,7 @@ def write_object(name: str, writer: SceneWriter) -> SceneFacts:
         licence="CC BY 4.0",
         credit="uCO3D, Liu et al., CVPR 2025",
         kind="object",
-        up=(up_x, up_y, up_z),
+        up=(up_x, up_y, up_z) if agree_with(upright[:, 1], cameras) else None,
         notes=notes,
         mask_white="object" if scene["has_photos"] else None,
         roles=dict.fromkeys(writer.cameras, "unknown"),
