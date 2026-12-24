@@ -12,6 +12,7 @@ from shared.locked_scenes import LockedSceneError, refuse_test_scenes
 
 SCENE_LIST = Path("data/scenes.csv")
 COUNTS = ("photos", "masks", "depth_maps", "splats", "points")
+PARTS = ("cameras", "depth", "splat", "points", "mask", "up")
 COLUMNS = (
     "source",
     "scene",
@@ -20,6 +21,7 @@ COLUMNS = (
     "place",
     "split",
     *COUNTS,
+    *(f"{part}_fit" for part in PARTS),
     "caption",
     "defects",
     "tier",
@@ -38,6 +40,7 @@ Kind = Literal["object", "room", "building", "street", "nature", "single photo"]
 ALLOWED = {
     "kind": get_args(Kind),
     "split": ("train", "val", "locked"),
+    **{f"{part}_fit": ("", "yes", "no", "unknown") for part in PARTS},
     "caption": ("yes", "no"),
     "tier": ("", "showcase", "evaluation_ready", "training_ready"),
     "photo_roles": ("", "known", "unknown"),
@@ -118,6 +121,10 @@ def check_scene(scene: Scene) -> Iterator[str]:
     for column in COUNTS:
         if not (scene[column].isascii() and scene[column].isdecimal()):
             yield f"{column} is {scene[column]!r} instead of a number"
+    if scene["cameras_fit"] == "no":
+        yield "its cameras do not fit its photos, so no model can learn from it"
+    if not scene["cameras_fit"] and scene["kind"] != "single photo":
+        yield "its cameras are not checked yet, see data/check_cameras.py"
     if (source, scene["split"], scene["photo_roles"]) == (
         "wanderland",
         "train",

@@ -15,6 +15,7 @@ from data.scene_list import (
     COLUMNS,
     COUNTS,
     LICENCES,
+    PARTS,
     SCENE_LIST,
     check_each_scene_once,
     name_of,
@@ -33,6 +34,7 @@ def read_row(name: str) -> dict[str, str] | None:
     scene = read_scene(SCENES / name)
     tier = re.search(r"/\d+_(showcase|evaluation_ready|training_ready)/", scene["url"])
     roles = set(scene["roles"].values())
+    parts = (scene.get("camera_check") or {}).get("parts", {})
     return {
         "source": scene["source"],
         "scene": scene["scene"],
@@ -41,6 +43,10 @@ def read_row(name: str) -> dict[str, str] | None:
         "place": "",
         "split": "",
         **{count: str(scene["counts"][count]) for count in COUNTS},
+        **{
+            f"{part}_fit": parts[part]["fits"] if part in parts else ""
+            for part in PARTS
+        },
         "caption": "yes" if scene["captions"] else "no",
         "defects": "; ".join(scene["defects"]),
         "tier": tier[1] if tier else "",
