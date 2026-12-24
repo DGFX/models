@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 
-from shared.cameras import FEATURE, POINT, SIGHTING
+from shared.cameras import FEATURE, POINT, SIGHTING, Camera
 
 SAME_POINT = 0.01
 MOST_SIGHTINGS = 8
@@ -14,10 +14,19 @@ MOST_SIGHTINGS = 8
 class DepthView:
     """The safe depth of one photo, 0 where there is none, and its colours as bytes."""
 
-    pose: torch.Tensor
-    lens: torch.Tensor
+    camera: Camera
     depth: torch.Tensor
     photo: torch.Tensor
+
+    def pose(self) -> tuple[torch.Tensor, torch.Tensor]:
+        pose = self.depth.new_tensor(self.camera.world_to_camera)
+        return pose[:3, :3], pose[:3, 3]
+
+    def lens(self) -> tuple[torch.Tensor, torch.Tensor]:
+        return (
+            self.depth.new_tensor(self.camera.focal),
+            self.depth.new_tensor(self.camera.centre),
+        )
 
 
 @dataclass(frozen=True)
@@ -34,22 +43,23 @@ def lift(view: DepthView, count: int, generator: torch.Generator) -> torch.Tenso
         return torch.zeros((0, 6), device=view.depth.device)
     chosen = torch.randint(len(pixels), (count,), generator=generator)
     pixels = pixels[chosen.to(pixels.device)]
-    width = view.depth.shape[1]
+    width = view.camera.width
     places = torch.stack([pixels % width, pixels // width], 1) + 0.5
-    rays = (places - view.lens[:2, 2]) / view.lens.diagonal()[:2]
+    focal, centre = view.lens()
     depth = view.depth.flatten()[pixels][:, None]
-    in_camera = torch.cat([rays * depth, depth], 1)
-    points = (in_camera - view.pose[:3, 3]) @ view.pose[:3, :3]
+    in_camera = torch.cat([(places - centre) / focal * depth, depth], 1)
+    turn, shift = view.pose()
+    points = (in_camera - shift) @ turn
     return torch.cat([points, view.photo.reshape(-1, 3)[pixels].float()], 1)
 
 
 def seen_in(view: DepthView, points: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-    in_camera = points @ view.pose[:3, :3].T + view.pose[:3, 3]
+    turn, shift = view.pose()
+    in_camera = points @ turn.T + shift
     depth = in_camera[:, 2]
-    places = in_camera[:, :2] / depth[:, None].clamp(min=1e-6)
-    places = places * view.lens.diagonal()[:2] + view.lens[:2, 2]
-    height, width = view.depth.shape
-    limits = torch.tensor([width, height], device=points.device)
+    focal, centre = view.lens()
+    places = in_camera[:, :2] / depth[:, None].clamp(min=1e-6) * focal + centre
+    limits = torch.tensor(view.depth.shape[::-1], device=points.device)
     inside = (depth > 0) & ((places >= 0) & (places < limits)).all(1)
     pixels = places.long().clamp(min=0).minimum(limits - 1)
     there = view.depth[pixels[:, 1], pixels[:, 0]]

@@ -49,7 +49,14 @@ with image.imports():
     from playwright.sync_api import Route, sync_playwright
     from torch.nn.functional import pad
 
-    from shared.renderer import DRAWINGS, Rendering, SplatTensors, render, to_tensors
+    from shared.renderer import (
+        DRAWINGS,
+        Rendering,
+        SplatTensors,
+        render,
+        render_features,
+        to_tensors,
+    )
 
 
 def look_at(
@@ -321,6 +328,39 @@ def check_rows(checks: Checks) -> None:
         )
 
 
+def check_several_cameras(checks: Checks) -> None:
+    splat = to_tensors(made_up_splat(3000))
+    cameras = [
+        look_at("", (x, y, 0), (0, 0, 3), 64) for x in (-1, 0, 1) for y in (0, 1)
+    ]
+    numbers = torch.rand(len(splat.positions), 11, device="cuda")
+    for drawing in DRAWINGS:
+        features, alphas = render_features(splat, cameras, numbers, drawing)
+        views = [render(splat, camera, drawing, features=numbers) for camera in cameras]
+        error = max(
+            (features - torch.stack([view.features for view in views])).abs().max(),
+            (alphas - torch.stack([view.alpha for view in views])).abs().max(),
+        )
+        checks.expect(
+            error < 1e-4,
+            f"{drawing}: own numbers and alpha from {len(cameras)} cameras in one call "
+            f"are those of one call per camera (largest error {error:.1e})",
+        )
+
+
+def check_picked_rows(checks: Checks) -> None:
+    rows = np.random.default_rng(4).permutation(3000)[:1000]
+    whole = made_up_splat(3000)
+    few = replace(whole, table=whole.table[rows])
+    camera = look_at("", (0, 0, 0), (0, 0, 1), 64)
+    picked = to_tensors(whole).pick(torch.from_numpy(rows).cuda())
+    pictures = [render(splat, camera).colour for splat in (picked, to_tensors(few))]
+    checks.expect(
+        torch.equal(*pictures),
+        "picked splats draw the same picture as a file that holds only them",
+    )
+
+
 def check_recovery(checks: Checks) -> None:
     truth = to_tensors(made_up_splat(300))
     cameras = [look_at("", (x, y, -4), (0, 0, 3), 40) for x in (-3, 3) for y in (-1, 1)]
@@ -436,6 +476,8 @@ def run_check() -> tuple[int, bytes]:
         speed_camera = large[0]
     measure_speed(splat, speed_camera)
     check_rows(checks)
+    check_several_cameras(checks)
+    check_picked_rows(checks)
     check_recovery(checks)
     sheet = BytesIO()
     picture = np.vstack(strips)[..., :3]

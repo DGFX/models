@@ -3,7 +3,6 @@
 import modal
 import numpy as np
 
-from models.splat_to_dataset.image import picker_image
 from models.splat_to_dataset.known_shapes import (
     Ball,
     Shape,
@@ -12,11 +11,13 @@ from models.splat_to_dataset.known_shapes import (
     shape_at,
     splat_of,
 )
+from shared.cameras import Camera
 from shared.checks import Checks
+from shared.gpu_image import gpu_image
 from shared.modal_jobs import Job, paid, run_job
 
 SIZE = (1024, 768)
-FIELD_OF_VIEW = 60
+FOCAL = 900
 EDGE = 0.03
 MID_AIR = 0.05
 GREY, RED, GREEN, BLUE = (
@@ -53,25 +54,20 @@ SCENES: dict[str, tuple[Shape, ...]] = {
 }
 
 app = modal.App()
+image = gpu_image.add_local_python_source("shared", "models")
 
-with picker_image.imports():
+with image.imports():
     import torch
 
     from models.splat_to_dataset.depth import FIRST, HALF, look_through
-    from shared.camera_picker.looks import frame_of
-    from shared.drawing import to_card
+    from shared.renderer import to_tensors
 
 
-def rays_of(focal: float) -> np.ndarray:
-    down, across = np.indices(SIZE[::-1]) + 0.5
-    return np.stack(
-        [
-            (across - SIZE[0] / 2) / focal,
-            (down - SIZE[1] / 2) / focal,
-            np.ones_like(down),
-        ],
-        -1,
-    )
+def rays_of(camera: Camera) -> np.ndarray:
+    down, across = np.indices((camera.height, camera.width)) + 0.5
+    places = np.stack([across, down], -1)
+    rays = (places - camera.centre) / camera.focal
+    return np.concatenate([rays, np.ones((*rays.shape[:2], 1))], -1)
 
 
 def degrees_off(
@@ -85,11 +81,11 @@ def degrees_off(
 
 
 def measure_scene(shapes: tuple[Shape, ...]) -> dict[str, float]:
-    frame = frame_of(SIZE, FIELD_OF_VIEW)
-    layers = look_through(
-        to_card(splat_of(shapes)), torch.eye(4, device="cuda"), frame.lens, SIZE
-    )
-    rays = rays_of(frame.focal)
+    middle = (SIZE[0] / 2, SIZE[1] / 2)
+    camera = Camera("", *SIZE, (FOCAL, FOCAL), middle, np.eye(4))
+    with torch.no_grad():
+        layers = look_through(to_tensors(splat_of(shapes)), camera)
+    rays = rays_of(camera)
     truth, wider, narrower = (
         depths_of(shapes, rays, grown) for grown in (0, EDGE, -EDGE)
     )
@@ -109,13 +105,13 @@ def measure_scene(shapes: tuple[Shape, ...]) -> dict[str, float]:
         result[f"{name} in mid-air"] = (nearest[solid] > MID_AIR).mean()
         if name == "median":
             result["kept in mid-air"] = (nearest[kept] > MID_AIR).mean()
-    middle = shape_at(shapes, truth, HALF)
-    off = degrees_off(shapes, rays, middle, layers.normals.cpu().numpy())
+    halfway = shape_at(shapes, truth, HALF)
+    off = degrees_off(shapes, rays, halfway, layers.normals.cpu().numpy())
     result["normals"] = np.quantile(off[clear & kept], 0.99)
     return {name: float(value) for name, value in result.items()}
 
 
-@app.function(image=picker_image)
+@app.function(image=image)
 @paid
 def measure() -> dict[str, dict[str, float]]:
     return {name: measure_scene(shapes) for name, shapes in SCENES.items()}

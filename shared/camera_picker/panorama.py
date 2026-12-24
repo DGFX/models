@@ -7,8 +7,9 @@ import torch
 
 from shared.camera_picker.looks import camera_at, frame_of
 from shared.camera_picker.space import sorted_axes
-from shared.renderer import SplatTensors, render, seen_colours
+from shared.renderer import SplatTensors, render_features, seen_colours
 
+PLACES_AT_ONCE = 8
 SIDE_PIXELS = 128
 SIDE_TURNS = (
     ((0, 1, 0), (0, 0, 1), (1, 0, 0)),
@@ -25,7 +26,6 @@ class Rays:
     """The directions of the pixels of the cube, the same for every place."""
 
     towards: torch.Tensor
-    stretch: torch.Tensor
     solid_angle: torch.Tensor
 
 
@@ -35,7 +35,7 @@ class Panoramas:
 
     `wrong_colour` is how far the colour lies outside of what a picture can hold.
     That happens where a splat is seen from a side that no photo showed.
-    `blur` is the size of the splats as an angle.
+    `blur` is the size of the splats as an angle, in radians.
     """
 
     places: torch.Tensor
@@ -77,11 +77,7 @@ def panorama_rays() -> Rays:
     in_side = torch.stack([across, down, torch.ones_like(down)], -1).reshape(-1, 3)
     stretch = in_side.norm(dim=-1)
     towards = torch.einsum("sji,pj->spi", side_turns(), in_side / stretch[:, None])
-    return Rays(
-        towards.reshape(-1, 3),
-        stretch.repeat(6),
-        ((2 / SIDE_PIXELS) ** 2 / stretch**3).repeat(6),
-    )
+    return Rays(towards.reshape(-1, 3), ((2 / SIDE_PIXELS) ** 2 / stretch**3).repeat(6))
 
 
 def wrong_colours(splats: SplatTensors, place: torch.Tensor) -> torch.Tensor:
@@ -94,19 +90,21 @@ def wrong_colours(splats: SplatTensors, place: torch.Tensor) -> torch.Tensor:
 def look_around(splats: SplatTensors, places: torch.Tensor, rays: Rays) -> Panoramas:
     frame = frame_of((SIDE_PIXELS, SIDE_PIXELS), 90)
     sizes = sorted_axes(splats)[1][:, :2].prod(1).sqrt()
-    seen = torch.zeros((len(places), 6, SIDE_PIXELS, SIDE_PIXELS, 4), device="cuda")
-    for place, sides in zip(places, seen, strict=True):
-        distance = (splats.positions - place).norm(dim=1).clamp(min=1e-6)
-        signs = torch.stack([wrong_colours(splats, place), sizes / distance], 1)
-        for turn, side in zip(side_turns(), sides, strict=True):
-            view = render(splats, camera_at(frame, place, turn), features=signs)
-            side[..., 0], side[..., 1] = view.depth, view.alpha
-            side[..., 2:] = view.features
-    depth, opacity, wrong_colour, blur = seen.reshape(len(places), -1, 4).unbind(-1)
-    return Panoramas(
-        places,
-        depth * rays.stretch,
-        opacity,
-        wrong_colour,
-        blur / opacity.clamp(min=1e-6),
-    )
+    seen = torch.zeros((len(places), len(rays.towards), 4), device="cuda")
+    for some, views in zip(
+        places.split(PLACES_AT_ONCE), seen.split(PLACES_AT_ONCE), strict=True
+    ):
+        signs = []
+        for place in some:
+            distance = (splats.positions - place).norm(dim=1).clamp(min=1e-6)
+            signs += [distance, wrong_colours(splats, place), sizes / distance]
+        cameras = [
+            camera_at(frame, place, turn) for place in some for turn in side_turns()
+        ]
+        drawn, opacity = render_features(splats, cameras, torch.stack(signs, 1))
+        own = torch.arange(len(some), device="cuda")
+        drawn = drawn.reshape(len(some), -1, len(some), 3)[own, :, own]
+        views[..., 0], views[..., 1:] = opacity.reshape(len(some), -1), drawn
+    opacity, distance, wrong_colour, blur = seen.unbind(-1)
+    solid = opacity.clamp(min=1e-6)
+    return Panoramas(places, distance / solid, opacity, wrong_colour, blur / solid)

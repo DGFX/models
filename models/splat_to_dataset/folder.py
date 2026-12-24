@@ -11,7 +11,7 @@ import cv2
 import numpy as np
 import torch
 
-from models.splat_to_dataset.depth import Layers, look_through
+from models.splat_to_dataset.depth import SOLID_FROM, Layers, look_through
 from models.splat_to_dataset.points import DepthView, StartPoints, points_from_depth
 from shared.camera_picker.picker import Picked
 from shared.cameras import (
@@ -23,13 +23,14 @@ from shared.cameras import (
     write_colmap,
     write_nerfstudio,
 )
-from shared.drawing import CardSplats, camera_tensors, draw, to_card
+from shared.renderer import SplatTensors, render, to_tensors
 from shared.splats import Splat
 
 START_POINTS = 100_000
 NERFSTUDIO_DEPTH_UNIT = 1e-3
 MOST_STEPS = 2**16 - 1
-QUICK_LOOK = 256
+QUICK_LOOKS = 32
+QUICK_LOOK_PIXELS = 256
 PICTURES = ("images", "depths", "depths_expected", "normals", "masks")
 TRAIN_COMMAND = (
     "ns-train splatfacto --data . nerfstudio-data --orientation-method none "
@@ -45,16 +46,16 @@ EXPLANATION = {
 }
 
 
-def depth_unit(splats: CardSplats, cameras: Sequence[Camera]) -> float:
+def depth_unit(splats: SplatTensors, cameras: Sequence[Camera]) -> float:
     """Nerfstudio's own unit if it reaches far enough and is fine enough."""
     depths = []
-    for camera in cameras:
-        shrink = QUICK_LOOK / max(camera.width, camera.height)
+    for camera in cameras[:: len(cameras) // QUICK_LOOKS + 1]:
+        shrink = QUICK_LOOK_PIXELS / max(camera.width, camera.height)
         small = camera.resized(
             round(camera.width * shrink), round(camera.height * shrink)
         )
-        drawing = draw(splats, *camera_tensors([small]), small.width, small.height)
-        depths.append(drawing.depth[drawing.opacity > 0.5])
+        view = render(splats, small)
+        depths.append(view.depth[view.alpha > SOLID_FROM])
     sample = torch.cat(depths)
     sample = sample[:: len(sample) // 2**20 + 1]
     if len(sample) == 0:
@@ -146,9 +147,12 @@ def add_pictures_to_transforms(path: Path) -> None:
     path.write_text(json.dumps(scene, indent=1) + "\n")
 
 
-def report_of(picked: Picked, unit: float, safe: float, points: int) -> dict[str, Any]:
+def report_of(
+    picked: Picked, drawing: str, unit: float, safe: float, points: int
+) -> dict[str, Any]:
     return {
         "photos": len(picked.cameras),
+        "drawing": drawing,
         "up": picked.up.tolist(),
         "up_certainty": picked.up_certainty,
         "scale": "unknown",
@@ -163,23 +167,22 @@ def report_of(picked: Picked, unit: float, safe: float, points: int) -> dict[str
     }
 
 
+@torch.no_grad()
 def write_folder(folder: Path, splat: Splat, picked: Picked, seed: int = 0) -> None:
-    splats = to_card(splat)
+    splats = to_tensors(splat)
     unit = depth_unit(splats, picked.cameras)
     for name in PICTURES:
         (folder / name).mkdir(parents=True, exist_ok=True)
     views, written = [], []
     with ThreadPoolExecutor() as pool:
         for camera in picked.cameras:
-            poses, lenses = camera_tensors([camera])
-            size = camera.width, camera.height
-            layers = look_through(splats, poses[0], lenses[0], size)
+            layers = look_through(splats, camera)
             for name, picture in pictures(layers, unit).items():
                 path = folder / name / camera.name
                 written.append(pool.submit(write_picture, path, picture))
             safe_depth = torch.where(layers.one_surface, layers.median, 0)
             photo = (layers.photo * 255).round().byte()
-            views.append(DepthView(poses[0], lenses[0], safe_depth, photo))
+            views.append(DepthView(camera, safe_depth, photo))
         for picture in written:
             picture.result()
     generator = torch.Generator().manual_seed(seed)
@@ -190,5 +193,5 @@ def write_folder(folder: Path, splat: Splat, picked: Picked, seed: int = 0) -> N
     write_nerfstudio(folder / "transforms.json", reconstruction)
     add_pictures_to_transforms(folder / "transforms.json")
     safe = np.mean([(view.depth > 0).float().mean().item() for view in views])
-    report = report_of(picked, unit, float(safe), len(start.points))
+    report = report_of(picked, layers.drawing, unit, float(safe), len(start.points))
     (folder / "report.json").write_text(json.dumps(report, indent=1) + "\n")

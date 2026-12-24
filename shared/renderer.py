@@ -163,39 +163,43 @@ def world_to_camera(splat: SplatTensors, camera: Camera) -> Tensor:
     return splat.positions.new_tensor(camera.world_to_camera)
 
 
-def draw_with_gsplat(
-    splat: SplatTensors,
-    camera: Camera,
-    values: Tensor,
-    strongest: int,
-    mode: str,
-    blur: float,
-    near: float,
-) -> Drawn:
-    lens = splat.positions.new_tensor(
+def lens_matrix(splat: SplatTensors, camera: Camera) -> Tensor:
+    return splat.positions.new_tensor(
         [
             [camera.focal[0], 0, camera.centre[0]],
             [0, camera.focal[1], camera.centre[1]],
             [0, 0, 1],
         ]
     )
+
+
+def draw_with_gsplat(
+    splat: SplatTensors,
+    cameras: Sequence[Camera],
+    values: Tensor,
+    strongest: int,
+    mode: str,
+    blur: float,
+    near: float,
+) -> Drawn:
+    width, height = cameras[0].width, cameras[0].height
     pictures, alphas, meta = rasterization(
         splat.positions,
         splat.rotations,
         splat.sizes,
         splat.opacities,
         pad(values, (0, -values.shape[1] % 8)),
-        world_to_camera(splat, camera)[None],
-        lens[None],
-        camera.width,
-        camera.height,
+        torch.stack([world_to_camera(splat, camera) for camera in cameras]),
+        torch.stack([lens_matrix(splat, camera) for camera in cameras]),
+        width,
+        height,
         near_plane=near,
         eps2d=blur,
         rasterize_mode=mode,
     )
-    blended = torch.cat([pictures[0, :, :, : values.shape[1]], alphas[0]], dim=-1)
+    blended = torch.cat([pictures[..., : values.shape[1]], alphas], dim=-1)
     if strongest == 0:
-        nothing = (camera.height, camera.width, 0)
+        nothing = (len(cameras), height, width, 0)
         return blended, meta["gaussian_ids"].new_empty(nothing), blended[..., :0]
     places, weights = rasterize_top_contributing_gaussian_ids(
         meta["means2d"],
@@ -203,13 +207,13 @@ def draw_with_gsplat(
         meta["opacities"],
         meta["isect_offsets"],
         meta["flatten_ids"],
-        camera.width,
-        camera.height,
+        width,
+        height,
         meta["tile_size"],
         strongest,
     )
-    rows = pad(meta["gaussian_ids"], (0, 1), value=-1)[places[0].long()]
-    return blended, rows, weights[0]
+    rows = pad(meta["gaussian_ids"], (0, 1), value=-1)[places.long()]
+    return blended, rows, weights
 
 
 def project(
@@ -328,7 +332,7 @@ def tile_lists(
     return members[order], torch.bincount(tiles, minlength=columns * lines)
 
 
-def draw_by_rule(
+def draw_one_by_rule(
     splat: SplatTensors,
     camera: Camera,
     values: Tensor,
@@ -410,7 +414,25 @@ def draw_by_rule(
     return picture(blended), picture(rows), picture(weights)
 
 
-DRAWINGS: dict[str, Callable[[SplatTensors, Camera, Tensor, int], Drawn]] = {
+def draw_by_rule(
+    splat: SplatTensors,
+    cameras: Sequence[Camera],
+    values: Tensor,
+    strongest: int,
+    find_footprints: Callable[[SplatTensors, Camera], Footprints],
+    find_alphas: Callable[[Tensor, Tensor, Tensor], Tensor],
+) -> Drawn:
+    drawn = [
+        draw_one_by_rule(splat, camera, values, strongest, find_footprints, find_alphas)
+        for camera in cameras
+    ]
+    blended, rows, weights = zip(*drawn, strict=True)
+    return torch.stack(blended), torch.stack(rows), torch.stack(weights)
+
+
+type Draw = Callable[[SplatTensors, Sequence[Camera], Tensor, int], Drawn]
+
+DRAWINGS: dict[str, Draw] = {
     "classic": partial(draw_with_gsplat, mode="classic", blur=0.3, near=0.01),
     "antialiased": partial(draw_with_gsplat, mode="antialiased", blur=0.1, near=0.2),
     "web-viewer": partial(
@@ -458,8 +480,8 @@ def render(
         seen_normals(splat, to_camera.new_tensor(camera.position)),
         *([] if features is None else [features]),
     ]
-    blended, rows, weights = DRAWINGS[drawing](
-        splat, camera, torch.cat(values, dim=1), strongest
+    [blended], [rows], [weights] = DRAWINGS[drawing](
+        splat, [camera], torch.cat(values, dim=1), strongest
     )
     colour, depth, normals, features, alpha = blended.split(
         [3, 1, 3, blended.shape[-1] - 8, 1], dim=-1
@@ -474,3 +496,14 @@ def render(
         rows,
         weights,
     )
+
+
+def render_features(
+    splat: SplatTensors,
+    cameras: Sequence[Camera],
+    features: Tensor,
+    drawing: str = AS_TRAINED,
+) -> tuple[Tensor, Tensor]:
+    drawing = splat.trained_with if drawing == AS_TRAINED else drawing
+    blended, _, _ = DRAWINGS[drawing](splat, cameras, features, 0)
+    return blended[..., :-1], blended[..., -1]
