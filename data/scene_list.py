@@ -63,6 +63,12 @@ WANDERLAND_TAGS_NOT_LOCKED = {
     "pose_scale",
     "bad_mask",
 }
+WANDERLAND_TAGS_NOT_ABOUT_QUALITY = {
+    "nvs_split_assignment_error",
+    "nvs_missing_test_trajectory",
+    "instruction_placeholder",
+    "navmesh_segmentation",
+}
 
 type Scene = Mapping[str, str]
 
@@ -215,7 +221,10 @@ def check_numbers(scenes: Sequence[Scene]) -> Iterator[str]:
             yield f"there are {count} {name} instead of {wanted}"
 
     rooms = sum(scene["kind"] == "room" for scene in splatpipe)
-    untagged = sum(not defects_of(scene) for scene in wanderland_not_train)
+    without_quality_tag = sum(
+        defects_of(scene) <= WANDERLAND_TAGS_NOT_ABOUT_QUALITY
+        for scene in wanderland_not_train
+    )
     outside = "Wanderland scenes outside train"
     for name, count, least in (
         (
@@ -230,7 +239,7 @@ def check_numbers(scenes: Sequence[Scene]) -> Iterator[str]:
             35,
         ),
         (f"{outside} with the tag holes", tagged(wanderland_not_train, "holes"), 20),
-        (f"{outside} without a tag", untagged, 35),
+        (f"{outside} without a quality tag", without_quality_tag, 35),
         ("rooms among the locked SplatPipe captures", rooms, 3),
     ):
         if count < least:
