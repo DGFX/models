@@ -49,7 +49,7 @@ The split belongs to the place. Two scenes of the same place have the same value
 
 ## How we checked the cameras
 
-A wrong axis would spoil every model later. So `data/check_cameras.py` tests each scene that has cameras:
+A wrong axis would spoil every model later. So `uv run check-scene-cameras` tests each scene that has cameras:
 
 1. It takes ten photos spread over the scene and finds the same points in a photo next to each of them.
 2. It carries the points from the first photo to the second with our cameras. Where the source has depth maps, a splat or 3D points, it does the same with them. The error is the distance to the place where the second photo really shows the point. We keep the median over all pairs, in pixels of our photos.
@@ -67,12 +67,12 @@ uv run copy-scenes blendedmvs
 
 The command starts on Modal through `run_job`, so it prints a forecast and writes the cost into `gpu_runs.csv`. It copies only the scenes that are not finished on the volume, checks sizes or checksums against the source, and names every scene that failed. Run it again after an interruption.
 
-To copy one scene again, delete its folder first with `uv run modal volume rm -r dgfx-models-training-scenes blendedmvs/<scene>`. Then run `uv run python -m data.update_scene_list`, which puts the kind back into the new scene file.
+To copy one scene again, delete its folder first with `uv run modal volume rm -r dgfx-models-training-scenes blendedmvs/<scene>`. Copy it again, check its cameras, and run `uv run update-scene-list`, which puts the kind back into the new scene file.
 
 ## Add a source
 
 1. Read the licence yourself and add a row to [data/DATASETS.md](../data/DATASETS.md).
 2. Write `data/<source>.py` and add its name to `SOURCES` in `data/sources.py`. `data/blendedmvs.py` is the shortest example. `data/scene.py` writes the files of a scene, and `data/copying.py` runs the copy on Modal.
 3. Copy one scene, then five. Look at the forecast, then copy the rest.
-4. Check the cameras with `uv run python -m data.check_cameras --source <source> --write`. Draw a sheet with `uv run python -m data.draw_scenes overlay --source <source> --out sheet.jpg` and look at it.
-5. Add the scenes to the list with `uv run python -m data.update_scene_list`. Look for scenes of the same place with `uv run python -m data.same_place <source> <folder>`, fill in `kind`, `place` and `split`, and run `pnpm test`.
+4. Check the cameras with `uv run check-scene-cameras <source> --write`. Draw a sheet with `uv run draw-scenes overlay <source> --out sheet.jpg` and look at it.
+5. Add the scenes to the list with `uv run update-scene-list`. Look for scenes of the same place with `uv run find-same-place <source> <folder>` and with your own eyes on the sheets of `uv run draw-scenes contact <source> --out <folder>`. Fill in `kind`, `place` and `split`, and run `pnpm test`.
