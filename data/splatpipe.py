@@ -79,6 +79,12 @@ class Capture:
     cameras: Mapping[str, Camera]
     photos: list[str]
 
+    @property
+    def splat(self) -> RemoteFile | None:
+        """One capture has a splat file of 435 bytes without a single splat."""
+        file = self.files.get("splat_trained.ply")
+        return file if file and (file.size or 0) > 1000 else None
+
 
 def read_rows(file: RemoteFile) -> Iterator[list[str]]:
     for line in read_file(file).decode().splitlines():
@@ -110,8 +116,6 @@ def open_capture(name: str) -> Capture:
     files = {
         path.removeprefix(f"{folder}/"): file
         for path, file in list_hugging_face_files(REPOSITORY, REVISION, folder).items()
-        # One capture has a splat file with nothing in it.
-        if file.size
     }
     cameras = parse_cameras(files)
     return Capture(files, cameras, spread(cameras, 400))
@@ -143,7 +147,7 @@ def describe(name: str, capture: Capture) -> SceneFacts:
     if "capture_report.json" in files:
         report = json.loads(read_file(files["capture_report.json"]))
         defects += [
-            f"{item['name']}: {item['value']}"
+            f"{item['name']}: {item['value']}, wanted is {item['target']}"
             for item in report.get("readiness", report)["items"]
             # Names with a dot in front are parts of the item above them.
             if item["status"] == "fail"
@@ -151,8 +155,7 @@ def describe(name: str, capture: Capture) -> SceneFacts:
         ]
 
     notes = []
-    has_splat = "splat_trained.ply" in files
-    if has_splat and "object_bounds.json" in files:
+    if capture.splat and "object_bounds.json" in files:
         notes.append(
             "The splat is cropped to a box. The source also has the whole one, "
             "splat_trained_full.ply."
@@ -176,7 +179,7 @@ def describe(name: str, capture: Capture) -> SceneFacts:
         defects=defects,
         notes=notes,
         mask_white="keep" if masks else None,
-        roles=dict.fromkeys(capture.photos, "unknown") if has_splat else {},
+        roles=dict.fromkeys(capture.photos, "unknown") if capture.splat else {},
         scores={"quality_score": session["quality_score"]}
         if session["quality_score"] is not None
         else {},
@@ -201,26 +204,31 @@ def write_capture(name: str, writer: SceneWriter) -> SceneFacts:
     with ThreadPoolExecutor(8) as threads:
         list(threads.map(write_photo, capture.photos))
     save_file(files["points3D.ply"], writer.folder / "points.ply")
-    if "splat_trained.ply" in files:
-        save_file(files["splat_trained.ply"], writer.folder / "splat.ply")
+    if capture.splat:
+        save_file(capture.splat, writer.folder / "splat.ply")
     if len(capture.cameras) > len(capture.photos):
         write_cameras(writer.folder / "sparse/all", capture.cameras)
     return describe(name, capture)
 
 
-def get_download_size(name: str) -> int:
+def count_photo_files(name: str) -> int:
     capture = open_capture(name)
-    paths = ["points3D.ply", "splat_trained.ply"]
-    for photo in capture.photos:
-        paths += f"images/{photo}", get_mask_path(photo), get_depth_path(photo)
-    return sum(capture.files[path].size or 0 for path in paths if path in capture.files)
+    return sum(
+        path in capture.files
+        for photo in capture.photos
+        for path in (f"images/{photo}", get_mask_path(photo), get_depth_path(photo))
+    )
 
 
 @app.function(cpu=1, memory=1024, timeout=300, max_containers=1, scaledown_window=2)
 def list_captures() -> dict[str, float]:
-    """Returns the captures and the bytes to download for each."""
+    """Returns the captures and the files to download for each.
+
+    Small files take almost as long as large ones, so their number says more about
+    the time than their bytes.
+    """
     with ThreadPoolExecutor(8) as threads:
-        return dict(zip(KINDS, threads.map(get_download_size, KINDS), strict=True))
+        return dict(zip(KINDS, threads.map(count_photo_files, KINDS), strict=True))
 
 
 @app.function(
