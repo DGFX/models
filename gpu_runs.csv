@@ -47,3 +47,10 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0058,0.0016,dgfx-models-list-megalith-1224-080330: choose the photos of Megalith
 2026-12-24,training scenes,CPU,0.0661,0.0004,dgfx-models-copy-megalith-1224-080429: copy 3000 of the 3000 wanted scenes
 2026-12-24,training scenes,CPU,0.0040,0.0050,dgfx-models-check-wanderland-1224-080701: why the right photos of 1 Wanderland scenes fit worse
+2026-12-24,training scenes,CPU,0.0002,0.0001,dgfx-models-list-judge-wanderland-1224-082057: list the Wanderland scenes with right photos
+2026-12-24,training scenes,CPU,0.0048,0.0054,dgfx-models-judge-wanderland-1224-082127: apply the final rule for the right photos to 8 Wanderland scenes on the volume
+2026-12-24,training scenes,CPU,0.0002,0.0002,dgfx-models-list-judge-wanderland-1224-082325: list the Wanderland scenes with right photos
+2026-12-24,training scenes,CPU,0.0048,0.0050,dgfx-models-judge-wanderland-1224-082414: apply the final rule for the right photos to 8 Wanderland scenes on the volume
+2026-12-24,training scenes,CPU,0.0002,0.0002,dgfx-models-list-judge-wanderland-1224-082600: list the Wanderland scenes with right photos
+2026-12-24,training scenes,CPU,0.0005,0.0003,dgfx-models-look-up-wanderland-1224-082601: measure which way is up in every Wanderland scene
+2026-12-24,training scenes,CPU,0.0702,,dgfx-models-judge-wanderland-1224-082634: apply the final rule for the right photos to 253 Wanderland scenes on the volume

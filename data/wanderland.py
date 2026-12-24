@@ -344,7 +344,8 @@ def write_recording(scene: str, writer: SceneWriter) -> SceneFacts:
         licence="Apache-2.0",
         credit="Wanderland, Liu et al., arXiv 2511.20620",
         units="metres",
-        up=(0, 1, 0),
+        # The photos of all 281 scenes say so: in this world y points down.
+        up=(0, -1, 0),
         defects=tags,
         notes=notes,
         mask_white="keep",
