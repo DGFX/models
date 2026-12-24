@@ -16,7 +16,7 @@ redder = splat.with_columns(["f_dc_0"], splat.columns(["f_dc_0"]) + 0.1)
 write_splat(Path("room.ply"), redder)
 ```
 
-- `read_ply` and `write_ply` in `shared/splats.py` keep every bit, every extra property, every comment and the order of the splats. Use them when a model must prove that it left some splats alone.
+- `read_ply` and `write_ply` in `shared/splats.py` keep every bit, every extra property, every comment and the order of the splats. Use them when a model must prove that it left some splats alone. Tables that follow the splats in a PLY get lost, for example the camera in files made by Apple's ml-sharp.
 - `read_splat` and `write_splat` in `shared/converter.py` also handle the other formats, through the official converter [splat-transform](https://github.com/playcanvas/splat-transform). It reads `.compressed.ply`, `.sog`, `.spz`, `.splat` and `.ksplat`. It writes `.compressed.ply`, `.sog` and `.spz`. It cannot write `.splat` and `.ksplat`.
 - A file that is broken, too large or of another kind ends in a `SplatFileError` with one sentence for the person who uploaded it. The limits are 4 GiB for the file, 6 GiB of memory and 10 minutes for the converter. 1 GiB of the disk always stays free.
 - `splat.drawing` is the drawing setting a splat was trained with. It is stored as a comment in the PLY.

@@ -250,7 +250,7 @@ def write_points_binary(points: np.ndarray, sightings: np.ndarray) -> bytes:
 
 
 def data_lines(text: str) -> Iterator[str]:
-    return (line for line in text.splitlines() if not line.startswith("#"))
+    return (line for line in text.split("\n") if not line.startswith("#"))
 
 
 def read_lenses_text(text: str) -> dict[int, Lens]:
@@ -361,7 +361,9 @@ def read_colmap(folder: Path) -> Reconstruction:
             photos = read_photos_binary(photo_data)
             points, sightings = read_points_binary(point_data)
         else:
-            lens_text, photo_text, point_text = (file.read_text() for file in files)
+            lens_text, photo_text, point_text = (
+                file.read_text("utf-8", "surrogateescape") for file in files
+            )
             lenses = read_lenses_text(lens_text)
             photos = read_photos_text(photo_text)
             points, sightings = read_points_text(point_text)
@@ -386,7 +388,9 @@ def write_colmap(
     points = (reconstruction.points, reconstruction.sightings)
     if as_text:
         (folder / "cameras.txt").write_text(write_lenses_text(reconstruction.lenses))
-        (folder / "images.txt").write_text(write_photos_text(reconstruction.photos))
+        (folder / "images.txt").write_text(
+            write_photos_text(reconstruction.photos), "utf-8", "surrogateescape"
+        )
         (folder / "points3D.txt").write_text(write_points_text(*points))
     else:
         (folder / "cameras.bin").write_bytes(write_lenses_binary(reconstruction.lenses))

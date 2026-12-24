@@ -174,8 +174,9 @@ def parse_ply_header(start: bytes) -> PlyHeader:
     notes = []
     fields_by_element: dict[str, list[tuple[str, str]]] = {}
     counts = {}
-    for line in start[: end.start()].decode("latin-1").splitlines()[1:]:
-        words = line.split()
+    for raw_line in start[: end.start()].split(b"\n")[1:]:
+        line = raw_line.removesuffix(b"\r").decode("latin-1")
+        words = [word.decode("latin-1") for word in raw_line.split()]
         match words[:1]:
             case ["format"]:
                 if words[1:2] == ["ascii"]:
@@ -243,10 +244,10 @@ def read_ply_header(path: Path) -> PlyHeader:
 
 
 def refuse_other_tables(header: PlyHeader) -> None:
-    if [element.name for element in header.elements] != ["vertex"]:
-        names = ", ".join(element.name[:30] for element in header.elements[:5])
+    if [element.name for element in header.elements[:1]] != ["vertex"]:
         raise SplatFileError(
-            f"This PLY has other tables than one named vertex: {names or 'none'}."
+            "This PLY is not a 3D Gaussian splat, it does not start with a table "
+            "named vertex."
         )
     vertex = header.elements[0]
     if vertex.count == 0:
