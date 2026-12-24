@@ -15,3 +15,19 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,CPU,0.0190,0.0008,dgfx-models-check-files-and-cameras-1224-063733: the checks of the file and camera code
 2026-12-24,shared base,CPU,0.0053,0.0008,dgfx-models-check-containers-1224-064008: six inputs on two containers
 2026-12-24,shared base,CPU,0.0013,0.0024,dgfx-models-check-time-1224-064203: a run that never ends
+2026-12-24,splat to dataset,CPU,0.0063,,dgfx-models-read-sources-1224-062637: read the pinned code of the public tools
+2026-12-24,splat to dataset,CPU,0.0063,0.0004,dgfx-models-read-sources-1224-063402: read the pinned code of the public tools
+2026-12-24,splat to dataset,CPU,0.0032,0.0002,"dgfx-models-read-sources-1224-065732: read the code of COVER and Nerfstudio, list scene sizes"
+2026-12-24,splat to dataset,CPU,0.0053,0.0016,dgfx-models-splat-to-dataset-scenes-1224-071127: downloads 5 public splats that can never become test scenes
+2026-12-24,splat to dataset,T4,0.0381,0.0503,dgfx-models-splat-dev-1224-071340: first look at eight candidate scenes
+2026-12-24,splat to dataset,T4,0.0381,,dgfx-models-splat-dev-1224-072254: first look at eight candidate scenes
+2026-12-24,splat to dataset,CPU,0.0011,0.0001,dgfx-models-read-sources-1224-072341: read how COVER scores one camera
+2026-12-24,splat to dataset,CPU,0.0021,0.0006,dgfx-models-splat-to-dataset-scenes-1224-072928: downloads 2 public splats that can never become test scenes
+2026-12-24,splat to dataset,CPU,0.0011,0.0001,dgfx-models-read-sources-1224-073633: reads the kinds of the scenes on the shared volume
+2026-12-24,splat to dataset,T4,0.0381,0.1325,dgfx-models-splat-dev-1224-073850: first look at seven places
+2026-12-24,splat to dataset,T4,0.0238,,dgfx-models-splat-dev-1224-074231: signs of bad views on one place
+2026-12-24,splat to dataset,T4,0.0238,0.0016,dgfx-models-splat-dev-1224-075400: signs of bad views on one place
+2026-12-24,splat to dataset,T4,0.0238,0.0124,dgfx-models-splat-dev-1224-075520: signs of bad views on one place
+2026-12-24,splat to dataset,T4,0.0238,0.0021,dgfx-models-splat-dev-1224-075831: signs of bad views on two places
+2026-12-24,splat to dataset,T4,0.0238,0.0097,dgfx-models-splat-dev-1224-080006: signs of bad views on two places
+2026-12-24,splat to dataset,T4,0.0333,,dgfx-models-splat-dev-1224-080253: signs of bad views near surfaces on seven places
