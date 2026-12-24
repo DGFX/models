@@ -45,4 +45,4 @@ uv run modal deploy -m server.app
 uv run python -m server.publish_sample <model> <sample>
 ```
 
-`pnpm test` also builds the pages. The last command makes the sample or downloads it on Modal, runs the job on it and shows the finished run to everyone. A download with another checksum is refused. To take a sample away, delete its entry in `page.json` and deploy `server.app` again. The daily clean-up removes its files. Measure `seconds` with a few runs of different size.
+`pnpm test` also builds the pages. The last command makes the sample or downloads it on Modal, runs the job on it and shows the finished run to everyone. Run it again after a change of the sample in `page.json`, also when only the `camera` changed. A download with another checksum is refused. To take a sample away, delete its entry in `page.json` and deploy `server.app` again. The daily clean-up removes its files. Measure `seconds` with a few runs of different size.
