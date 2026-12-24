@@ -19,8 +19,22 @@ copy-test-scenes = "shared.copy_test_scenes:main"
 evaluate = "shared.evaluate:main"
 check-evaluation = "shared.check_evaluation:main"
 modal-spend = "shared.spend:main"
+copy-scenes = "data.sources:main"
+check-scene-cameras = "data.check_cameras:main"
+draw-scenes = "data.draw_scenes:main"
+find-same-place = "data.same_place:main"
+update-scene-list = "data.update_scene_list:main"
+check-scene-list = "data.scene_list:main"
 
 [dependency-groups]
+data = [
+    "av>=19.1.0",
+    "opencv-python-headless>=5.1.0.95",
+    "openexr>=3.5.5",
+    "pyarrow>=27.0.0",
+    "requests>=2.34.2",
+    "scipy>=1.18.1",
+]
 dev = [
     "ruff>=0.17.8",
     "ty>=1.5.0",
@@ -29,6 +43,9 @@ dev = [
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15"]
 build-backend = "uv_build"
+
+[tool.uv]
+default-groups = ["dev", "data"]
 
 [tool.uv.build-backend]
 module-name = "shared"
