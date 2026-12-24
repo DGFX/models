@@ -3,7 +3,15 @@
 import argparse
 from importlib import import_module
 
-SOURCES = ("blendedmvs", "ppisp", "splatpipe", "tartanair", "uco3d")
+SOURCES = (
+    "blendedmvs",
+    "megalith",
+    "ppisp",
+    "splatpipe",
+    "tartanair",
+    "uco3d",
+    "wanderland",
+)
 
 
 def main() -> None:

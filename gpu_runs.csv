@@ -78,15 +78,27 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0009,0.0006,dgfx-models-check-cameras-1224-072610: checks the cameras of 5 scenes of splatpipe
 2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-072616: draws the overlay sheet of splatpipe
 2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-072617: draws the overlay sheet of blendedmvs
+2026-12-24,training scenes,CPU,0.0042,0.0045,dgfx-models-list-megalith-1224-072902: choose the photos of Megalith
 2026-12-24,training scenes,CPU,0.0009,0.0000,dgfx-models-draw-contact-1224-072926: draws 1 contact pages of tartanair
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-072941: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.0019,0.0014,dgfx-models-copy-wanderland-1224-073034: copy 1 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0058,0.0011,dgfx-models-list-megalith-1224-073304: choose the photos of Megalith
 2026-12-24,training scenes,CPU,0.0063,0.0051,"dgfx-models-check-three-sources-1224-073410: one scene of SplatPipe, TartanAir and PPISP and a long capture against the volume"
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-073430: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.0015,0.0009,dgfx-models-copy-megalith-1224-073459: copy 100 of the 3000 wanted scenes
+2026-12-24,training scenes,CPU,0.0112,0.0079,dgfx-models-copy-wanderland-1224-073547: copy 5 of the 281 wanted scenes
 2026-12-24,training scenes,CPU,0.0006,0.0003,dgfx-models-check-cameras-1224-073654: checks the cameras of 1 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0095,0.0044,dgfx-models-check-wanderland-1224-073908: draw the points and the splat of 5 Wanderland scenes into their photos
 2026-12-24,training scenes,CPU,0.0009,0.0007,dgfx-models-check-cameras-1224-073956: checks the cameras of 5 scenes of wanderland
 2026-12-24,training scenes,CPU,0.0063,0.0036,dgfx-models-check-sides-1224-074008: compares left and right photos of Wanderland
 2026-12-24,training scenes,CPU,0.0149,0.0130,dgfx-models-copy-tartanair-1224-074010: copy 44 of the 44 wanted scenes
 2026-12-24,training scenes,CPU,0.0041,0.0030,dgfx-models-copy-ppisp-1224-074012: copy 8 of the 8 wanted scenes
 2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-list-splatpipe-1224-074013: list the files of the SplatPipe captures
 2026-12-24,training scenes,CPU,0.0082,0.0140,dgfx-models-copy-splatpipe-1224-074149: copy 25 of the 25 wanted scenes
+2026-12-24,training scenes,CPU,0.0058,0.0018,dgfx-models-list-megalith-1224-074241: choose the photos of Megalith
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-074338: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.0112,0.0000,dgfx-models-copy-wanderland-1224-074419: copy 5 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0461,0.0397,dgfx-models-copy-megalith-1224-074438: copy 3000 of the 3000 wanted scenes
 2026-12-24,training scenes,CPU,0.0041,0.0000,dgfx-models-copy-ppisp-1224-074813: copy 8 of the 8 wanted scenes
 2026-12-24,training scenes,CPU,0.0149,0.0000,dgfx-models-copy-tartanair-1224-074818: copy 44 of the 44 wanted scenes
 2026-12-24,training scenes,CPU,0.0005,0.0002,dgfx-models-list-splatpipe-1224-074820: list the files of the SplatPipe captures
@@ -96,12 +108,19 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0005,0.0002,dgfx-models-list-splatpipe-1224-075204: list the files of the SplatPipe captures
 2026-12-24,training scenes,CPU,0.0136,0.0000,dgfx-models-copy-splatpipe-1224-075239: copy 25 of the 25 wanted scenes
 2026-12-24,training scenes,CPU,0.0029,0.0028,dgfx-models-check-cameras-1224-075849: checks the cameras of 25 scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-075901: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.5659,0.4594,dgfx-models-copy-wanderland-1224-075933: copy 281 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0058,0.0013,dgfx-models-list-megalith-1224-080039: choose the photos of Megalith
 2026-12-24,training scenes,CPU,0.0047,0.0037,dgfx-models-check-cameras-1224-080108: checks the cameras of 44 scenes of tartanair
+2026-12-24,training scenes,CPU,0.0661,0.0005,dgfx-models-copy-megalith-1224-080130: copy 3000 of the 3000 wanted scenes
+2026-12-24,training scenes,CPU,0.0058,0.0016,dgfx-models-list-megalith-1224-080330: choose the photos of Megalith
 2026-12-24,training scenes,CPU,0.0011,0.0010,dgfx-models-check-cameras-1224-080336: checks the cameras of 8 scenes of ppisp
 2026-12-24,training scenes,CPU,0.0274,0.0180,dgfx-models-same-place-trial-1224-080413: how alike the Megalith photos of one place are
+2026-12-24,training scenes,CPU,0.0661,0.0004,dgfx-models-copy-megalith-1224-080429: copy 3000 of the 3000 wanted scenes
 2026-12-24,training scenes,CPU,0.0009,0.0010,dgfx-models-check-cameras-1224-080438: checks the cameras of 6 scenes of wanderland
 2026-12-24,training scenes,CPU,0.0007,0.0004,dgfx-models-check-cameras-1224-080505: checks the cameras of 3 scenes of splatpipe
 2026-12-24,training scenes,CPU,0.0011,0.0021,dgfx-models-draw-overlay-1224-080531: draws the overlay sheet of splatpipe
+2026-12-24,training scenes,CPU,0.0040,0.0050,dgfx-models-check-wanderland-1224-080701: why the right photos of 1 Wanderland scenes fit worse
 2026-12-24,training scenes,CPU,0.0295,0.0431,dgfx-models-same-place-trial-1224-080818: how alike the Megalith photos of one place are
 2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-080821: draws the overlay sheet of ppisp
 2026-12-24,training scenes,CPU,0.0006,0.0001,dgfx-models-check-cameras-1224-080838: checks the cameras of 1 scenes of uco3d
@@ -114,20 +133,33 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0261,0.0005,dgfx-models-copy-blendedmvs-1224-081704: copy 110 of the 110 wanted scenes
 2026-12-24,training scenes,CPU,0.0369,0.0421,dgfx-models-same-place-1224-081926: searches megalith for scenes that show the same place
 2026-12-24,training scenes,CPU,0.0369,0.0320,dgfx-models-same-place-1224-081933: searches blendedmvs for scenes that show the same place
+2026-12-24,training scenes,CPU,0.0002,0.0001,dgfx-models-list-judge-wanderland-1224-082057: list the Wanderland scenes with right photos
 2026-12-24,training scenes,CPU,0.0007,0.0002,dgfx-models-check-cameras-1224-082116: checks the cameras of 2 scenes of blendedmvs
+2026-12-24,training scenes,CPU,0.0048,0.0054,dgfx-models-judge-wanderland-1224-082127: apply the final rule for the right photos to 8 Wanderland scenes on the volume
 2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-contact-1224-082140: draws 1 pictures of the scenes of ppisp
 2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-082229: draws 1 pictures of the scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0002,0.0002,dgfx-models-list-judge-wanderland-1224-082325: list the Wanderland scenes with right photos
 2026-12-24,training scenes,CPU,0.0037,0.0023,dgfx-models-draw-contact-1224-082334: draws 10 contact pages of wanderland
 2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-082348: draws the overlay sheet of splatpipe
 2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-audit-list-1224-082350: names of the scene folders
 2026-12-24,training scenes,CPU,0.0135,0.0098,dgfx-models-audit-1224-082410: compares 281 scene folders with their scene files
 2026-12-24,training scenes,CPU,0.0221,,dgfx-models-check-cameras-1224-082410: checks the cameras of 281 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0048,0.0050,dgfx-models-judge-wanderland-1224-082414: apply the final rule for the right photos to 8 Wanderland scenes on the volume
 2026-12-24,training scenes,CPU,0.0009,0.0001,dgfx-models-scene-list-1224-082431: brings the list of scenes up to date
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-082540: draws 1 pictures of the scenes of blendedmvs
+2026-12-24,training scenes,CPU,0.0002,0.0002,dgfx-models-list-judge-wanderland-1224-082600: list the Wanderland scenes with right photos
+2026-12-24,training scenes,CPU,0.0005,0.0003,dgfx-models-look-up-wanderland-1224-082601: measure which way is up in every Wanderland scene
+2026-12-24,training scenes,CPU,0.0702,0.0789,dgfx-models-judge-wanderland-1224-082634: apply the final rule for the right photos to 253 Wanderland scenes on the volume
+2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-look-up-wanderland-1224-082654: measure which way is up in every Wanderland scene
+2026-12-24,training scenes,CPU,0.0005,0.0011,dgfx-models-fix-up-wanderland-1224-082721: write the measured up direction into scene.json of the Wanderland scenes
 2026-12-24,training scenes,CPU,0.0040,0.0009,dgfx-models-same-place-dolls-1224-082759: trial of the search on four scenes of BlendedMVS
 2026-12-24,training scenes,CPU,0.0395,0.0625,dgfx-models-same-place-1224-082836: searches wanderland for scenes that show the same place
+2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-look-up-wanderland-1224-082840: measure which way is up in every Wanderland scene
 2026-12-24,training scenes,CPU,0.0369,0.0440,dgfx-models-same-place-1224-083150: searches megalith for scenes that show the same place
+2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-delete-wanderland-1224-083422: delete 32 of our Wanderland scenes to judge their right photos again
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-083503: list the scenes of Wanderland
 2026-12-24,training scenes,CPU,0.0011,0.0009,dgfx-models-draw-overlay-1224-083504: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.5659,0.0765,dgfx-models-copy-wanderland-1224-083545: copy 281 of the 281 wanted scenes
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-083613: draws 1 pictures of the scenes of wanderland
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-083634: draws 1 pictures of the scenes of wanderland
 2026-12-24,training scenes,CPU,0.0011,0.0012,dgfx-models-check-cameras-1224-083706: checks the cameras of 8 scenes of wanderland
@@ -135,4 +167,17 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0040,0.0011,dgfx-models-same-place-dolls-1224-083731: trial of the search on four scenes of BlendedMVS
 2026-12-24,training scenes,CPU,0.0040,0.0006,dgfx-models-same-place-dolls-1224-083812: trial of the search on four scenes of BlendedMVS
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-083855: draws 1 pictures of the scenes of wanderland
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-084154: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.5659,0.0002,dgfx-models-copy-wanderland-1224-084216: copy 281 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0032,0.0043,dgfx-models-check-megalith-wanderland-1224-084303: count the scenes of Megalith and Wanderland on the volume
+2026-12-24,training scenes,CPU,0.0159,0.0093,dgfx-models-check-wanderland-1224-084303: why the right photos of 4 Wanderland scenes fit worse
+2026-12-24,training scenes,CPU,0.0005,0.0002,dgfx-models-look-up-wanderland-1224-084305: measure which way is up in every Wanderland scene
+2026-12-24,training scenes,CPU,0.0005,0.0000,dgfx-models-look-wanderland-1224-084740: count left and right photos in the lists of some Wanderland scenes
+2026-12-24,training scenes,CPU,0.0005,0.0000,dgfx-models-delete-wanderland-1224-084850: delete 3 of our Wanderland scenes to correct their notes
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-085027: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.5659,0.0027,dgfx-models-copy-wanderland-1224-085052: copy 281 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-085158: list the scenes of Wanderland
+2026-12-24,training scenes,CPU,0.5659,0.0002,dgfx-models-copy-wanderland-1224-085224: copy 281 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.0032,0.0032,dgfx-models-check-megalith-wanderland-1224-085252: count the scenes of Megalith and Wanderland on the volume
 2026-12-24,training scenes,CPU,0.0009,0.0001,dgfx-models-scene-list-1224-085342: brings the list of scenes up to date
+2026-12-24,training scenes,CPU,0.0005,0.0001,dgfx-models-look-up-wanderland-1224-085546: measure which way is up in every Wanderland scene
