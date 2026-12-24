@@ -379,15 +379,10 @@ def read_frames(
             raise ValueError(f"the video has {found} of {len(timestamps)} frames")
 
 
-def has_painted_patch(photo: NDArray) -> bool:
-    """Some videos have an ellipse of one flat colour painted over the object.
-
-    See https://github.com/facebookresearch/uco3d/issues/15.
-    """
-    small = cv2.resize(photo, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
-    contrast = cv2.morphologyEx(small, cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8))
-    is_flat = (contrast.max(axis=2) <= 4).astype(np.uint8)
-    count, areas, boxes, _ = cv2.connectedComponentsWithStats(is_flat, connectivity=4)
+def has_flat_ellipse(is_flat: NDArray) -> bool:
+    count, areas, boxes, _ = cv2.connectedComponentsWithStats(
+        is_flat.astype(np.uint8), connectivity=4
+    )
     for number in range(1, count):
         left, top, width, height, size = boxes[number]
         if size < is_flat.size * 0.0005 or min(width, height) < 12:
@@ -397,9 +392,21 @@ def has_painted_patch(photo: NDArray) -> bool:
         ellipse = ((x + 0.5) * 2 / width - 1) ** 2 + (
             (y + 0.5) * 2 / height - 1
         ) ** 2 <= 1
-        if (area & ellipse).sum() > 0.93 * (area | ellipse).sum():
+        if (area & ellipse).sum() > 0.88 * (area | ellipse).sum():
             return True
     return False
+
+
+def has_painted_patch(photo: NDArray) -> bool:
+    """Some videos have an ellipse of one flat colour painted over the object.
+
+    See https://github.com/facebookresearch/uco3d/issues/15.
+    """
+    small = cv2.resize(photo, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
+    contrast = cv2.morphologyEx(small, cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8))
+    strongest = contrast.max(axis=2)
+    # How flat a patch is depends on how hard the video is compressed.
+    return any(has_flat_ellipse(strongest <= limit) for limit in (2, 4, 6))
 
 
 def write_object(name: str, writer: SceneWriter) -> SceneFacts:
