@@ -142,10 +142,15 @@ def list_photos() -> dict[Photo, Expected]:
     """Returns the wanted photos, the themes in turn."""
     candidates = choose_candidates(PHOTOS_PER_THEME * 4 // 3)
     photos = defaultdict(list)
+    passed_over = 0
     with ThreadPoolExecutor(32) as threads:
         for theme, rows in candidates.items():
             for row, size in zip(rows, threads.map(find_size, rows), strict=True):
-                if size and len(photos[theme]) < PHOTOS_PER_THEME:
+                if len(photos[theme]) == PHOTOS_PER_THEME:
+                    break
+                if size is None:
+                    passed_over += 1
+                else:
                     photo = Photo(
                         name=row["id"],
                         file=RemoteFile(row["url"], size, f"md5:{row['hash']}"),
@@ -155,6 +160,7 @@ def list_photos() -> dict[Photo, Expected]:
                         aesthetic_score=row["aesthetic_score"],
                     )
                     photos[theme].append(photo)
+    print(f"passed over {passed_over} photos: gone, or not the file of the list")
     in_turn = chain.from_iterable(zip(*photos.values(), strict=True))
     # Measured on 49 photos. A copy has 1,024 px, whatever the size of the original.
     return dict.fromkeys(in_turn, Expected(seconds=2, bytes=0.35e6))
