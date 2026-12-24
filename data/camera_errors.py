@@ -1,0 +1,322 @@
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from data.scene_files import (
+    Camera,
+    positions_from_rows,
+    read_cameras,
+    read_clouds,
+    read_depth,
+    read_mask,
+    read_opaque_splats,
+    read_photo,
+    read_scene,
+)
+
+LIMIT_PX = 10.0
+LIMIT_ON_MASK = 0.8
+MIN_PAIRS = 4
+MIN_MATCHES = 15
+
+FLIPPED = "y and z turned over"
+INVERTED = "camera-to-world read as world-to-camera"
+OTHER_UP = "world with another up axis"
+WRONG_POSES: dict[str, Callable[[np.ndarray], np.ndarray]] = {
+    FLIPPED: lambda pose: np.diag([1.0, -1.0, -1.0, 1.0]) @ pose,
+    INVERTED: np.linalg.inv,
+    OTHER_UP: lambda pose: (
+        pose
+        @ np.array([[1.0, 0, 0, 0], [0, 0, -1.0, 0], [0, 1.0, 0, 0], [0, 0, 0, 1.0]])
+    ),
+}
+
+
+@dataclass(frozen=True)
+class PhotoPair:
+    first: Camera
+    second: Camera
+    first_px: np.ndarray
+    second_px: np.ndarray
+
+
+def project(world: np.ndarray, camera: Camera) -> tuple[np.ndarray, np.ndarray]:
+    rotation, translation = np.split(camera.world_to_camera[:3], [3], axis=1)
+    image = (world @ rotation.T + translation.T) @ camera.intrinsics.T
+    depth = image[:, 2]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return image[:, :2] / depth[:, None], depth
+
+
+def lift(pixels: np.ndarray, depth: np.ndarray, camera: Camera) -> np.ndarray:
+    rays = np.column_stack([pixels, np.ones(len(pixels))])
+    seen = (rays @ np.linalg.inv(camera.intrinsics).T) * depth[:, None]
+    camera_to_world = np.linalg.inv(camera.world_to_camera)
+    return seen @ camera_to_world[:3, :3].T + camera_to_world[:3, 3]
+
+
+def is_in_frame(pixels: np.ndarray, depth: np.ndarray, camera: Camera) -> np.ndarray:
+    size = [camera.width, camera.height]
+    return (depth > 0) & np.all((pixels >= 0) & (pixels < size), axis=1)
+
+
+def find_partners(cameras: list[Camera], index: int) -> list[int]:
+    poses = np.stack([np.linalg.inv(camera.world_to_camera) for camera in cameras])
+    directions, centres = poses[:, :3, 2], poses[:, :3, 3]
+    cosines = np.clip(directions @ directions[index], -1, 1)
+    angles = np.degrees(np.arccos(cosines))
+    distances = np.linalg.norm(centres - centres[index], axis=1)
+
+    similar_views = [
+        other
+        for other in np.argsort(distances)
+        if other != index and angles[other] < 40
+    ][:10]
+    similar_views.sort(key=lambda other: abs(angles[other] - 12))
+    next_photo = index + 1 if index + 1 < len(cameras) else index - 1
+    return [*map(int, similar_views[:2]), next_photo]
+
+
+class PhotoMatcher:
+    def __init__(self, folder: Path, hides_people: bool) -> None:
+        self.folder = folder
+        self.hides_people = hides_people
+        self.sift = cv2.SIFT.create(nfeatures=2000)
+        self.features: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+
+    def get_features(self, camera: Camera) -> tuple[np.ndarray, np.ndarray]:
+        if camera.photo not in self.features:
+            photo = read_photo(self.folder, camera, cv2.IMREAD_GRAYSCALE)
+            usable = read_mask(self.folder, camera.photo) if self.hides_people else None
+            keypoints, descriptors = self.sift.detectAndCompute(photo, usable)
+            pixels = np.array([keypoint.pt for keypoint in keypoints]).reshape(-1, 2)
+            if descriptors is None:
+                descriptors = np.empty((0, 128), np.float32)
+            self.features[camera.photo] = (pixels + 0.5, descriptors)
+        return self.features[camera.photo]
+
+    def match(self, first: Camera, second: Camera) -> PhotoPair | None:
+        first_px, first_descriptors = self.get_features(first)
+        second_px, second_descriptors = self.get_features(second)
+        if min(len(first_px), len(second_px)) < 2:
+            return None
+        nearest = cv2.BFMatcher().knnMatch(first_descriptors, second_descriptors, k=2)
+        matches = np.array(
+            [
+                (best.queryIdx, best.trainIdx)
+                for best, runner_up in nearest
+                if best.distance < 0.75 * runner_up.distance
+            ]
+        ).reshape(-1, 2)
+        if len(matches) < 30:
+            return None
+        first_px, second_px = first_px[matches[:, 0]], second_px[matches[:, 1]]
+        _, agrees = cv2.findFundamentalMat(
+            first_px, second_px, cv2.USAC_MAGSAC, 1.0, 0.999, 2000
+        )
+        if agrees is None or agrees.sum() < max(30, len(matches) / 2):
+            return None
+        agrees = agrees.ravel() > 0
+        return PhotoPair(first, second, first_px[agrees], second_px[agrees])
+
+
+def match_photos(folder: Path, cameras: list[Camera], matcher: PhotoMatcher) -> list:
+    pairs = []
+    for index in np.unique(np.linspace(0, len(cameras) - 1, 10).astype(int)):
+        for partner in find_partners(cameras, index):
+            pair = matcher.match(cameras[index], cameras[partner])
+            if pair:
+                pairs.append(pair)
+                break
+    return pairs
+
+
+def get_view_errors(pair: PhotoPair) -> np.ndarray:
+    """Distance from what the second photo shows to the line on which the first
+    photo and the two cameras allow it to be, for depths from 0 to infinity."""
+    pose = pair.second.world_to_camera @ np.linalg.inv(pair.first.world_to_camera)
+    rays = np.column_stack([pair.first_px, np.ones(len(pair.first_px))])
+    rays = rays @ np.linalg.inv(pair.first.intrinsics).T
+    at_infinity = rays @ (pair.second.intrinsics @ pose[:3, :3]).T
+    at_zero = np.broadcast_to(pair.second.intrinsics @ pose[:3, 3], at_infinity.shape)
+    seen = np.column_stack([pair.second_px, np.ones(len(pair.second_px))])
+
+    with np.errstate(divide="ignore", invalid="ignore"):
+        line = np.cross(at_infinity, at_zero)
+        normal = np.linalg.norm(line[:, :2], axis=1)
+        to_line = np.abs(np.sum(line * seen, axis=1)) / normal
+        foot = seen[:, :2] - (
+            (np.sum(line * seen, axis=1) / normal**2)[:, None] * line[:, :2]
+        )
+        foot = np.column_stack([foot, np.ones(len(foot))])
+        away_from_infinity = np.cross(at_infinity, foot)
+        away_from_zero = np.cross(at_zero, foot)
+        inverse_depth = -np.sum(away_from_infinity * away_from_zero, axis=1) / np.sum(
+            away_from_zero**2, axis=1
+        )
+        is_foot_visible = (inverse_depth >= 0) & (
+            at_infinity[:, 2] + inverse_depth * at_zero[:, 2] > 0
+        )
+        to_ends = [
+            np.where(
+                end[:, 2] > 0,
+                np.linalg.norm(end[:, :2] / end[:, 2:] - pair.second_px, axis=1),
+                np.inf,
+            )
+            for end in (at_infinity, at_zero)
+        ]
+    return np.where(is_foot_visible, to_line, np.minimum(*to_ends))
+
+
+def get_transfer_errors(pair: PhotoPair, depth: np.ndarray) -> np.ndarray:
+    """Distance from what the second photo shows to where the 3D puts it."""
+    is_known = depth > 0
+    world = lift(pair.first_px[is_known], depth[is_known], pair.first)
+    pixels, second_depth = project(world, pair.second)
+    distances = np.linalg.norm(pixels - pair.second_px[is_known], axis=1)
+    return np.where(second_depth > 0, distances, np.inf)
+
+
+def sample_depth_map(
+    depth_map: np.ndarray, pixels: np.ndarray, camera: Camera
+) -> np.ndarray:
+    height, width = depth_map.shape
+    columns, rows = (pixels * [width / camera.width, height / camera.height]).T
+    return depth_map[rows.astype(int), columns.astype(int)]
+
+
+def draw_depth_map(cloud: np.ndarray, camera: Camera, cell_px: int) -> np.ndarray:
+    pixels, depth = project(cloud, camera)
+    in_frame = is_in_frame(pixels, depth, camera)
+    columns, rows = (pixels[in_frame] / cell_px).astype(int).T
+    depth = depth[in_frame]
+    far_to_near = np.argsort(-depth)
+    depth_map = np.zeros(
+        (-(-camera.height // cell_px), -(-camera.width // cell_px)), np.float32
+    )
+    depth_map[rows[far_to_near], columns[far_to_near]] = depth[far_to_near]
+    return depth_map
+
+
+def turn_wrong(camera: Camera, wrong: str) -> Camera:
+    pose = WRONG_POSES[wrong](camera.world_to_camera)
+    return replace(camera, world_to_camera=pose)
+
+
+def turn_pair_wrong(pair: PhotoPair, wrong: str) -> PhotoPair:
+    return replace(
+        pair,
+        first=turn_wrong(pair.first, wrong),
+        second=turn_wrong(pair.second, wrong),
+    )
+
+
+def get_median_px(errors_of_pairs: list[np.ndarray], pair: PhotoPair) -> float | None:
+    medians = [
+        np.median(errors) for errors in errors_of_pairs if len(errors) >= MIN_MATCHES
+    ]
+    if len(medians) < MIN_PAIRS:
+        return None
+    photo_px = max(pair.second.width, pair.second.height)
+    return round(float(min(np.median(medians), photo_px)), 2)
+
+
+def get_share_on_mask(
+    folder: Path, splats: np.ndarray, cameras: list[Camera]
+) -> float | None:
+    shares = []
+    for camera in cameras:
+        mask = read_mask(folder, camera.photo)
+        if mask is None or not mask.any():
+            continue
+        pixels, depth = project(splats, camera)
+        in_frame = is_in_frame(pixels, depth, camera)
+        columns, rows = pixels[in_frame].astype(int).T
+        shares.append(np.mean(mask[rows, columns] > 127) if in_frame.any() else 0.0)
+    return round(float(np.median(shares)), 3) if len(shares) >= MIN_PAIRS else None
+
+
+def is_good(part: str, error: float) -> bool:
+    return error >= LIMIT_ON_MASK if part == "object_on_mask" else error <= LIMIT_PX
+
+
+def judge(
+    errors: dict[str, float | None], wrong_errors: dict[str, dict[str, float | None]]
+) -> dict[str, str]:
+    bad = [
+        f"{part} is {error}"
+        for part, error in errors.items()
+        if error is not None and not is_good(part, error)
+    ]
+    if bad:
+        return {"result": "not ok", "reason": ", ".join(bad)}
+
+    unclear = [f"no {part}" for part, error in errors.items() if error is None]
+    for wrong, parts in wrong_errors.items():
+        unclear += [
+            f"{part} does not notice: {wrong}"
+            for part, error in parts.items()
+            if part != "object_on_mask" and error is not None and is_good(part, error)
+        ]
+    if unclear:
+        return {"result": "cannot decide", "reason": ", ".join(unclear)}
+    return {"result": "ok"}
+
+
+def check_scene(folder: Path) -> dict:
+    if not (folder / "images").exists():
+        return {"result": "cannot decide", "reason": "no photos", "pairs": 0}
+    scene = read_scene(folder)
+    cameras = read_cameras(folder)
+    matcher = PhotoMatcher(folder, hides_people=scene.get("mask_white") == "keep")
+    pairs = match_photos(folder, cameras, matcher)
+    counts = {"pairs": len(pairs), "matches": sum(len(p.first_px) for p in pairs)}
+    if len(pairs) < MIN_PAIRS:
+        reason = f"only {len(pairs)} photos show the same thing as another photo"
+        return {"result": "cannot decide", "reason": reason, **counts}
+
+    depth_maps = [read_depth(folder, pair.first.photo) for pair in pairs]
+    clouds = read_clouds(folder)
+    object_splats = None
+    if scene.get("mask_white") == "object" and "splat" in clouds:
+        splats = read_opaque_splats(folder)
+        object_splats = positions_from_rows(splats[splats["object"] == 1])
+
+    def measure(wrong: str | None) -> dict[str, float | None]:
+        turned = [turn_pair_wrong(p, wrong) if wrong else p for p in pairs]
+        measured: dict[str, float | None] = {}
+        if wrong != OTHER_UP:
+            measured["cameras_px"] = get_median_px(
+                [get_view_errors(pair) for pair in turned], pairs[0]
+            )
+            if any(depth_map is not None for depth_map in depth_maps):
+                measured["depth_px"] = get_median_px(
+                    [
+                        get_transfer_errors(
+                            pair, sample_depth_map(depth_map, pair.first_px, pair.first)
+                        )
+                        for pair, depth_map in zip(turned, depth_maps, strict=True)
+                        if depth_map is not None
+                    ],
+                    pairs[0],
+                )
+        for part, cloud in clouds.items():
+            errors = []
+            for pair in turned:
+                depth_map = draw_depth_map(cloud, pair.first, cell_px=8)
+                depth = sample_depth_map(depth_map, pair.first_px, pair.first)
+                errors.append(get_transfer_errors(pair, depth))
+            measured[f"{part}_px"] = get_median_px(errors, pairs[0])
+        if object_splats is not None:
+            measured["object_on_mask"] = get_share_on_mask(
+                folder, object_splats, [pair.first for pair in turned]
+            )
+        return measured
+
+    errors = measure(None)
+    wrong_errors = {wrong: found for wrong in WRONG_POSES if (found := measure(wrong))}
+    verdict = judge(errors, wrong_errors)
+    return {**verdict, **counts, "errors": errors, "wrong": wrong_errors}
