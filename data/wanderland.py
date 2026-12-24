@@ -278,7 +278,9 @@ def write_recording(scene: str, writer: SceneWriter) -> SceneFacts:
         if name in photos:
             photos[name] = correction.correct_photo(photos[name])
             masks[name] = correction.correct_mask(masks[name])
-    has_right = do_right_photos_fit(
+    # The lists of three scenes name only photos of the left camera.
+    is_right_listed = roles != roles_of_left
+    has_right = is_right_listed and do_right_photos_fit(
         scene, {name: photos[name] for name in roles}, cameras, points
     )
     if not has_right:
@@ -321,6 +323,11 @@ def write_recording(scene: str, writer: SceneWriter) -> SceneFacts:
             "with the lens of the left camera, so they were turned against their "
             "cameras. We drew them again with their own lens from transforms.json. "
             "Their view is a little narrower, so that every pixel has a source."
+        )
+    elif not is_right_listed:
+        notes.append(
+            "Only the photos of the left camera are here, because the training and "
+            "validation lists of the source name no other ones."
         )
     else:
         notes.append(
