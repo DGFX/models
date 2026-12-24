@@ -25,13 +25,18 @@ from shared.cameras import Camera
 from shared.modal_jobs import Job, paid, run_job
 
 RELEASE = "https://github.com/YoYo000/BlendedMVS/releases/download/v1.0.0/BlendedMVS"
-DOUBLE_EXPOSURE = ("5be3a5fb8cfdd56947f6b67c", "00000276")
-NOTES = {
-    "5be3a5fb8cfdd56947f6b67c": "00000276.jpg is a double exposure and is left out",
-    "5a7d3db14989e929563eb153": (
-        "the object stands on a turntable and the background does not turn"
+# Photos in which lines of another view run over the object itself, chosen by eye.
+# Photos with such lines only behind the object, or on one small spot of it, stay.
+DOUBLE_EXPOSURES = {
+    "5be3a5fb8cfdd56947f6b67c": (172, 185, 209, 220, 264, 276),
+    "5bf03590d4392319481971dc": (24, 61, 118, 121, 124, 133),
+    "5bf21799d43923194842c001": (
+        *(4, 7, 9, 10, 13, 17, 18, 20, 24, 26, 27, 28, 36, 41, 45, 46),
+        *(47, 50, 53, 55, 56, 57, 59, 60, 61, 63, 67, 69, 70, 74, 75, 76),
+        *(77, 78, 80, 81, 82, 84, 91, 102, 105, 106, 107, 109, 110, 111, 114),
     ),
 }
+TURNTABLE = "5a7d3db14989e929563eb153"
 MACHINE = Machine(cores=1, memory_gib=1, max_containers=10)
 
 app = modal.App(image=image, volumes={str(SCENES): volume})
@@ -68,6 +73,18 @@ def parse_pfm(content: bytes) -> NDArray[np.float32]:
     return rows_from_below[::-1]
 
 
+def notes_of(place: str) -> list[str]:
+    notes = []
+    if place in DOUBLE_EXPOSURES:
+        photos = ", ".join(f"{number:08d}.jpg" for number in DOUBLE_EXPOSURES[place])
+        notes.append(f"left out, because they show two views at once: {photos}")
+    if place == TURNTABLE:
+        notes.append(
+            "the object stands on a turntable and the background does not turn"
+        )
+    return notes
+
+
 def write_place(place: str, writer: SceneWriter) -> SceneFacts:
     archive = open_archive()
     folder = f"BlendedMVS/{place}"
@@ -87,7 +104,7 @@ def write_place(place: str, writer: SceneWriter) -> SceneFacts:
     numbers = [
         match[1]
         for match in map(photo_path.fullmatch, archive.members)
-        if match and (place, match[1]) != DOUBLE_EXPOSURE
+        if match and int(match[1]) not in DOUBLE_EXPOSURES.get(place, ())
     ]
     with ThreadPoolExecutor(8) as threads:
         list(threads.map(write_photo, numbers))
@@ -96,7 +113,7 @@ def write_place(place: str, writer: SceneWriter) -> SceneFacts:
         revision="release v1.0.0",
         licence="CC BY 4.0",
         credit="BlendedMVS, Yao et al., CVPR 2020",
-        notes=[NOTES[place]] if place in NOTES else [],
+        notes=notes_of(place),
     )
 
 
