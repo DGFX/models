@@ -133,3 +133,5 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0234,0.0218,dgfx-models-check-trial-1224-092026: tries the camera check on 26 cases
 2026-12-24,training scenes,CPU,0.0028,0.0077,dgfx-models-check-cameras-1224-092334: checks the cameras of 10 scenes of wanderland
 2026-12-24,training scenes,CPU,0.0011,0.0014,dgfx-models-check-cameras-1224-092344: checks the cameras of 3 scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0053,0.0113,dgfx-models-check-cameras-1224-093048: checks the cameras of 20 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0009,0.0006,dgfx-models-scene-list-1224-093612: brings the list of scenes up to date
