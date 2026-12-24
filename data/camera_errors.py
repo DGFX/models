@@ -111,6 +111,10 @@ class PhotoMatcher:
                 if best.distance < 0.75 * runner_up.distance
             ]
         ).reshape(-1, 2)
+        _, match_of_point, uses = np.unique(
+            matches[:, 1], return_index=True, return_counts=True
+        )
+        matches = matches[match_of_point[uses == 1]]
         if len(matches) < 30:
             return None
         first_px, second_px = first_px[matches[:, 0]], second_px[matches[:, 1]]
@@ -359,7 +363,9 @@ def check_scene(folder: Path) -> dict:
 
     errors = measure(None)
     wrong_errors = {wrong: found for wrong in WRONG_POSES if (found := measure(wrong))}
-    suspects = judge_suspects(folder, cameras, pairs, matcher)
+    cameras_px = errors["cameras_px"]
+    are_most_good = cameras_px is not None and is_good("cameras_px", cameras_px)
+    suspects = judge_suspects(folder, cameras, pairs if are_most_good else [], matcher)
     worst_pair_px = max(np.median(get_view_errors(pair)) for pair in pairs)
     return {
         **judge(errors, wrong_errors, suspects),
