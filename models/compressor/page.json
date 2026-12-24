@@ -1,0 +1,71 @@
+{
+  "name": "Compressor",
+  "summary": "Makes a splat file smaller and keeps its look.",
+  "state": "planned",
+  "order": 2,
+  "baseline": {
+    "name": "PlayCanvas splat-transform",
+    "url": "https://github.com/playcanvas/splat-transform",
+    "text": "This is a public tool, not our model. It removes floaters, reduces the splats and writes a small SPZ file. The floater step is our processor version of the tool's own rule."
+  },
+  "input": {
+    "types": [".ply", ".sog", ".spz", ".ksplat", ".splat"],
+    "max_bytes": 500000000,
+    "max_splats": 3000000
+  },
+  "settings": [
+    {
+      "id": "splats",
+      "label": "Splats to keep",
+      "type": "number",
+      "default": 100000,
+      "min": 10000,
+      "max": 2000000,
+      "step": 10000,
+      "share_of_splats": 0.5
+    }
+  ],
+  "samples": [
+    {
+      "id": "park",
+      "name": "Park",
+      "credit": "Wanderland, Apache 2.0",
+      "credit_url": "https://huggingface.co/datasets/ai4ce/wanderland",
+      "download": {
+        "url": "https://huggingface.co/datasets/ai4ce/wanderland/resolve/2ef8b26ff077af751bb37440b5d8fc6b27f8acbc/data/v1/01_showcase/1SgXNp5ImRjkyo83kXPT6lju6aJJ-79Em/3dgs.ply",
+        "sha256": "03c7b38248e46a897559691f429a38be708af5c463f5173e341ac1641cdfdce1"
+      },
+      "camera": {
+        "position": [-20.37, -0.06, -19.77],
+        "target": [-18.63, 0.19, -17.33]
+      },
+      "settings": {
+        "splats": 1000000
+      }
+    },
+    {
+      "id": "island",
+      "name": "Island",
+      "credit": "Our own scene, made by a script",
+      "credit_url": "https://github.com/DGFX/models/blob/main/shared/splat_tools/samples/island.mjs",
+      "script": "shared/splat_tools/samples/island.mjs",
+      "camera": {
+        "position": [0, -2, -8.6],
+        "target": [0, -0.6, 0]
+      }
+    }
+  ],
+  "job": {
+    "app": "dgfx-models-compressor",
+    "function": "compress",
+    "cores": 4,
+    "memory_gib": 8,
+    "seconds": {
+      "start": 5,
+      "per_million_splats": 120,
+      "per_million_of": {
+        "splats": -88
+      }
+    }
+  }
+}

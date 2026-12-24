@@ -1,0 +1,6 @@
+{
+  "name": "Splat to dataset",
+  "summary": "Turns a splat into data that a model can be trained on.",
+  "state": "planned",
+  "order": 1
+}

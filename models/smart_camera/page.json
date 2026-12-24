@@ -1,0 +1,6 @@
+{
+  "name": "Smart camera",
+  "summary": "Sets a scan upright and finds camera moves that stay where it looks good.",
+  "state": "planned",
+  "order": 9
+}
