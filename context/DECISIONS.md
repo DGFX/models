@@ -13,6 +13,7 @@ Add an entry when you decide something that the next agent would otherwise have 
 - **uCO3D: a whole kind belongs to one split.** Locked are guitar, hair_dryer, seashell, stapler_stapling_machine and umbrella. They come from five groups, have no kind that looks almost the same, and each has at least three bad objects. Of each kind we take 17 good and 3 bad ones.
 - **Wanderland scenes with the tag `nvs_split_assignment_error` go to `val`, and the roles of their photos are `unknown`.** Nobody can say which of their photos the splat has already seen. Six scenes without the tag have the same photos in both lists. We treat them in the same way.
 - **Wanderland has nine recordings twice**, under two names and with two different splats. We keep both and give them the same place. A splat with floaters next to one without them, from the same photos, is a good test.
+- **BlendedMVS: locked are six of the seven places that the authors use for validation.** Networks that others trained with the official lists have not seen them, so our exam stays fair when we start from such a network. The seventh, a doll on a pavement, goes to `val` with the other dolls that were photographed there.
 - **SplatPipe: at most 400 photos of one capture, evenly spread.** Some captures have up to 7,390 frames of a video.
 - **TartanAir: a world is one place, also when it comes as day and night or in several seasons.** We take only one version of such a world, and none in which things move.
 
