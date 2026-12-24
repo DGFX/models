@@ -1,7 +1,7 @@
 """Writes and reads the files of a scene, see docs/training-scenes.md."""
 
 import struct
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal
@@ -87,6 +87,13 @@ def decode_photo(name: str, content: bytes) -> NDArray:
     if pixels is None:
         raise ValueError(f"{name} is not a picture")
     return pixels
+
+
+def spread(photos: Collection[str], count: int) -> list[str]:
+    """Returns at most `count` photos, evenly spread over their names in order."""
+    ordered = sorted(photos)
+    picks = np.linspace(0, len(ordered) - 1, min(count, len(ordered)))
+    return [ordered[pick] for pick in picks.round().astype(int)]
 
 
 class SceneWriter:
