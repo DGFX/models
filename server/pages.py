@@ -35,6 +35,7 @@ class NumberSetting(Described):
     min: int | float
     max: int | float
     step: int | float
+    share_of_splats: Annotated[float, Field(gt=0, le=1)] | None = None
 
     def accepts(self, value: SettingValue) -> bool:
         if isinstance(value, (bool, str)) or not self.min <= value <= self.max:

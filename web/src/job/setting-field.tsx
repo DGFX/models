@@ -60,8 +60,17 @@ export function SettingField({
   );
 }
 
+export function getNearestAllowed(
+  { min, max, step }: NumberSetting,
+  value: number,
+) {
+  const wholeSteps = Math.round((value - min) / step);
+  const nearest = Number((min + wholeSteps * step).toFixed(6));
+  return Math.min(max, Math.max(min, nearest));
+}
+
 function NumberField({
-  setting: { label, min, max, step },
+  setting,
   value,
   onChange,
 }: {
@@ -69,6 +78,7 @@ function NumberField({
   value: number;
   onChange: (value: number) => void;
 }) {
+  const { label, min, max, step } = setting;
   const id = useId();
   const [draft, setDraft] = useState<string>();
 
@@ -76,9 +86,7 @@ function NumberField({
     setDraft(text);
     const typed = Number(text.replaceAll(",", ""));
     if (!text.trim() || Number.isNaN(typed)) return;
-    const wholeSteps = Math.round((typed - min) / step);
-    const nearest = Number((min + wholeSteps * step).toFixed(6));
-    onChange(Math.min(max, Math.max(min, nearest)));
+    onChange(getNearestAllowed(setting, typed));
   };
 
   return (

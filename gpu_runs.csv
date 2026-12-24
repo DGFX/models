@@ -96,3 +96,5 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,fill and repair model,CPU,0.0106,0.0037,dgfx-models-loader-test-1224-082907: 240 pairs to read them from cold containers
 2026-12-24,fill and repair model,CPU,0.0317,0.0122,dgfx-models-loader-test-1224-083027: how fast cold containers read training pairs
 2026-12-24,test app,CPU,0.0184,0.0191,dgfx-models-app-side-views-1224-091116: all camera buttons for four first views of the park scan
+2026-12-24,test app,CPU,0.0148,0.0162,"dgfx-models-fix-check-1224-090617: last faults of the test app in a real browser, before and after"
+2026-12-24,test app,CPU,0.0084,0.0053,"dgfx-models-fix-requests-1224-091112: which files the page asks for while a run is going, before and after"

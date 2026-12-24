@@ -7,6 +7,9 @@ import {
   type Job,
   type JobRequest,
   type Model,
+  type NumberSetting,
+  type Sample,
+  type Setting,
   type Settings,
   startJob,
   uploadFile,
@@ -14,7 +17,7 @@ import {
 import { count, duration, fileSize, localTime, usd } from "../format";
 import { Link } from "../router";
 import { useSession } from "../session";
-import { SettingField } from "./setting-field";
+import { getNearestAllowed, SettingField } from "./setting-field";
 
 type Upload = {
   file: File;
@@ -41,11 +44,7 @@ export function JobForm({
   const { status } = useSession();
   const samples = model.samples ?? [];
   const input = model.input;
-  const [settings, setSettings] = useState<Settings>(() =>
-    Object.fromEntries(
-      (model.settings ?? []).map((setting) => [setting.id, setting.default]),
-    ),
-  );
+  const [setByHand, setSetByHand] = useState<Settings>({});
   const [isOwnFile, setOwnFile] = useState(false);
   const [upload, setUpload] = useState<Upload>();
   const [problem, setProblem] = useState<ApiError>();
@@ -53,6 +52,15 @@ export function JobForm({
   const uploadAbort = useRef<AbortController>(undefined);
   useEffect(() => () => uploadAbort.current?.abort(), []);
 
+  const file = isOwnFile
+    ? upload
+    : samples.find((sample) => sample.id === sampleId);
+  const settings: Settings = Object.fromEntries(
+    (model.settings ?? []).map((setting) => [
+      setting.id,
+      setByHand[setting.id] ?? getStartValue(setting, file),
+    ]),
+  );
   const source = isOwnFile
     ? upload?.id && { file: upload.id }
     : sampleId && { sample: sampleId };
@@ -63,6 +71,15 @@ export function JobForm({
   const { forecast, forecastProblem } = useForecast(request);
   const shownProblem = problem ?? forecastProblem;
   const opensAt = [status.opens_at, shownProblem?.opensAt].find(isAhead);
+
+  const forgetValuesOfLastFile = () =>
+    setSetByHand((known) => {
+      const kept = { ...known };
+      for (const setting of model.settings ?? []) {
+        if (isStartFromFile(setting)) delete kept[setting.id];
+      }
+      return kept;
+    });
 
   const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -93,6 +110,7 @@ export function JobForm({
     uploadAbort.current?.abort();
     const abort = new AbortController();
     uploadAbort.current = abort;
+    forgetValuesOfLastFile();
     setOwnFile(true);
     setUpload({ file, fraction: 0 });
     try {
@@ -112,6 +130,7 @@ export function JobForm({
 
   const onSource = (value: string) => {
     setProblem(undefined);
+    forgetValuesOfLastFile();
     setOwnFile(value === "file");
     if (value !== "file") onSample(value.replace("sample:", ""));
   };
@@ -210,7 +229,7 @@ export function JobForm({
               setting={setting}
               value={settings[setting.id] ?? setting.default}
               onChange={(value) =>
-                setSettings((known) => ({ ...known, [setting.id]: value }))
+                setSetByHand((known) => ({ ...known, [setting.id]: value }))
               }
             />
           ))}
@@ -271,6 +290,20 @@ export function JobForm({
       )}
     </form>
   );
+}
+
+function isStartFromFile(
+  setting: Setting,
+): setting is NumberSetting & { share_of_splats: number } {
+  return setting.type === "number" && setting.share_of_splats !== undefined;
+}
+
+function getStartValue(setting: Setting, file: Upload | Sample | undefined) {
+  if (!isStartFromFile(setting) || !file) return setting.default;
+  if ("credit" in file)
+    return file.job?.settings[setting.id] ?? setting.default;
+  if (!file.splats) return setting.default;
+  return getNearestAllowed(setting, file.splats * setting.share_of_splats);
 }
 
 function isAhead(time: string | null | undefined) {
