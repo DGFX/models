@@ -29,3 +29,4 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,test app,CPU,0.0024,0.0006,dgfx-models-web-scan-tools-1224-082355: times and checks of the splat tools on two real scans
 2026-12-24,test app,CPU,0.0020,0.0002,dgfx-models-web-scan-tools-1224-082532: times and checks of the splat tools on two real scans
 2026-12-24,test app,CPU,0.0020,0.0001,dgfx-models-web-scan-tools-1224-082608: times and checks of the splat tools on two real scans
+2026-12-24,test app,CPU,0.0064,0.0023,"dgfx-models-web-scan-results-1224-083312: results of the sample runs against their inputs, in numbers and pictures"
