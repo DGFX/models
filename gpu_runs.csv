@@ -47,3 +47,4 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,T4,0.0303,0.0121,dgfx-models-evaluate-1224-080414: measures 48 pictures
 2026-12-24,shared base,CPU,0.0190,0.0004,dgfx-models-check-files-and-cameras-1224-082724: the checks of the file and camera code
 2026-12-24,shared base,T4,0.0857,0.0622,dgfx-models-check-renderer-1224-082947: the checks of the renderer
+2026-12-24,shared base,CPU,0.0119,0.0008,"dgfx-models-check-clone-1224-083703: a stranger clones, installs and checks the repo"
