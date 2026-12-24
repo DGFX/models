@@ -26,6 +26,7 @@ WANDERLAND = {
     "10T6": "03_training_ready/10T6pHE4lTzb8CxretC33lWF3PLiHGmod",
     "1160": "03_training_ready/1160-uaebkLWzoBR7OBT-N-GgzY25LvBl",
 }
+WRONG_PHOTOS = ("1160",)
 FILES = (
     "3dgs.ply",
     "sparse/0/cameras.bin",

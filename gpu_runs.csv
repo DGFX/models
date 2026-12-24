@@ -85,3 +85,4 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,compressor,T4,0.0429,0.0408,dgfx-models-compressor-check-renderer-1224-094523: proves the new fast web viewer setting of the renderer
 2026-12-24,compressor,T4,0.0429,0.0247,dgfx-models-compressor-run-1224-094530: compresses 1SgX/3dgs.ply to 500000 splats
 2026-12-24,compressor,L4,0.1283,0.1625,dgfx-models-compressor-compare-1224-095317: our files against the public tool on 1SgX
+2026-12-24,compressor,L4,0.2202,0.2214,"dgfx-models-compressor-compare-1224-101533: our files against the public tool on 1160, 1sGq, 10T6"

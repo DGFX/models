@@ -14,7 +14,7 @@ from models.compressor.drawings import BROWSER
 from models.compressor.exam import Exam, Scores, draw, evenly, grade
 from models.compressor.floaters import needed_floaters
 from models.compressor.palette import measure_outlook, pack
-from models.compressor.sog import Packed, Rounding, sog_files, write_sog
+from models.compressor.sog import Packed, sog_files, write_sog
 from models.compressor.tensors import pick
 from models.compressor.thin import BY_VIEWS, Thinned, thin_out
 from models.compressor.tool import rows_without_floaters
@@ -57,12 +57,6 @@ class Clock:
 class Scene:
     wanted: SplatTensors
     cameras: list[Camera]
-
-
-@dataclass(frozen=True)
-class Draft:
-    packed: Packed
-    rounding: Rounding
 
 
 @dataclass(frozen=True)
@@ -118,13 +112,12 @@ def thin(
         return thin_out(splats, scene.cameras, count, random, thinning)
 
 
-def draft(scene: Scene, thinned: Thinned, clock: Clock) -> Draft:
+def draft(scene: Scene, thinned: Thinned, clock: Clock) -> Packed:
     random = torch.Generator("cuda").manual_seed(0)
     splats, weights = thinned
     with clock.step("palette"):
         outlook = measure_outlook(splats, evenly(scene.cameras, GLANCES))
-        packed = pack(splats, weights, outlook, random)
-        return Draft(packed, Rounding.fitted_to(packed))
+        return pack(splats, weights, outlook, random)
 
 
 def targets_of(scene: Scene, steps: int, clock: Clock) -> Targets:
@@ -132,24 +125,10 @@ def targets_of(scene: Scene, steps: int, clock: Clock) -> Targets:
         return draw_targets(scene.wanted, evenly(scene.cameras, steps))
 
 
-def corrected(
-    start: Draft,
-    targets: Targets,
-    steps: int,
-    clock: Clock,
-    *,
-    is_rounding: bool = True,
-    is_palette_tuned: bool = True,
-) -> Draft:
+def corrected(start: Packed, targets: Targets, steps: int, clock: Clock) -> Packed:
     with clock.step("correct"):
-        packed, rounding = correct(
-            start.packed,
-            targets,
-            steps,
-            is_rounding=is_rounding,
-            is_palette_tuned=is_palette_tuned,
-        )
-        return Draft(packed.rows(packed.is_visible()), rounding)
+        packed = correct(start, targets, steps)
+        return packed.rows(packed.is_visible())
 
 
 @torch.no_grad()
@@ -164,7 +143,7 @@ def plain_splat(packed: Packed) -> Splat:
     ).with_drawing(splats.trained_with)
 
 
-def write_files(result: Draft, folder: Path, clock: Clock) -> dict[str, Path]:
+def write_files(packed: Packed, folder: Path, clock: Clock) -> dict[str, Path]:
     folder.mkdir(parents=True, exist_ok=True)
     files = {
         "SOG v3": folder / "v3.sog",
@@ -172,11 +151,11 @@ def write_files(result: Draft, folder: Path, clock: Clock) -> dict[str, Path]:
         "SPZ v4": folder / "v4.spz",
     }
     with clock.step("write SOG v3"):
-        write_sog(files["SOG v3"], sog_files(result.packed, result.rounding))
+        write_sog(files["SOG v3"], sog_files(packed))
     with clock.step("write SOG v2"):
-        write_sog(files["SOG v2"], sog_files(result.packed, result.rounding, version=2))
+        write_sog(files["SOG v2"], sog_files(packed, version=2))
     with clock.step("write SPZ v4"):
-        write_splat(files["SPZ v4"], plain_splat(result.packed))
+        write_splat(files["SPZ v4"], plain_splat(packed))
     return files
 
 
@@ -196,11 +175,11 @@ def compress(source: Path, folder: Path, settings: Settings) -> Report:
     scene = replace(scene, cameras=cameras)
     most = len(scene.wanted.positions)
     count = min(settings.splats or most, most)
-    result = draft(scene, thin(scene, scene.wanted, count, clock), clock)
+    packed = draft(scene, thin(scene, scene.wanted, count, clock), clock)
     if settings.steps:
         targets = targets_of(scene, settings.steps, clock)
-        result = corrected(result, targets, settings.steps, clock)
-    files = write_files(result, folder, clock)
+        packed = corrected(packed, targets, settings.steps, clock)
+    files = write_files(packed, folder, clock)
     with clock.step("read back and measure"):
         exam = Exam(checks, {BROWSER: draw(scene.wanted, checks, BROWSER)})
         scores = {}
@@ -210,7 +189,7 @@ def compress(source: Path, folder: Path, settings: Settings) -> Report:
     return Report(
         given=len(table),
         without_floaters=len(scene.wanted.positions),
-        written=len(result.packed),
+        written=len(packed),
         files=files,
         scores=scores,
         clock=clock,

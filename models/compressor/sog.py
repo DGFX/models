@@ -27,8 +27,6 @@ OPACITY_STEP = 6
 POSITION_STEP = 0.2
 TURN_STEP = 4
 
-ROUNDED = ("positions", "log_sizes", "rotations", "opacities", "base", "palette")
-
 
 @dataclass(frozen=True)
 class Packed:
@@ -71,10 +69,6 @@ class Packed:
 
 def signed_log(values: Tensor) -> Tensor:
     return values.sign() * values.abs().log1p()
-
-
-def signed_exp(values: Tensor) -> Tensor:
-    return values.sign() * values.abs().expm1()
 
 
 def fit_levels(values: Tensor, rounds: int = 30) -> Tensor:
@@ -132,14 +126,6 @@ def rotation_codes(rotations: Tensor, steps: Tensor) -> Tensor:
     return ((scaled * 127 / steps).round() * steps + 128).clamp(0, 255)
 
 
-def rotations_from(codes: Tensor) -> Tensor:
-    scaled = (codes - 128) / 127
-    length = scaled.norm(dim=1, keepdim=True)
-    angle = length * math.pi / 2
-    along = torch.where(length > 0, angle.sin() / length.clamp_min(1e-12), math.pi / 2)
-    return torch.cat([angle.cos(), scaled * along], dim=1)
-
-
 def old_rotation_codes(rotations: Tensor) -> Tensor:
     unit = normalize(rotations, dim=1)
     largest = unit.abs().argmax(1, keepdim=True)
@@ -158,7 +144,6 @@ class Rounding:
     palette_levels: Tensor
 
     @classmethod
-    @torch.no_grad()
     def fitted_to(cls, packed: Packed) -> "Rounding":
         logs = signed_log(packed.positions)
         return cls(
@@ -179,34 +164,6 @@ class Rounding:
         allowed = POSITION_STEP * width / (self.span * (1 + packed.positions.abs()))
         steps = 2 ** allowed.log2().floor().clamp(0, 8)
         return ((codes / steps).round() * steps).clamp(0, POSITION_CODES)
-
-    @torch.no_grad()
-    def rounded(self, packed: Packed) -> Packed:
-        positions = signed_exp(self.low + self.position_codes(packed) * self.span)
-        turned = rotations_from(
-            rotation_codes(packed.rotations, turn_steps(packed.log_sizes))
-        )
-        towards = (turned * packed.rotations).sum(1, keepdim=True).sign()
-        return replace(
-            packed,
-            positions=positions,
-            log_sizes=self.size_levels[level_codes(packed.log_sizes, self.size_levels)],
-            rotations=turned * towards,
-            opacities=(opacity_codes(packed.opacities) / OPAQUE) ** 2,
-            base=self.base_levels[level_codes(packed.base, self.base_levels)],
-            palette=self.palette_levels[
-                level_codes(packed.palette, self.palette_levels)
-            ],
-        )
-
-    def straight_through(self, packed: Packed) -> Packed:
-        rounded = self.rounded(packed)
-
-        def through(name: str) -> Tensor:
-            raw = getattr(packed, name)
-            return raw + (getattr(rounded, name) - raw).detach()
-
-        return replace(packed, **{name: through(name) for name in ROUNDED})
 
 
 def turn_forms(device: torch.device) -> tuple[Tensor, Tensor]:
@@ -322,10 +279,9 @@ def texture(channels: list[Tensor], width: int, height: int) -> np.ndarray:
 
 
 @torch.no_grad()
-def sog_files(
-    packed: Packed, rounding: Rounding, version: int = 3, effort: int = 4
-) -> dict[str, bytes]:
+def sog_files(packed: Packed, version: int = 3, effort: int = 4) -> dict[str, bytes]:
     count, entries = len(packed), len(packed.palette)
+    rounding = Rounding.fitted_to(packed)
     packed = packed.rows(morton_order(packed.positions))
     ranks = torch.arange(count, device=packed.labels.device, dtype=torch.float64)
     totals = torch.zeros(entries, device=ranks.device, dtype=torch.float64)

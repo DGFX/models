@@ -18,7 +18,7 @@ with gpu_image.imports():
     from scipy.spatial import cKDTree
     from scipy.spatial.transform import Rotation
 
-    from models.compressor.chain import Settings, compress, tensors_of
+    from models.compressor.chain import tensors_of
     from models.compressor.exam import Exam, cameras_of, draw, evenly, grade
     from models.compressor.tool import CUDA_PALETTE, Effort, run, splat_transform
     from shared.converter import read_splat
@@ -177,17 +177,6 @@ def write_and_measure(answers: list[dict[str, Any]]) -> list[dict[str, Any]]:
     for name, (file, write) in FAST.items():
         effort = write(FOLDER / file)
         answers.append({"format": name, "file": file, **asdict(effort)})
-    settings = Settings(steps=0, is_dropping_floaters=False)
-    ours = compress(SOURCE, FOLDER / "ours", settings)
-    for name, file in ours.files.items():
-        steps = ("pick cameras", "thin", "palette", f"write {name}")
-        answers.append(
-            {
-                "format": f"{name}, ours",
-                "file": str(file.relative_to(FOLDER)),
-                "seconds": sum(ours.clock.seconds[step] for step in steps),
-            }
-        )
     before = read_splat(SOURCE)
     cameras = evenly(cameras_of(SCENES / "10T6", "val"), VIEWS)
     given = tensors_of(before)
@@ -222,7 +211,7 @@ def main() -> None:
         name="compressor-formats",
         work="compressor",
         note="writes the same splat as SOG and measures all files after reading them",
-        expected_minutes=4,
+        expected_minutes=3,
         max_minutes=12,
         gpu="T4",
         cores=4,

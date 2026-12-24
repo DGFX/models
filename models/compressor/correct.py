@@ -4,7 +4,7 @@ import torch
 from torch import Tensor
 from torch.nn.functional import conv2d
 
-from models.compressor.sog import Packed, Rounding, fit_levels
+from models.compressor.sog import Packed
 from models.compressor.tensors import colour_and_cover
 from shared.cameras import Camera
 from shared.renderer import SplatTensors
@@ -15,7 +15,6 @@ RATES = {
     "rotations": 1.5e-3,
     "logits": 0.03,
     "base": 2.5e-3,
-    "palette": 5e-4,
 }
 
 
@@ -61,14 +60,7 @@ def similarity(ours: Tensor, theirs: Tensor) -> Tensor:
     ).mean()
 
 
-def correct(
-    packed: Packed,
-    targets: Targets,
-    steps: int,
-    *,
-    is_rounding: bool = True,
-    is_palette_tuned: bool = True,
-) -> tuple[Packed, Rounding]:
+def correct(packed: Packed, targets: Targets, steps: int) -> Packed:
     device = packed.positions.device
     random = torch.Generator(device).manual_seed(0)
     unit = packed.log_sizes.mean(1, keepdim=True).exp()
@@ -78,12 +70,10 @@ def correct(
         "rotations": packed.rotations,
         "logits": packed.opacities.clamp(0.002, 0.998).logit()[:, None],
         "base": packed.base,
-        "palette": packed.palette,
     }
     moves = {
         name: torch.zeros_like(values, requires_grad=True)
         for name, values in start.items()
-        if is_palette_tuned or name != "palette"
     }
 
     def current() -> Packed:
@@ -105,18 +95,10 @@ def correct(
         torch.randperm(count, generator=random, device=device)
         for _ in range(0, steps, count)
     ]
-    views = torch.cat(order)[:steps].tolist()
-    rounding = Rounding.fitted_to(packed)
-    for step, view in enumerate(views):
-        if step % 100 == 0:
-            levels = fit_levels(current().palette.detach())
-            rounding = replace(rounding, palette_levels=levels)
+    for view in torch.cat(order)[:steps].tolist():
         background = torch.rand(3, generator=random, device=device)
         target = over(targets.pictures[view] / 255, background)
-        ours = current()
-        if is_rounding:
-            ours = rounding.straight_through(ours)
-        drawn = colour_and_cover(ours.splats(), targets.cameras[view])
+        drawn = colour_and_cover(current().splats(), targets.cameras[view])
         picture = over(drawn, background)
         loss = 0.8 * (picture - target).abs().mean()
         loss = loss + 0.2 * (1 - similarity(picture, target))
@@ -125,4 +107,4 @@ def correct(
         optimiser.zero_grad(set_to_none=True)
         schedule.step()
     with torch.no_grad():
-        return current(), rounding
+        return current()
