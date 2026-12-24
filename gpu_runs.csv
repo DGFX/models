@@ -26,3 +26,5 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-blendedmvs-1224-072022: sizes of the BlendedMVS places, to set the forecast"
 2026-12-24,training scenes,CPU,0.0002,0.0000,dgfx-models-list-blendedmvs-1224-072106: list the places of BlendedMVS
 2026-12-24,training scenes,CPU,0.0007,0.0000,dgfx-models-copy-blendedmvs-1224-072148: copy 3 of the 110 wanted scenes
+2026-12-24,training scenes,CPU,0.0002,0.0000,"dgfx-models-list-uco3d-1224-072401: choose the objects of uCO3D, or read the choice from the volume"
+2026-12-24,training scenes,CPU,0.0004,0.0000,dgfx-models-copy-uco3d-1224-072427: copy 1 of the 1300 wanted scenes

@@ -20,7 +20,10 @@ from numpy.typing import NDArray
 
 from data.copying import (
     SCENES,
+    WORK,
     CopiedScene,
+    Expected,
+    FailedScene,
     Machine,
     copy_scene,
     copy_scenes,
@@ -28,7 +31,10 @@ from data.copying import (
     volume,
 )
 from data.download import RemoteFile, RemoteZip, list_hugging_face_files, save_file
-from data.scene import Camera, Lens, SceneFacts, SceneWriter, write_cameras
+from data.scene import SceneFacts, SceneWriter, spread, write_cameras
+from shared.cameras import Camera
+from shared.modal_jobs import Job, paid, run_job
+from shared.splats import Splat, build_splat
 
 REPOSITORY = "facebook/uco3d"
 REVISION = "56f6662a6aada86f8da7a6087330ba46e7e48dd3"
@@ -40,9 +46,9 @@ LOCKED_KINDS = (
     "umbrella",
 )
 OBJECTS = SCENES / "uco3d/objects.sqlite"
-MACHINE = Machine(cpu=1, memory_gib=1.5, max_containers=20)
+MACHINE = Machine(cores=1, memory_gib=1.5, max_containers=20)
 
-app = modal.App("dgfx-models-copy-uco3d", image=image, volumes={str(SCENES): volume})
+app = modal.App(image=image, volumes={str(SCENES): volume})
 
 
 @dataclass(frozen=True)
@@ -236,7 +242,8 @@ def select(query: str, *values: str) -> list[sqlite3.Row]:
     return objects.execute(query, values).fetchall()
 
 
-@app.function(cpu=1, memory=2048, timeout=1800, max_containers=1, scaledown_window=2)
+@app.function()
+@paid
 def list_objects() -> list[ChosenObject]:
     """Chooses the objects in the first run and reads them from the volume later."""
     if not OBJECTS.exists():
@@ -249,8 +256,11 @@ def list_objects() -> list[ChosenObject]:
     return [ChosenObject(*row[:2], bool(row[2]), bool(row[3])) for row in rows]
 
 
-def read_splat(read: Callable[[str], bytes]) -> dict[str, NDArray]:
-    """Unpacks a splat that gsplat 1.3.0 has stored as pictures."""
+def read_splat(read: Callable[[str], bytes]) -> tuple[Splat, NDArray[np.bool]]:
+    """Unpacks a splat that gsplat 1.3.0 has stored as pictures.
+
+    The second value says which splats belong to the object.
+    """
     meta = json.loads(read("meta.json"))
     count = meta["means"]["shape"][0]
 
@@ -281,23 +291,26 @@ def read_splat(read: Callable[[str], bytes]) -> dict[str, NDArray]:
     clusters = scale(
         "shN", higher_terms["centroids"], 2 ** meta["shN"]["quantization"] - 1
     )
-    by_term = clusters[higher_terms["labels"]].reshape(count, -1, 3)
-    return {
-        "positions": np.sign(logarithms) * np.expm1(np.abs(logarithms)),
-        "sh0": scale("sh0", read_picture("sh0"), 255),
-        "sh_rest": by_term.transpose(0, 2, 1).reshape(count, -1),
-        "opacities": scale("opacities", read_picture("opacities"), 255)[:, 0],
-        "scales": scale("scales", read_picture("scales"), 255),
-        "rotations": scale("quats", read_picture("quats"), 255),
-        "is_object": read_arrays("fg_mask.npz")["arr"].reshape(count) > 0.5,
-    }
+    view_colour = clusters[higher_terms["labels"]].reshape(count, -1, 3)
+    base_colour = scale("sh0", read_picture("sh0"), 255)
+    splat = build_splat(
+        positions=np.sign(logarithms) * np.expm1(np.abs(logarithms)),
+        log_sizes=scale("scales", read_picture("scales"), 255),
+        rotations=scale("quats", read_picture("quats"), 255),
+        opacity_logits=scale("opacities", read_picture("opacities"), 255),
+        harmonics=np.concatenate([base_colour[:, None], view_colour], axis=1),
+    )
+    return splat, read_arrays("fg_mask.npz")["arr"].reshape(count) > 0.5
 
 
 @dataclass(frozen=True, eq=False)
 class StraightLens:
     """The lens without distortion, and the maps that make a frame fit it."""
 
-    lens: Lens
+    width: int
+    height: int
+    focal: tuple[float, float]
+    centre: tuple[float, float]
     x_map: NDArray
     y_map: NDArray
 
@@ -328,15 +341,14 @@ def parse_lens(
     x_map, y_map = cv2.initUndistortRectifyMap(
         matrix, coefficients, None, straight, (width, height), cv2.CV_16SC2
     )
-    lens = Lens(
+    return StraightLens(
         width,
         height,
-        fx=float(straight[0, 0]),
-        fy=float(straight[1, 1]),
-        cx=float(straight[0, 2]) + 0.5,
-        cy=float(straight[1, 2]) + 0.5,
+        focal=(float(straight[0, 0]), float(straight[1, 1])),
+        centre=(float(straight[0, 2]) + 0.5, float(straight[1, 2]) + 0.5),
+        x_map=x_map,
+        y_map=y_map,
     )
-    return StraightLens(lens, x_map, y_map)
 
 
 def get_straight_lens(frame: sqlite3.Row) -> StraightLens:
@@ -348,13 +360,26 @@ def get_straight_lens(frame: sqlite3.Row) -> StraightLens:
     )
 
 
+def get_photo_name(frame: sqlite3.Row) -> str:
+    return f"{frame['frame_number']:06d}.jpg"
+
+
 def parse_camera(frame: sqlite3.Row) -> Camera:
     """PyTorch3D multiplies from the right and has x left and y up."""
     rotation = np.frombuffer(frame["_viewpoint_R"], "<f4").reshape(3, 3)
     translation = np.frombuffer(frame["_viewpoint_T"], "<f4")
-    world_to_camera = np.column_stack([rotation.T, translation]).astype(float)
+    world_to_camera = np.eye(4)
+    world_to_camera[:3] = np.column_stack([rotation.T, translation])
     world_to_camera[:2] *= -1
-    return Camera(get_straight_lens(frame).lens, world_to_camera)
+    lens = get_straight_lens(frame)
+    return Camera(
+        name=get_photo_name(frame),
+        width=lens.width,
+        height=lens.height,
+        focal=lens.focal,
+        centre=lens.centre,
+        world_to_camera=world_to_camera,
+    )
 
 
 def read_frames(
@@ -417,24 +442,17 @@ def write_object(name: str, writer: SceneWriter) -> SceneFacts:
     folder = f"{scene['super_category']}/{scene['category']}/{name}"
     splats = open_part("gaussian_splats", scene["splat_part"])
     writer.write_splat(
-        **read_splat(lambda file: splats.read(f"{folder}/gaussian_splats/{file}"))
+        *read_splat(lambda file: splats.read(f"{folder}/gaussian_splats/{file}"))
     )
-
-    def photo_name(frame: sqlite3.Row) -> str:
-        return f"{frame['frame_number']:06d}.jpg"
-
-    write_cameras(
-        writer.folder / "sparse/all",
-        {photo_name(frame): parse_camera(frame) for frame in frames},
-    )
+    write_cameras(writer.folder / "sparse/all", map(parse_camera, frames))
 
     painted = 0
     if scene["has_photos"]:
         # The group `miscellaneous` has videos in three parts, but no splats.
         part = scene["splat_part"]
         part += 3 if part > 385 else 0
-        places = np.linspace(0, len(frames) - 1, min(150, len(frames)))
-        photo_frames = [frames[place] for place in places.round().astype(int)]
+        by_photo = {get_photo_name(frame): frame for frame in frames}
+        photo_frames = [by_photo[photo] for photo in spread(by_photo, 150)]
         timestamps = [frame["frame_timestamp"] for frame in photo_frames]
         video = open_part("rgb_videos", part).read(f"{folder}/rgb_video.mp4")
         masks = open_part("mask_videos", part).read(f"{folder}/mask_video.mkv")
@@ -449,7 +467,7 @@ def write_object(name: str, writer: SceneWriter) -> SceneFacts:
                 continue
             straighten = get_straight_lens(frame).straighten
             writer.write_photo(
-                photo_name(frame),
+                get_photo_name(frame),
                 straighten(photo),
                 camera=parse_camera(frame),
                 mask=straighten(mask) > 127,
@@ -485,20 +503,23 @@ def write_object(name: str, writer: SceneWriter) -> SceneFacts:
     )
 
 
-@app.function(
-    cpu=MACHINE.cpu,
-    memory=int(MACHINE.memory_gib * 1024),
-    max_containers=MACHINE.max_containers,
-    timeout=1200,
-    scaledown_window=2,
-)
-def copy_object(name: str) -> CopiedScene | None:
-    return copy_scene("uco3d", name, write_object, MACHINE)
+@app.function()
+@paid
+def copy_object(name: str) -> CopiedScene | FailedScene | None:
+    return copy_scene("uco3d", name, write_object)
 
 
-@app.local_entrypoint()
-def main(first: int | None = None) -> None:
-    objects = list_objects.remote()
+def main(first: int | None) -> None:
+    listing = Job(
+        name="list-uco3d",
+        work=WORK,
+        note="choose the objects of uCO3D, or read the choice from the volume",
+        expected_minutes=0.2,
+        max_minutes=30,
+        cores=1,
+        memory_gib=2,
+    )
+    (objects,) = run_job(listing, list_objects, [()])
     counts = Counter(
         (
             scene.split,
@@ -509,5 +530,10 @@ def main(first: int | None = None) -> None:
     )
     for group, count in sorted(counts.items()):
         print(f"{count:5} {', '.join(group)}")
-    wanted = {scene.name: 10.0 if scene.has_photos else 1.0 for scene in objects}
-    copy_scenes(copy_object, wanted, MACHINE, first)
+    expected = {
+        scene.name: Expected(seconds=22, bytes=76e6)
+        if scene.has_photos
+        else Expected(seconds=5, bytes=58e6)
+        for scene in objects
+    }
+    copy_scenes("uco3d", copy_object, expected, MACHINE, first)
