@@ -1,61 +1,72 @@
-import sys
-import time
-import urllib.request
+"""The real cameras of a scene, and the cameras that a comparison placed in it."""
+
+import json
+from collections.abc import Mapping, Sequence
+from dataclasses import asdict
 from pathlib import Path
 
-import modal
+import numpy as np
 
-from shared.modal_jobs import Job, paid, run_job
+from shared.camera_picker.looks import Frame
+from shared.cameras import Camera, pinhole_cameras, read_colmap
 
-WANDERLAND = (
-    "https://huggingface.co/datasets/ai4ce/wanderland/resolve/"
-    "2ef8b26ff077af751bb37440b5d8fc6b27f8acbc/data/v1"
-)
-WANDERLAND_FILES = {
-    "3dgs.ply": "splat.ply",
-    "sparse/0/cameras.bin": "sparse/0/cameras.bin",
-    "sparse/0/images.bin": "sparse/0/images.bin",
-    "sparse/0/points3D.bin": "sparse/0/points3D.bin",
-}
-OWN = Path("/work")
-own_volume = modal.Volume.from_name(
-    "dgfx-models-splat-to-dataset", create_if_missing=True
-)
-
-app = modal.App()
-image = modal.Image.debian_slim(python_version="3.13").add_local_python_source(
-    "shared", "models"
-)
+MOST_PIXELS = 800
+WANDERLAND_UP = (0.0, -1.0, 0.0)
 
 
-@app.function(image=image, volumes={str(OWN): own_volume})
-@paid
-def download(scene: str) -> str:
-    started = time.monotonic()
-    folder = OWN / "scenes" / scene.split("/")[1]
-    for source, target in WANDERLAND_FILES.items():
-        (folder / target).parent.mkdir(parents=True, exist_ok=True)
-        urllib.request.urlretrieve(f"{WANDERLAND}/{scene}/{source}", folder / target)
-    own_volume.commit()
-    size_mb = sum(file.stat().st_size for file in folder.rglob("*.*")) / 1e6
-    return f"{scene}: {size_mb:.0f} MB in {time.monotonic() - started:.0f} s"
+def real_cameras(scene: Path) -> list[Camera]:
+    cameras = pinhole_cameras(read_colmap(scene / "sparse" / "0"))
+    return [cameras[name] for name in sorted(cameras)]
 
 
-def main() -> None:
-    scenes = sys.argv[1:]
-    job = Job(
-        name="splat-to-dataset-scenes",
-        work="splat to dataset",
-        note=f"downloads {len(scenes)} public splats that can never become test scenes",
-        expected_minutes=1,
-        max_minutes=6,
-        cores=1,
-        memory_gib=2,
-        containers=len(scenes),
+def true_up(scene: Path) -> np.ndarray:
+    notes = scene / "scene.json"
+    if not notes.exists():
+        return np.array(WANDERLAND_UP)
+    return np.array(json.loads(notes.read_text())["up"])
+
+
+def usual_frame(cameras: Sequence[Camera]) -> Frame:
+    """The size and the lens in the middle of all real ones, without its shift."""
+    middle = sorted(cameras, key=lambda camera: camera.focal[0] / camera.width)
+    camera = middle[len(middle) // 2]
+    shrink = MOST_PIXELS / max(camera.width, camera.height)
+    small = camera.resized(round(camera.width * shrink), round(camera.height * shrink))
+    return Frame(
+        small.width, small.height, small.focal, (small.width / 2, small.height / 2)
     )
-    for line in run_job(job, download, [(scene,) for scene in scenes]):
-        print(line)
 
 
-if __name__ == "__main__":
-    main()
+def with_frame(frame: Frame, poses: Sequence[np.ndarray]) -> list[Camera]:
+    return [
+        Camera(
+            f"{number:04}.png",
+            frame.width,
+            frame.height,
+            frame.focal,
+            frame.centre,
+            pose,
+        )
+        for number, pose in enumerate(poses, 1)
+    ]
+
+
+def write_sets(path: Path, frame: Frame, sets: Mapping[str, Sequence[Camera]]) -> None:
+    poses = {
+        name: [camera.world_to_camera.tolist() for camera in cameras]
+        for name, cameras in sets.items()
+    }
+    path.write_text(json.dumps({"frame": asdict(frame), "sets": poses}))
+
+
+def read_sets(path: Path) -> tuple[Frame, dict[str, list[Camera]]]:
+    saved = json.loads(path.read_text())
+    lens = saved["frame"]
+    frame = Frame(
+        lens["width"], lens["height"], tuple(lens["focal"]), tuple(lens["centre"])
+    )
+    sets = {
+        name: with_frame(frame, [np.array(pose) for pose in poses])
+        for name, poses in saved["sets"].items()
+    }
+    return frame, sets

@@ -18,20 +18,22 @@ SETTINGS = {
 
 def main() -> None:
     folder, target = Path(sys.argv[1]), Path(sys.argv[2])
-    found = {}
+    target.mkdir(parents=True)
     for name, settings in SETTINGS.items():
         config = NerfstudioDataParserConfig(
             data=folder, load_3D_points=True, eval_mode="all", **settings
         )
         loaded = config.setup().get_dataparser_outputs("train")
-        found[f"{name}_names"] = [path.name for path in loaded.image_filenames]
-        found[f"{name}_poses"] = loaded.cameras.camera_to_worlds.numpy()
-        found[f"{name}_focal"] = loaded.cameras.fx[:, 0].numpy()
-        found[f"{name}_points"] = loaded.metadata["points3D_xyz"].numpy()
-        found[f"{name}_transform"] = loaded.dataparser_transform.numpy()
-        found[f"{name}_scale"] = loaded.dataparser_scale
-        found[f"{name}_depths"] = len(loaded.metadata["depth_filenames"])
-    np.savez(target, **found)
+        np.savez(
+            target / f"{name}.npz",
+            names=[path.name for path in loaded.image_filenames],
+            poses=loaded.cameras.camera_to_worlds.numpy(),
+            focal=loaded.cameras.fx[:, 0].numpy(),
+            points=loaded.metadata["points3D_xyz"].numpy(),
+            transform=loaded.dataparser_transform.numpy(),
+            scale=loaded.dataparser_scale,
+            depths=len(loaded.metadata["depth_filenames"]),
+        )
 
 
 if __name__ == "__main__":

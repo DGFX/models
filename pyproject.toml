@@ -46,10 +46,13 @@ extend-select = ["ANN"]
 [tool.ty.analysis]
 allowed-unresolved-imports = [
     "PIL.**",
+    "cv2.**",
     "diffusers.**",
+    "geocalib.**",
     "gsplat.**",
     "huggingface_hub.**",
     "lpips.**",
+    "nerfstudio.**",
     "peft.**",
     "playwright.**",
     "pycolmap.**",

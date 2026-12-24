@@ -12,6 +12,7 @@ from shared.renderer import SplatTensors, render_features, seen_colours
 PLACES_AT_ONCE = 8
 SIDE_PIXELS = 128
 EVERY_FIFTH = 5
+SIGNS = 5
 SIDE_TURNS = (
     ((0, 1, 0), (0, 0, 1), (1, 0, 0)),
     ((0, 0, 1), (0, 1, 0), (-1, 0, 0)),
@@ -41,48 +42,54 @@ class Rays:
 class Panoramas:
     """One row for each place and one column for each ray.
 
-    `wrong_colour` is how far the colour lies outside of what a picture can hold.
-    That happens where a splat is seen from a side that no photo showed.
-    `blur` is the size of the splats as an angle, in radians.
+    All signs but the opacity are the mean over what the ray meets.
     """
 
     places: torch.Tensor
-    distance: torch.Tensor
-    opacity: torch.Tensor
-    wrong_colour: torch.Tensor
-    blur: torch.Tensor
+    signs: torch.Tensor
 
     def __len__(self) -> int:
         return len(self.places)
 
     def __getitem__(self, rows: torch.Tensor) -> "Panoramas":
-        return Panoramas(
-            self.places[rows],
-            self.distance[rows],
-            self.opacity[rows],
-            self.wrong_colour[rows],
-            self.blur[rows],
-        )
+        return Panoramas(self.places[rows], self.signs[rows])
 
     def thinned(self) -> "Panoramas":
         """With every fifth ray, which is enough to judge a whole picture."""
-        return Panoramas(
-            self.places,
-            self.distance[:, ::EVERY_FIFTH],
-            self.opacity[:, ::EVERY_FIFTH],
-            self.wrong_colour[:, ::EVERY_FIFTH],
-            self.blur[:, ::EVERY_FIFTH],
-        )
+        return Panoramas(self.places, self.signs[:, ::EVERY_FIFTH])
 
     @staticmethod
     def joined(parts: Sequence["Panoramas"]) -> "Panoramas":
         return Panoramas(
             torch.cat([part.places for part in parts]),
-            torch.cat([part.distance for part in parts]),
-            torch.cat([part.opacity for part in parts]),
-            torch.cat([part.wrong_colour for part in parts]),
-            torch.cat([part.blur for part in parts]),
+            torch.cat([part.signs for part in parts]),
         )
+
+    @property
+    def opacity(self) -> torch.Tensor:
+        return self.signs[..., 0]
+
+    @property
+    def distance(self) -> torch.Tensor:
+        return self.signs[..., 1]
+
+    @property
+    def wrong_colour(self) -> torch.Tensor:
+        """How far the colour lies outside of what a picture can hold.
+
+        That happens where a splat is seen from a side that no photo showed.
+        """
+        return self.signs[..., 2]
+
+    @property
+    def blur(self) -> torch.Tensor:
+        """The size of the splats as an angle, in radians."""
+        return self.signs[..., 3]
+
+    @property
+    def longest(self) -> torch.Tensor:
+        """The longest axis of the splats as an angle, in radians."""
+        return self.signs[..., 4]
 
 
 def side_turns() -> torch.Tensor:
@@ -121,22 +128,23 @@ def wrong_colours(splats: SplatTensors, place: torch.Tensor) -> torch.Tensor:
 
 def look_around(splats: SplatTensors, places: torch.Tensor, rays: Rays) -> Panoramas:
     frame = frame_of((SIDE_PIXELS, SIDE_PIXELS), 90)
-    sizes = sorted_axes(splats)[1][:, :2].prod(1).sqrt()
-    seen = torch.zeros((len(places), len(rays.towards), 4), device="cuda")
-    for some, views in zip(
-        places.split(PLACES_AT_ONCE), seen.split(PLACES_AT_ONCE), strict=True
-    ):
-        signs = []
+    axes = sorted_axes(splats)[1]
+    sizes = torch.stack([axes[:, :2].prod(1).sqrt(), axes[:, 0]])
+    signs = torch.zeros((len(places), len(rays.towards), SIGNS), device="cuda")
+    for first in range(0, len(places), PLACES_AT_ONCE):
+        some = places[first : first + PLACES_AT_ONCE]
+        own_signs = []
         for place in some:
             distance = (splats.positions - place).norm(dim=1).clamp(min=1e-6)
-            signs += [distance, wrong_colours(splats, place), sizes / distance]
+            own_signs += [distance, wrong_colours(splats, place), *sizes / distance]
         cameras = [
             camera_at(frame, place, turn) for place in some for turn in side_turns()
         ]
-        drawn, opacity = render_features(splats, cameras, torch.stack(signs, 1))
+        drawn, opacity = render_features(splats, cameras, torch.stack(own_signs, 1))
+        opacity = opacity.reshape(len(some), -1, 1)
         own = torch.arange(len(some), device="cuda")
-        drawn = drawn.reshape(len(some), -1, len(some), 3)[own, :, own]
-        views[..., 0], views[..., 1:] = opacity.reshape(len(some), -1), drawn
-    opacity, distance, wrong_colour, blur = seen.unbind(-1)
-    solid = opacity.clamp(min=1e-6)
-    return Panoramas(places, distance / solid, opacity, wrong_colour, blur / solid)
+        drawn = drawn.reshape(len(some), -1, len(some), SIGNS - 1)[own, :, own]
+        signs[first : first + PLACES_AT_ONCE] = torch.cat(
+            [opacity, drawn / opacity.clamp(min=1e-6)], -1
+        )
+    return Panoramas(places, signs)

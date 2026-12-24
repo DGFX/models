@@ -24,7 +24,7 @@ from shared.camera_picker.looks import (
     upright_directions,
 )
 from shared.camera_picker.panorama import Panoramas, Rays
-from shared.camera_picker.sight import bad_and_clear, clear_rays, missing_shares
+from shared.camera_picker.sight import clear_rays, missing_shares, picture_means
 from shared.renderer import SplatTensors, render
 
 WAYS = 100
@@ -42,6 +42,7 @@ FACES_AWAY = math.cos(math.radians(30))
 REFINEMENTS = 3
 MOST_FLOORS = 4
 LEAST_WEIGHT = 0.1
+NOT_FOUND = 0.1
 
 SIZE = (320, 320)
 FIELD_OF_VIEW = 70
@@ -57,7 +58,11 @@ Y_POINTS_DOWN = (0.0, -1.0, 0.0)
 
 @dataclass(frozen=True)
 class Up:
-    """`certainty` is the share of all evidence that speaks for the direction."""
+    """`certainty` is the share of all evidence that speaks for the direction.
+
+    Some evidence always stands for a floor that was not found. So a flat surface
+    alone, without a picture that can tell, is worth about a half.
+    """
 
     direction: torch.Tensor
     certainty: float
@@ -179,8 +184,9 @@ class Pictures:
         pitches = torch.full_like(yaws, math.radians(pitch))
         turns = turns_towards(upright_directions(up, yaws, pitches), up)
         every = turns.expand(len(panoramas), -1, -1, -1)
-        _, clear = bad_and_clear(panoramas, self.rays, every, self.frame)
-        return turns[clear.argmax(1)]
+        clear = clear_rays(panoramas)[..., None].float()
+        shares = picture_means(self.rays, every, self.frame, clear)
+        return turns[shares[..., 0].argmax(1)]
 
     def ask(self, panoramas: Panoramas, up: torch.Tensor) -> Answer:
         directions, weights = [], []
@@ -214,10 +220,11 @@ def most_likely(floors: Sequence[Floor], answers: Sequence[Answer]) -> Up:
         for floor, answer in zip(floors, answers, strict=True)
     ]
     best = max(range(len(evidence)), key=evidence.__getitem__)
+    share = evidence[best] / (sum(evidence) + NOT_FOUND * CANNOT_TELL)
     answer = answers[best]
     return Up(
         normalize(answer.direction.round(decimals=DECIMALS), dim=0),
-        evidence[best] / sum(evidence) * answer.agrees / answer.is_sure,
+        share * answer.agrees / answer.is_sure,
     )
 
 

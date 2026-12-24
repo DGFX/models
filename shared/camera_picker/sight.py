@@ -17,11 +17,16 @@ from shared.camera_picker.space import Surface
 
 YAWS = 16
 PITCHES = (-40, -15, 10, 35)
-SEE_THROUGH = (0.1, 0.9)
+EMPTY_BELOW = 0.1
 HALF_OPEN = 0.5
+SOLID_FROM = 0.9
 WRONG_COLOUR = 0.2
 BLURRED = 0.4
 BLURRED_AROUND = 0.2
+SMEARED = 0.2
+FILLS_THE_PICTURE = 2.0
+SHARPEST = 0.005
+LEAST_SHOWN = 0.3
 RAYS_TO_SEE = 3
 
 
@@ -48,12 +53,14 @@ def joined(parts: Sequence[Candidates]) -> Candidates:
     )
 
 
-def bad_rays(panoramas: Panoramas, blurred: float = BLURRED) -> torch.Tensor:
-    """Where nothing solid, a colour that cannot be or a single blurred splat is seen."""
-    least, most = SEE_THROUGH
-    see_through = (panoramas.opacity > least) & (panoramas.opacity < most)
-    wrong = panoramas.wrong_colour > WRONG_COLOUR
-    return see_through | wrong | (panoramas.blur > blurred)
+def whole_rays(panoramas: Panoramas) -> torch.Tensor:
+    """Where something solid is seen, in a colour that can be."""
+    solid = panoramas.opacity >= SOLID_FROM
+    return solid & (panoramas.wrong_colour <= WRONG_COLOUR)
+
+
+def clear_rays(panoramas: Panoramas, blurred: float = BLURRED) -> torch.Tensor:
+    return whole_rays(panoramas) & (panoramas.blur <= blurred)
 
 
 def missing_shares(panoramas: Panoramas, sizes: torch.Tensor) -> torch.Tensor:
@@ -61,13 +68,8 @@ def missing_shares(panoramas: Panoramas, sizes: torch.Tensor) -> torch.Tensor:
 
     `sizes` holds the solid angle of each ray that counts and 0 for all others.
     """
-    empty = panoramas.opacity <= SEE_THROUGH[0]
-    missing = empty | bad_rays(panoramas, BLURRED_AROUND)
+    missing = ~clear_rays(panoramas, BLURRED_AROUND)
     return missing.float() @ sizes / sizes.sum(0)
-
-
-def clear_rays(panoramas: Panoramas) -> torch.Tensor:
-    return (panoramas.opacity >= SEE_THROUGH[1]) & ~bad_rays(panoramas)
 
 
 def times_seen(places: torch.Tensor, panoramas: Panoramas) -> torch.Tensor:
@@ -113,17 +115,37 @@ def picture_shares(rays: Rays, turns: torch.Tensor, frame: Frame) -> torch.Tenso
     return torch.where(inside, pixels / (frame.width * frame.height), 0)
 
 
-def bad_and_clear(
-    panoramas: Panoramas, rays: Rays, turns: torch.Tensor, frame: Frame
-) -> tuple[torch.Tensor, torch.Tensor]:
-    """How much of the picture of every look is bad, and how much is clear."""
-    kinds = torch.stack([bad_rays(panoramas), clear_rays(panoramas)], -1).float()
-    parts = []
-    for looks, rows in zip(turns, kinds, strict=True):
+def picture_means(
+    rays: Rays, turns: torch.Tensor, frame: Frame, values: torch.Tensor
+) -> torch.Tensor:
+    """The mean of each value of the rays over the picture of every look."""
+    means = values.new_zeros((*turns.shape[:2], values.shape[-1]))
+    for looks, rows, mean in zip(turns, values, means, strict=True):
         shares = picture_shares(rays, looks, frame)
-        parts.append(shares @ rows / shares.sum(1, keepdim=True))
-    bad, clear = torch.stack(parts).unbind(-1)
-    return bad, clear
+        mean[:] = shares @ rows / shares.sum(1, keepdim=True)
+    return means
+
+
+def picture_faults(
+    panoramas: Panoramas,
+    rays: Rays,
+    turns: torch.Tensor,
+    frame: Frame,
+    least_shown: float,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """How blurred the picture of every look is, and how much of it is broken.
+
+    The blur is the size of the splats as an angle, as the geometric mean over the
+    picture. A broken part counts as one splat that fills the picture. An empty part,
+    such as the sky, does not count, but `least_shown` of the picture has to be whole.
+    """
+    whole, empty = whole_rays(panoramas), panoramas.opacity <= EMPTY_BELOW
+    size = torch.where(whole, panoramas.longest, FILLS_THE_PICTURE)
+    size = size.clamp(SHARPEST, FILLS_THE_PICTURE).log()
+    values = torch.stack([size * ~empty, ~empty, whole], -1).float()
+    size, filled, whole = picture_means(rays, turns, frame, values).unbind(-1)
+    blur = (size / filled.clamp(min=1e-6)).exp()
+    return torch.where(whole > least_shown, blur, FILLS_THE_PICTURE), filled - whole
 
 
 def seen_from(
@@ -133,10 +155,15 @@ def seen_from(
     frame: Frame,
     surface: Surface,
 ) -> Sightings:
-    """The surface cells that the usable looks of one place show."""
+    """The surface cells that the usable looks of one place show clearly.
+
+    A cell under a splat that looks large from here does not count: nobody can tell
+    whether anything but a smear is there.
+    """
     panorama = candidates.panoramas[number : number + 1]
     points = panorama.places + rays.towards * panorama.distance[0, :, None]
-    hits = torch.where(clear_rays(panorama)[0], surface.cells_at(points), -1)
+    sharp = whole_rays(panorama)[0] & (panorama.longest[0] <= SMEARED)
+    hits = torch.where(sharp, surface.cells_at(points), -1)
     kept = (hits >= 0).nonzero()[:, 0]
     cells, inverse = hits[kept].unique(return_inverse=True)
     inside = picture_shares(rays, candidates.turns[number], frame)[:, kept].T > 0

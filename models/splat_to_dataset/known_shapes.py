@@ -3,7 +3,6 @@
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Protocol
 
 import numpy as np
 
@@ -12,17 +11,6 @@ from shared.splats import Splat, build_splat
 SPACING = 0.01
 THICKNESS = 1e-4
 FIRST_HARMONIC = 0.28209479177387814
-
-
-class Shape(Protocol):
-    colour: tuple[float, float, float]
-    covers: float
-
-    def discs(self) -> tuple[np.ndarray, np.ndarray]: ...
-
-    def depth(self, rays: np.ndarray, grown: float) -> np.ndarray: ...
-
-    def normals(self, points: np.ndarray) -> np.ndarray: ...
 
 
 @dataclass(frozen=True)
@@ -92,6 +80,9 @@ class Ball:
 
     def normals(self, points: np.ndarray) -> np.ndarray:
         return (points - self.middle) / self.radius
+
+
+type Shape = Sheet | Ball
 
 
 def turns_to(normals: np.ndarray) -> np.ndarray:

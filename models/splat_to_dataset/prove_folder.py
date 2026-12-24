@@ -8,42 +8,44 @@ from pathlib import Path
 import modal
 import numpy as np
 
-from models.splat_to_dataset.nerfstudio import call, nerfstudio_image, train
-from shared.camera_picker.image import with_camera_picker
-from shared.cameras import pinhole_cameras, read_colmap
+from models.splat_to_dataset.nerfstudio_program import call, nerfstudio_image, train
+from models.splat_to_dataset.on_modal import (
+    COUNT,
+    SCENES,
+    WORK,
+    image,
+    own_volume,
+    volumes,
+)
+from shared.cameras import read_colmap
 from shared.checks import Checks
-from shared.gpu_image import gpu_image
 from shared.modal_jobs import Job, paid, run_job
 from shared.splats import read_ply
 
-SCENE = "/scenes/uco3d/74-1379-27044"
-COUNT = 100
+SCENE = "tricycle"
 SIZE = (1024, 768)
 FIELD_OF_VIEW = 75
 FEATURES = 2048
 STEPS = 2000
 TINY = 1e-4
-FOLDERS = Path("/work/folders")
+FOLDER = WORK / "folders" / SCENES[SCENE].name
+TRUTH = FOLDER.with_suffix(".npz")
 FLIP = np.diag([1, -1, -1, 1])
 
 app = modal.App()
-image = with_camera_picker(gpu_image).add_local_python_source("shared", "models")
 colmap_image = (
     modal.Image.debian_slim(python_version="3.13")
     .uv_pip_install("pycolmap==4.2.1", "numpy==2.5.5", "opencv-python-headless")
     .add_local_python_source("shared", "models")
 )
-scenes_volume = modal.Volume.from_name(
-    "dgfx-models-training-scenes"
-).with_mount_options(read_only=True)
-own_volume = modal.Volume.from_name(
-    "dgfx-models-splat-to-dataset", create_if_missing=True
-)
 
 with image.imports():
     import torch
 
-    from models.splat_to_dataset.folder import write_folder
+    from models.splat_to_dataset.depth import look_through
+    from models.splat_to_dataset.folder import pictures, write_folder
+    from models.splat_to_dataset.points import points_from_depth
+    from models.splat_to_dataset.timed import timed
     from shared.camera_picker.picker import pick_cameras
 
 with colmap_image.imports():
@@ -51,40 +53,42 @@ with colmap_image.imports():
     import pycolmap
 
 
-@app.function(image=image, volumes={"/scenes": scenes_volume, "/work": own_volume})
+@app.function(image=image, volumes=volumes)
 @paid
-def record(scene: str) -> dict[str, float | str]:
-    splat = read_ply(Path(scene) / "splat.ply")
+def record() -> dict[str, float | str | dict[str, float]]:
+    splat = read_ply(SCENES[SCENE] / "splat.ply")
     torch.cuda.reset_peak_memory_stats()
-    started = time.monotonic()
-    picked = pick_cameras(splat, COUNT, SIZE, FIELD_OF_VIEW)
-    chosen = time.monotonic()
-    folder = FOLDERS / Path(scene).name
-    write_folder(folder, splat, picked)
-    written = time.monotonic()
+    picked, picking = timed({}, lambda: pick_cameras(splat, COUNT, SIZE, FIELD_OF_VIEW))
+    picking_gb = torch.cuda.max_memory_allocated() / 1e9
+    torch.cuda.reset_peak_memory_stats()
+    _, writing = timed(
+        {
+            "drawing the layers": look_through,
+            "turning them into pictures": pictures,
+            "start points": points_from_depth,
+        },
+        lambda: write_folder(FOLDER, splat, picked),
+    )
     np.savez(
-        FOLDERS / f"{folder.name}.npz",
-        poses=np.stack([camera.world_to_camera for camera in picked.cameras]),
-        focal=picked.cameras[0].focal,
+        TRUTH, poses=np.stack([camera.world_to_camera for camera in picked.cameras])
     )
     own_volume.commit()
     return {
         "splats": len(splat),
-        "seconds to pick": round(chosen - started, 1),
-        "seconds to write": round(written - chosen, 1),
-        "memory in GB": round(torch.cuda.max_memory_allocated() / 1e9, 1),
-        "report": (folder / "report.json").read_text(),
+        "seconds to pick": picking,
+        "memory to pick in GB": round(picking_gb, 1),
+        "seconds to write": writing,
+        "memory to write in GB": round(torch.cuda.max_memory_allocated() / 1e9, 1),
+        "report": (FOLDER / "report.json").read_text(),
     }
 
 
-def depths_at(
-    folder: Path, model: "pycolmap.Reconstruction"
-) -> tuple[np.ndarray, np.ndarray]:
+def depths_at(model: "pycolmap.Reconstruction") -> tuple[np.ndarray, np.ndarray]:
     """The depth of every point that COLMAP found, and our depth at the same pixel."""
-    unit = json.loads((folder / "report.json").read_text())["depth_unit"]
+    unit = json.loads((FOLDER / "report.json").read_text())["depth_unit"]
     theirs, ours = [], []
     for photo in model.images.values():
-        depth = cv2.imread(str(folder / "depths" / photo.name), cv2.IMREAD_UNCHANGED)
+        depth = cv2.imread(str(FOLDER / "depths" / photo.name), cv2.IMREAD_UNCHANGED)
         points = [point for point in photo.points2D if point.has_point3D()]
         for point in points:
             column, row = point.xy.astype(int)
@@ -94,17 +98,16 @@ def depths_at(
     return np.array(theirs), np.array(ours)
 
 
-@app.function(image=colmap_image, volumes={"/work": own_volume})
+@app.function(image=colmap_image, volumes={str(WORK): own_volume})
 @paid
-def open_with_colmap(name: str) -> None:
-    folder, checks = FOLDERS / name, Checks()
-    truth = np.load(FOLDERS / f"{name}.npz")
-    model = pycolmap.Reconstruction(folder / "sparse" / "0")
+def open_with_colmap() -> None:
+    checks, truth = Checks(), np.load(TRUTH)["poses"]
+    model = pycolmap.Reconstruction(FOLDER / "sparse" / "0")
     print(model.summary())
     photos = sorted(model.images.values(), key=lambda photo: photo.name)
     poses = np.stack([photo.cam_from_world().matrix() for photo in photos])
-    moved = np.abs(poses - truth["poses"][:, :3]).max()
-    checks.expect(len(photos) == len(truth["poses"]), "COLMAP opens every photo")
+    moved = np.abs(poses - truth[:, :3]).max()
+    checks.expect(len(photos) == len(truth), "COLMAP opens every photo")
     checks.expect(moved < TINY, f"the cameras differ by at most {moved:.1e}")
     error = model.compute_mean_reprojection_error()
     checks.expect(error < 0.01, f"our start points lie {error:.4f} pixels off")
@@ -114,7 +117,7 @@ def open_with_colmap(name: str) -> None:
     camera = next(iter(model.cameras.values()))
     pycolmap.extract_features(
         database,
-        folder / "images",
+        FOLDER / "images",
         camera_mode=pycolmap.CameraMode.SINGLE,
         reader_options={
             "camera_model": "PINHOLE",
@@ -124,7 +127,7 @@ def open_with_colmap(name: str) -> None:
     )
     pycolmap.match_exhaustive(database)
     found = pycolmap.triangulate_points(
-        model, database, folder / "images", target, refine_intrinsics=False
+        model, database, FOLDER / "images", target, refine_intrinsics=False
     )
     print(found.summary())
     error = found.compute_mean_reprojection_error()
@@ -133,7 +136,7 @@ def open_with_colmap(name: str) -> None:
         f"COLMAP finds {found.num_points3D()} points of its own in our photos, "
         f"with our cameras they lie {error:.2f} pixels off",
     )
-    theirs, ours = depths_at(folder, found)
+    theirs, ours = depths_at(found)
     known = ours > 0
     apart = np.abs(theirs[known] / ours[known] - 1)
     checks.expect(
@@ -152,38 +155,40 @@ def back(poses: np.ndarray, transform: np.ndarray, scale: float) -> np.ndarray:
     return np.linalg.inv(np.vstack([transform, [0, 0, 0, 1]])) @ whole
 
 
-@app.function(image=nerfstudio_image, volumes={"/work": own_volume})
+@app.function(image=nerfstudio_image, volumes={str(WORK): own_volume})
 @paid
-def open_with_nerfstudio(name: str) -> None:
-    folder, checks = FOLDERS / name, Checks()
-    print(call("colmap", "model_analyzer", "--path", folder / "sparse" / "0"))
+def open_with_nerfstudio() -> None:
+    checks, truth = Checks(), np.load(TRUTH)["poses"]
+    print(call("colmap", "model_analyzer", "--path", FOLDER / "sparse" / "0"))
     script = Path(__file__).with_name("nerfstudio_cameras.py")
-    print(call("python3.10", script, folder, "/tmp/loaded.npz"))
-    loaded, truth = np.load("/tmp/loaded.npz"), np.load(FOLDERS / f"{name}.npz")
-    ours = np.stack([np.linalg.inv(pose) @ FLIP for pose in truth["poses"]])
-    points = pinhole_cameras(read_colmap(folder / "sparse" / "0"))
-    checks.expect(len(points) == len(ours), "our own reader finds the same photos")
+    print(call("python3.10", script, FOLDER, "/tmp/loaded"))
+    ours = np.stack([np.linalg.inv(pose) @ FLIP for pose in truth])
+    names = [f"{number:04}.png" for number in range(1, len(ours) + 1)]
+    points = read_colmap(FOLDER / "sparse" / "0").points["position"]
     for setting in ("still", "default"):
-        poses = loaded[f"{setting}_poses"]
-        scale = float(loaded[f"{setting}_scale"])
+        loaded = np.load(f"/tmp/loaded/{setting}.npz")
+        poses, scale = loaded["poses"], float(loaded["scale"])
         moved = np.abs(poses[:, :3, 3] - ours[:, :3, 3]).max()
         turned = np.abs(poses[:, :3, :3] - ours[:, :3, :3]).max()
-        restored = back(poses, loaded[f"{setting}_transform"], scale)
-        left = np.abs(restored - ours).max()
+        left = np.abs(back(poses, loaded["transform"], scale) - ours).max()
         print(
             f"{setting}: scale {scale:.4f}, cameras moved by up to {moved:.4f}, "
             f"turned by up to {turned:.1e}, after the way back {left:.1e} is left"
+        )
+        checks.expect(
+            loaded["names"].tolist() == names and int(loaded["depths"]) == len(names),
+            f"{setting}: Nerfstudio finds every photo and its depth",
         )
         checks.expect(turned < TINY, f"{setting}: Nerfstudio does not turn the cameras")
         checks.expect(left < 1e-3, f"{setting}: the way back restores the cameras")
         if setting == "still":
             checks.expect(moved < TINY, "with our command no camera moves")
-        checks.expect(
-            int(loaded[f"{setting}_depths"]) == len(ours),
-            f"{setting}: Nerfstudio finds the depth of every photo",
-        )
+            checks.expect(
+                np.abs(loaded["points"] - points).max() < TINY,
+                "with our command the start points stay where they are",
+            )
     started = time.monotonic()
-    settings = train(folder, Path("/tmp/trained"), STEPS)
+    settings = train(FOLDER, Path("/tmp/trained"), STEPS)
     print(f"{STEPS} steps took {time.monotonic() - started:.0f} s")
     call("ns-eval", "--load-config", settings, "--output-path", "/tmp/scores.json")
     scores = json.loads(Path("/tmp/scores.json").read_text())["results"]
@@ -196,9 +201,9 @@ def open_with_nerfstudio(name: str) -> None:
 
 
 PARTS = {
-    "record": (record, "T4", 2, 12, 3, 8),
+    "record": (record, "T4", 2, 12, 2, 6),
     "colmap": (open_with_colmap, "CPU", 4, 8, 3, 10),
-    "nerfstudio": (open_with_nerfstudio, "T4", 2, 12, 4, 10),
+    "nerfstudio": (open_with_nerfstudio, "L4", 2, 12, 4, 10),
 }
 
 
@@ -215,8 +220,7 @@ def main() -> None:
             expected_minutes=expected,
             max_minutes=most,
         )
-        scene = SCENE if part == "record" else Path(SCENE).name
-        [answer] = run_job(job, function, [(scene,)])
+        [answer] = run_job(job, function, [()])
         if answer:
             print(json.dumps(answer, indent=1))
 
