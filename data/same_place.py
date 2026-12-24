@@ -4,10 +4,10 @@ import csv
 import os
 import time
 from argparse import ArgumentParser
-from collections.abc import Sequence
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import Mapping, Sequence
+from concurrent.futures import Executor, ThreadPoolExecutor
 from dataclasses import dataclass
-from itertools import combinations
+from itertools import chain
 from pathlib import Path
 
 # The photos are already spread over the threads, so NumPy must not add its own.
@@ -23,6 +23,7 @@ from data.scene import encode, is_finished, read_image, spread
 from shared.modal_jobs import Job, paid, run_job
 
 WORDS = 64
+LOOKALIKES = 50
 CORES = 8
 
 app = modal.App(image=image)
@@ -54,19 +55,25 @@ class PhotoMatch:
 class ScenePair:
     """`points` match in the best pair of photos, which is the picture.
 
-    `photos` of the first scene have at least 25 matching points in the second one.
+    `photos` of the first scene, out of the `compared` ones, have at least 25 matching
+    points in the second one.
     """
 
     first: str
     second: str
     points: int
     photos: int
+    compared: int
     picture: bytes
 
     @property
     def proof(self) -> str:
-        """Photos of different places had up to 15 matching points in BlendedMVS."""
-        if self.photos >= 3:
+        """Photos of different places had up to 15 matching points in BlendedMVS.
+
+        In Megalith up to 24, by the name of the photographer or a number plate. Its
+        scenes have one photo, so that one has to be enough.
+        """
+        if self.photos >= min(3, self.compared):
             return "strong"
         return "weak" if self.points > 15 else "none"
 
@@ -107,6 +114,28 @@ def summarise(photo: Photo, words: NDArray[np.float32]) -> NDArray[np.float32]:
     offsets = has_word.T @ features - has_word.sum(0)[:, None] * words
     offsets /= np.linalg.norm(offsets, axis=1, keepdims=True) + 1e-6
     return (offsets / np.linalg.norm(offsets)).ravel()
+
+
+def choose_pairs(
+    summaries: Mapping[str, NDArray[np.float32]], threads: Executor
+) -> list[tuple[str, str]]:
+    """Pairs every scene with the `LOOKALIKES` scenes that look most like it.
+
+    To match all pairs would take hours when a source has thousands of scenes.
+    """
+    scenes = list(summaries)
+    everything = np.concatenate(list(summaries.values()))
+    first_rows = np.cumsum([0, *map(len, summaries.values())])[:-1]
+
+    def pair_up(index: int) -> list[tuple[int, int]]:
+        likeness = (everything @ summaries[scenes[index]].T).max(1)
+        likeness_of_scenes = np.maximum.reduceat(likeness, first_rows)
+        likeness_of_scenes[index] = -np.inf
+        others = np.argsort(-likeness_of_scenes)[: min(LOOKALIKES, len(scenes) - 1)]
+        return [(min(index, other), max(index, other)) for other in others.tolist()]
+
+    pairs = set(chain.from_iterable(threads.map(pair_up, range(len(scenes)))))
+    return [(scenes[first], scenes[second]) for first, second in sorted(pairs)]
 
 
 def match_photos(first: Photo, second: Photo) -> PhotoMatch:
@@ -169,8 +198,9 @@ def find_pairs(
         for scene in scenes
         if is_finished(folder / scene)
     }
-    # More threads than cores, because they also wait for the volume.
-    with ThreadPoolExecutor(4 * CORES) as threads:
+    # More threads than cores, because they also wait for the volume. Each one needs up
+    # to 250 MB for a photo of 1024 px.
+    with ThreadPoolExecutor(2 * CORES) as threads:
         reading = {
             scene: [threads.submit(read_photo, path) for path in paths]
             for scene, paths in chosen.items()
@@ -204,11 +234,12 @@ def find_pairs(
             *pair,
             points=matches[0].points,
             photos=sum(match.points >= 25 for match in matches),
+            compared=len(matches),
             picture=draw_match(matches[0]),
         )
 
-    pairs = list(combinations(summaries, 2))
     with ThreadPoolExecutor(CORES) as threads:
+        pairs = choose_pairs(summaries, threads)
         points = list(threads.map(lambda pair: match_scenes(pair, 4)[0].points, pairs))
         best = sorted(zip(points, pairs, strict=True), reverse=True)[:shown]
         found = list(threads.map(look_closer, [pair for _, pair in best]))
@@ -246,16 +277,18 @@ def main() -> None:
         "folder", type=Path, help="gets the pairs with the best proof and their photos"
     )
     parser.add_argument("--photos-per-scene", type=int, default=40)
-    parser.add_argument("--shown", type=int, default=40)
+    parser.add_argument(
+        "--shown", type=int, default=60, help="more, if the last pair still has a proof"
+    )
     options = parser.parse_args()
     job = Job(
         name="same-place",
         work=WORK,
         note=f"searches {options.source} for scenes that show the same place",
-        expected_minutes=4,
+        expected_minutes=5,
         max_minutes=20,
         cores=CORES,
-        memory_gib=4,
+        memory_gib=8,
     )
     scenes = list_folders(options.source)
     request = options.source, scenes, options.photos_per_scene, options.shown

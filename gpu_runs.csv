@@ -73,3 +73,18 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0082,0.0000,dgfx-models-copy-splatpipe-1224-074908: copy 25 of the 25 wanted scenes
 2026-12-24,training scenes,CPU,0.0005,0.0002,dgfx-models-list-splatpipe-1224-075204: list the files of the SplatPipe captures
 2026-12-24,training scenes,CPU,0.0136,0.0000,dgfx-models-copy-splatpipe-1224-075239: copy 25 of the 25 wanted scenes
+2026-12-24,training scenes,CPU,0.0274,0.0180,dgfx-models-same-place-trial-1224-080413: how alike the Megalith photos of one place are
+2026-12-24,training scenes,CPU,0.0009,0.0010,dgfx-models-check-cameras-1224-080438: checks the cameras of 6 scenes of wanderland
+2026-12-24,training scenes,CPU,0.0007,0.0004,dgfx-models-check-cameras-1224-080505: checks the cameras of 3 scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0295,0.0431,dgfx-models-same-place-trial-1224-080818: how alike the Megalith photos of one place are
+2026-12-24,training scenes,CPU,0.0006,0.0001,dgfx-models-check-cameras-1224-080838: checks the cameras of 1 scenes of uco3d
+2026-12-24,training scenes,CPU,0.0020,0.0004,dgfx-models-same-place-show-1224-081534: pictures of the matches that the trial found
+2026-12-24,training scenes,CPU,0.0002,0.0000,dgfx-models-list-blendedmvs-1224-081600: list the places of BlendedMVS
+2026-12-24,training scenes,CPU,0.0261,0.0005,dgfx-models-copy-blendedmvs-1224-081704: copy 110 of the 110 wanted scenes
+2026-12-24,training scenes,CPU,0.0369,0.0421,dgfx-models-same-place-1224-081926: searches megalith for scenes that show the same place
+2026-12-24,training scenes,CPU,0.0369,0.0320,dgfx-models-same-place-1224-081933: searches blendedmvs for scenes that show the same place
+2026-12-24,training scenes,CPU,0.0007,0.0002,dgfx-models-check-cameras-1224-082116: checks the cameras of 2 scenes of blendedmvs
+2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-contact-1224-082140: draws 1 pictures of the scenes of ppisp
+2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-082229: draws 1 pictures of the scenes of splatpipe
+2026-12-24,training scenes,CPU,0.0009,0.0001,dgfx-models-scene-list-1224-082431: brings the list of scenes up to date
+2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-082540: draws 1 pictures of the scenes of blendedmvs

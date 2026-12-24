@@ -5,7 +5,6 @@ import re
 from argparse import ArgumentParser
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
 
 import modal
 
@@ -25,14 +24,6 @@ from data.scene_list import (
 from shared.modal_jobs import Job, paid, run_job
 
 app = modal.App(image=image)
-
-
-@dataclass(frozen=True)
-class ScenesOnVolume:
-    """`rows` holds the finished scenes, the ones that have a scene file."""
-
-    rows: dict[str, dict[str, str]]
-    changed_kinds: int
 
 
 def read_row(name: str) -> dict[str, str] | None:
@@ -59,10 +50,13 @@ def read_row(name: str) -> dict[str, str] | None:
 
 @app.function(volumes={str(SCENES): volume})
 @paid
-def read_scenes(names: Sequence[str], kinds: Mapping[str, str]) -> ScenesOnVolume:
-    """Writes the kinds of the listed scenes into the scene files as well.
+def read_scenes(
+    names: Sequence[str], kinds: Mapping[str, str]
+) -> tuple[dict[str, dict[str, str]], int]:
+    """Returns the rows of the finished scenes, and how many kinds it changed.
 
-    It writes nothing when one of the listed scenes is not finished.
+    It writes the kinds of the listed scenes into the scene files, but none of them
+    when one of these scenes is not finished.
     """
     with ThreadPoolExecutor(32) as threads:
         found = zip(names, threads.map(read_row, names), strict=True)
@@ -75,7 +69,7 @@ def read_scenes(names: Sequence[str], kinds: Mapping[str, str]) -> ScenesOnVolum
             if kind and kind != rows[name]["kind"]
         }
     change_scenes(changed)
-    return ScenesOnVolume(rows, len(changed))
+    return rows, len(changed)
 
 
 def main() -> None:
@@ -106,8 +100,7 @@ def main() -> None:
         if source in LICENCES
         for scene in list_folders(source)
     ]
-    (on_volume,) = run_job(job, read_scenes, [(names, kinds)])
-    scenes = on_volume.rows
+    ((scenes, changed_kinds),) = run_job(job, read_scenes, [(names, kinds)])
     missing = [name for name in listed if name not in scenes]
     stop_if_any([f"{name} is not finished on the volume" for name in missing])
 
@@ -120,7 +113,7 @@ def main() -> None:
         writer.writerows(scenes[name] for name in sorted(scenes))
     print(
         f"{SCENE_LIST}: {len(scenes)} scenes, {len(scenes) - len(listed)} of them new. "
-        f"Changed the kind in {on_volume.changed_kinds} scene files"
+        f"Changed the kind in {changed_kinds} scene files"
     )
     unfinished = [name for name in names if name not in scenes]
     if unfinished:
