@@ -41,4 +41,12 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,splat to dataset,T4,0.0238,0.0124,dgfx-models-splat-dev-1224-075520: signs of bad views on one place
 2026-12-24,splat to dataset,T4,0.0238,0.0021,dgfx-models-splat-dev-1224-075831: signs of bad views on two places
 2026-12-24,splat to dataset,T4,0.0238,0.0097,dgfx-models-splat-dev-1224-080006: signs of bad views on two places
-2026-12-24,splat to dataset,T4,0.0333,,dgfx-models-splat-dev-1224-080253: signs of bad views near surfaces on seven places
+2026-12-24,splat to dataset,T4,0.0333,0.0052,dgfx-models-splat-dev-1224-080253: signs of bad views near surfaces on seven places
+2026-12-24,splat to dataset,T4,0.0333,0.0263,dgfx-models-splat-dev-1224-080442: signs of bad views near surfaces on six places
+2026-12-24,splat to dataset,CPU,0.0053,0.0000,dgfx-models-splat-dev-1224-080508: up axis of the real cameras
+2026-12-24,splat to dataset,CPU,0.0053,0.0002,dgfx-models-splat-dev-1224-080636: up axis of the real cameras
+2026-12-24,splat to dataset,T4,0.0476,0.0685,dgfx-models-splat-dev-1224-081405: finds the limits of the render check on seven places
+2026-12-24,splat to dataset,T4,0.0286,0.0076,dgfx-models-splat-dev-1224-081611: tests how well GeoCalib finds the up direction of four places
+2026-12-24,splat to dataset,T4,0.0286,0.0974,dgfx-models-splat-dev-1224-081753: tests how well GeoCalib finds the up direction of four places
+2026-12-24,splat to dataset,T4,0.0238,0.0304,dgfx-models-splat-dev-1224-082312: first complete run of the camera picker on one place
+2026-12-24,splat to dataset,T4,0.0116,0.0123,dgfx-models-prove-depth-1224-082416: measures our depth on splats whose depth is known exactly
