@@ -16,6 +16,8 @@ Add an entry when you decide something that the next agent would otherwise have 
 - **BlendedMVS: locked are six of the seven places that the authors use for validation.** Networks that others trained with the official lists have not seen them, so our exam stays fair when we start from such a network. The seventh, a doll on a pavement, goes to `val` with the other dolls that were photographed there.
 - **SplatPipe: at most 400 photos of one capture, evenly spread.** Some captures have up to 7,390 frames of a video.
 - **TartanAir: a world is one place, also when it comes as day and night or in several seasons.** We take only one version of such a world, and none in which things move.
+- **The list has two columns more than the scene files need: `tier` and `photo_roles`.** Without them the check could not see that a locked Wanderland scene comes from the tiers `showcase` or `evaluation_ready`, and that a Wanderland scene with unknown photo roles stays out of `train`. The tier is read from the address of the scene.
+- **Two scenes show the same place when at least three photos of one have 25 or more matching points in the other.** `data/same_place.py` finds them. In BlendedMVS the photos of different places had at most 15. It cannot see that two objects stood in front of the same plain background, so look at those by eye.
 
 ## 2026-12-24: setup
 
