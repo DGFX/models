@@ -201,20 +201,24 @@ def do_right_photos_fit(
     cameras: Mapping[str, Camera],
     points: tuple[NDArray[np.float32], NDArray[np.uint8]],
 ) -> bool:
-    """Compares 12 photos of each side with the laser points."""
+    """Compares photos of each side with the laser points."""
     positions, colours = points
     shades = colours @ np.array([0.299, 0.587, 0.114], np.float32)
 
-    def measure(names: Collection[str]) -> dict[str, float | None]:
+    def measure(names: Collection[str], count: int) -> dict[str, float | None]:
         shifts = [
             find_shifts(photos[name], cameras[name], positions, shades)
-            for name in spread(names, 12)
+            for name in spread(names, count)
         ]
         return measure_misfit(shifts)
 
-    left = measure(only_left(photos))
-    right = measure(set(photos) - set(only_left(photos)))
-    print(f"{scene}: shift of the left photos {left}, of the right photos {right}")
+    # Most scenes need 12 photos. Some show little that can be found again.
+    for count in (12, 48):
+        left = measure(only_left(photos), count)
+        right = measure(set(photos) - set(only_left(photos)), count)
+        print(f"{scene}: shift of the left photos {left}, of the right photos {right}")
+        if None not in (*left.values(), *right.values()):
+            break
     return all(
         shift is not None and shift <= (left[part] or 0) + ALLOWED_SHIFT
         for part, shift in right.items()
