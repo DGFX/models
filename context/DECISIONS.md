@@ -27,6 +27,15 @@ Add an entry when you decide something that the next agent would otherwise have 
 - **Megalith: all photos of the 300 most similar pairs go to `train`.** Only 29 of these pairs have a strong proof. Many of the others are chance, but a photo in none of them has no near twin, so `val` and `locked` take only such photos.
 - **uCO3D: we leave out painted photos and the ones next to them.** The source hides something in some photos under a flat or mosaic patch. The patch stays for many photos in a row, and in some of them it has nearly the colour of its surroundings and cannot be found. So the photo before and after a found patch goes as well, and all photos between two of them that are at most six photos apart.
 
+## 2026-12-24: renderer
+
+- **Training draws with gsplat. Two more settings copy the web viewer and the converter.** gsplat has no switch for the way these two programs end a splat, or for opacity above 1. We read their rules in their source, which is MIT in both cases, and wrote them anew in Python. They take 17 to 41 times longer per picture, so they are for judging and not for training.
+- **Every drawing carries the name of its setting, and a file carries the setting it was trained with.** In our check two settings drew the same scan so differently that the PSNR between the two pictures was only 16.7 dB, and 14.9 dB for a merged scan. Without the name, a difference in drawing would pass for a difference in quality. The table is in [shared/README.md](../shared/README.md#drawing-settings).
+- **`with_drawing("antialiased")` also writes the mark that Brush and splat-transform use.** Without it the converter draws our antialiased splats by the wrong rule, and an `.spz` loses the setting.
+- **gsplat is a pinned commit of its main branch, built with CUDA 13.0.** It does not build with CUDA 12.6, which has no `cuda::ceil_div`. We leave out its parts for 2D splats and ray tracing and build only six numbers of values per splat. That takes about 5 minutes instead of more than 25. The renderer fills its values up to one of these numbers.
+- **The converter draws opacity above 1 as a solid core, the web viewer draws it as 1.** So a merged file looks thinner in the browser than in the converter. A model that writes such opacities has to look at its result with `web-viewer`.
+- **Licences of what we added, all only installed on Modal:** `gsplat` Apache-2.0, `ninja` Apache-2.0, `nvtx` Apache-2.0 with the LLVM exception, `jaxtyping`, `rich`, `setuptools` and `wheel` MIT, the base image `nvidia/cuda` under the NVIDIA Deep Learning Container License. Only for the check: `three` MIT, `@sparkjsdev/radix` MIT, `playwright` Apache-2.0, which downloads Chromium (BSD-3-Clause). The two scans are samples of `nianticlabs/spz`, MIT.
+
 ## 2026-12-24: evaluation
 
 - **One command, `uv run evaluate`, reads finished pictures from a Modal volume.** It knows nothing about splats or renderers, so models that make pictures without a splat can use it too. The drawing setting is a required name per method and lands in the result.

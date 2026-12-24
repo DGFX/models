@@ -26,7 +26,7 @@ The last three are for Sorcery. Most models share two networks, the splat reader
 
 | Path | What it holds |
 |---|---|
-| `shared/` | The Python package that all models share. So far it reads and writes splats and cameras, opens the test scenes, runs jobs on Modal within a cost limit, and measures the pictures of a model. [shared/README.md](shared/README.md) shows how to use it |
+| `shared/` | The Python package that all models share. So far it reads and writes splats and cameras, opens the test scenes, runs jobs on Modal within a cost limit, draws splats, and measures the pictures of a model. [shared/README.md](shared/README.md) shows how to use it |
 | `web/` | The web app, in TypeScript and React |
 | `models/model-card-template.md` | The template for a model card |
 | `data/DATASETS.md` | The datasets our models may use, with source, licence and size, and the ones they may not use. The data itself never goes into git |
@@ -67,7 +67,7 @@ Each command covers both languages. `uv` installs the Python tools the first tim
 | `pnpm typecheck` | `tsc` | `ty` |
 | `pnpm test` | Builds the web app | Checks the run log against the cost limits |
 
-`pnpm dev` starts the web app on your machine and prints its address. [shared/README.md](shared/README.md) lists the checks that compare the shared code with COLMAP, Nerfstudio and the official splat converter.
+`pnpm dev` starts the web app on your machine and prints its address. [shared/README.md](shared/README.md) lists the checks that compare the shared code with COLMAP, Nerfstudio, the official splat converter and a web viewer.
 
 ## More
 

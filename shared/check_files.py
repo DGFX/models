@@ -51,7 +51,7 @@ def example_splat(count: int) -> Splat:
         table[name] = splat.table[name]
     table["segment"] = random.normal(size=count)
     table["source_id"] = random.integers(0, 2**32, count)
-    return Splat(table, ("comment made by hand",)).with_drawing("gsplat")
+    return Splat(table, ("comment made by hand",)).with_drawing("antialiased")
 
 
 def check_round_trip(checks: Checks, folder: Path) -> None:
@@ -72,7 +72,7 @@ def check_round_trip(checks: Checks, folder: Path) -> None:
         f"off by {opacity_error:.0e}",
     )
     checks.expect(
-        theirs.notes == splat.notes and theirs.drawing == "gsplat",
+        sorted(theirs.notes) == sorted(splat.notes),
         "the converter keeps our comments, the drawing setting among them",
     )
     write_ply(folder / "again.ply", theirs)
@@ -198,8 +198,10 @@ def check_other_formats(checks: Checks, folder: Path) -> None:
                 len(copy) == len(splat)
                 and len(set(nearest)) == len(splat)
                 and position_error < 0.01
-                and opacity_error < 0.01,
-                f"{suffix} out and in again keeps all {len(copy)} splats: "
+                and opacity_error < 0.01
+                and copy.drawing == splat.drawing,
+                f"{suffix} out and in again keeps all {len(copy)} splats and "
+                f"the drawing setting {copy.drawing}: "
                 f"position off by at most {position_error:.4f} in a cloud 7 wide, "
                 f"opacity by {opacity_error:.4f}",
             )
