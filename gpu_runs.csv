@@ -112,3 +112,4 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,test app,CPU,0.0022,0.0035,dgfx-models-first-view-numbers-1224-093409: first view: try the new view on numbers and small pictures
 2026-12-24,test app,CPU,0.0059,0.0018,dgfx-models-first-view-browser-1224-093652: first view: old and new view in a real browser
 2026-12-24,test app,CPU,0.0150,0.0248,dgfx-models-first-view-browser-1224-093803: first view: old and new view in a real browser
+2026-12-24,test app,CPU,0.0184,0.0160,"dgfx-models-app-safety-1224-095138: strangers, a second person, broken and hostile files"
