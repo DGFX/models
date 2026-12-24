@@ -95,3 +95,15 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,fill and repair model,L40S,0.2307,0.2128,dgfx-models-overfit-1224-081959: one made-up pair per job
 2026-12-24,fill and repair model,CPU,0.0106,0.0037,dgfx-models-loader-test-1224-082907: 240 pairs to read them from cold containers
 2026-12-24,fill and repair model,CPU,0.0317,0.0122,dgfx-models-loader-test-1224-083027: how fast cold containers read training pairs
+2026-12-24,test app,CPU,0.0024,0.0010,dgfx-models-first-view-scans-1224-091445: first view: sheet of 49 scans
+2026-12-24,test app,CPU,0.0024,0.0001,dgfx-models-first-view-scans-1224-091514: first view: sheet of 49 scans
+2026-12-24,test app,CPU,0.0071,0.0058,dgfx-models-first-view-scans-1224-091633: first view: copy of 6 scans
+2026-12-24,test app,CPU,0.0022,0.0003,dgfx-models-first-view-numbers-1224-091926: first view: what cameras see in three scans
+2026-12-24,test app,CPU,0.0022,0.0009,dgfx-models-first-view-numbers-1224-092148: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0007,dgfx-models-first-view-numbers-1224-092244: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0011,dgfx-models-first-view-numbers-1224-092349: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0026,dgfx-models-first-view-numbers-1224-092523: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0010,dgfx-models-first-view-numbers-1224-092654: first view: numbers that tell a place from an object
+2026-12-24,test app,CPU,0.0022,0.0025,dgfx-models-first-view-numbers-1224-092838: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0026,dgfx-models-first-view-numbers-1224-093123: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0035,dgfx-models-first-view-numbers-1224-093409: first view: try the new view on numbers and small pictures

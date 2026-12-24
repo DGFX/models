@@ -1,17 +1,14 @@
 import {
-  type ArrayData,
   CameraControls,
   createRenderer,
   GpuArrays,
   loadSplats,
   SplatCollection,
   SplatRenderer,
-  Splats,
   type SplatView,
 } from "@sparkjsdev/radix";
 import {
   MathUtils,
-  Matrix4,
   PerspectiveCamera,
   Scene,
   Spherical,
@@ -19,13 +16,16 @@ import {
   type WebGPURenderer,
 } from "three/webgpu";
 import type { InputCamera } from "../api";
+import {
+  getStartView,
+  getViewFrom,
+  type StartView,
+  type Viewpoint,
+  worldFromFile,
+} from "./start-view";
 
 export type Half = "before" | "after";
-export type Viewpoint = "front" | "left" | "right" | "behind" | "above";
-
-type StartView = { position: Vector3; target: Vector3 };
-
-const worldFromFile = new Matrix4().makeRotationX(Math.PI);
+export type { Viewpoint };
 
 export class CompareScene {
   private readonly scene = new Scene();
@@ -33,6 +33,7 @@ export class CompareScene {
   private readonly controls: CameraControls;
   private readonly splatRenderer: SplatRenderer;
   private readonly views: Record<Half, SplatView>;
+  private viewOfBefore?: Promise<StartView | undefined>;
   private startView?: StartView;
   private size = { width: 2, height: 1 };
   private isRenderNeeded = true;
@@ -100,7 +101,17 @@ export class CompareScene {
       signal: AbortSignal;
     },
   ) {
-    const data = await loadSplats(url, { sh: "packed", onProgress, signal });
+    const loading = loadSplats(url, { sh: "packed", onProgress, signal });
+    if (half === "before" && !camera && !this.startView) {
+      this.viewOfBefore = loading
+        .then((data) => getStartView(data, this.camera))
+        .catch(() => undefined);
+    }
+    const data = await loading;
+    const startView =
+      this.startView ??
+      (camera ? getNamedView(camera) : await this.viewOfBefore) ??
+      getStartView(data, this.camera);
     signal.throwIfAborted();
 
     const splats = GpuArrays.fromData(this.renderer, data);
@@ -112,15 +123,8 @@ export class CompareScene {
     ]);
 
     if (!this.startView) {
-      this.startView = camera
-        ? {
-            position: new Vector3(...camera.position),
-            target: new Vector3(...camera.target),
-          }
-        : getStartView(data, this.camera);
-      this.startView.position.applyMatrix4(worldFromFile);
-      this.startView.target.applyMatrix4(worldFromFile);
-      this.setupCameraRange(this.startView);
+      this.startView = startView;
+      this.setupCameraRange(startView);
       this.lookFrom("front");
     }
     this.requestRender();
@@ -128,13 +132,8 @@ export class CompareScene {
 
   lookFrom(viewpoint: Viewpoint) {
     if (!this.startView) return;
-    const { position, target } = this.startView;
-    const orbit = new Spherical().setFromVector3(position.clone().sub(target));
-    if (viewpoint === "left") orbit.theta -= Math.PI / 2;
-    if (viewpoint === "right") orbit.theta += Math.PI / 2;
-    if (viewpoint === "behind") orbit.theta += Math.PI;
-    if (viewpoint === "above") orbit.phi = 0.15;
-    this.placeCamera(target, orbit);
+    const { target, orbits } = this.startView;
+    this.placeCamera(target, orbits[viewpoint]);
   }
 
   turn(yaw: number, pitch: number) {
@@ -184,13 +183,16 @@ export class CompareScene {
     this.requestRender();
   }
 
-  private setupCameraRange({ position, target }: StartView) {
-    const distance = position.distanceTo(target);
-    this.camera.near = distance / 100;
+  private setupCameraRange({ orbits }: StartView) {
+    const distance = orbits.front.radius;
+    const nearest = Math.min(
+      ...Object.values(orbits).map(({ radius }) => radius),
+    );
+    this.camera.near = nearest / 100;
     this.camera.far = distance * 1000;
     this.camera.updateProjectionMatrix();
     this.controls.set({
-      minDistance: distance / 50,
+      minDistance: nearest / 50,
       maxDistance: distance * 20,
     });
   }
@@ -223,39 +225,9 @@ export class CompareScene {
   }
 }
 
-function getStartView(data: ArrayData, camera: PerspectiveCamera): StartView {
-  const { bundle } = Splats.get(data);
-  const stride = Math.max(1, Math.floor(data.count / 20_000));
-  const centers = Array.from(
-    { length: Math.ceil(data.count / stride) },
-    (_, index) => Splats.loadCenter(bundle, index * stride, new Vector3()),
+function getNamedView({ position, target }: InputCamera) {
+  return getViewFrom(
+    new Vector3(...position).applyMatrix4(worldFromFile),
+    new Vector3(...target).applyMatrix4(worldFromFile),
   );
-  const columns = (["x", "y", "z"] as const).map((axis) =>
-    centers.map((center) => center[axis]).sort((a, b) => a - b),
-  );
-
-  const getPoint = (fraction: number) => {
-    const [x, y, z] = columns.map(
-      (column) => column[Math.floor((column.length - 1) * fraction)] ?? 0,
-    );
-    return new Vector3(x, y, z);
-  };
-  const middle = getPoint(0.5);
-  const isSeenFromOrigin =
-    getPoint(0.02).z > 0 && Math.hypot(middle.x, middle.y) < middle.z / 2;
-  if (isSeenFromOrigin) {
-    return { position: new Vector3(), target: new Vector3(0, 0, middle.z) };
-  }
-
-  const low = getPoint(0.05);
-  const high = getPoint(0.95);
-  const target = low.clone().add(high).divideScalar(2);
-  const halfBox = high.clone().sub(low).divideScalar(2);
-  const slope = Math.tan(MathUtils.degToRad(camera.fov / 2));
-  const distance =
-    halfBox.z + Math.max(halfBox.y, halfBox.x / camera.aspect) / slope;
-  return {
-    position: target.clone().add(new Vector3(0, 0, -distance)),
-    target,
-  };
 }
