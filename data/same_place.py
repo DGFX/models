@@ -8,6 +8,7 @@ from collections.abc import Mapping, Sequence
 from concurrent.futures import Executor, ThreadPoolExecutor
 from dataclasses import dataclass
 from itertools import chain
+from operator import attrgetter
 from pathlib import Path
 
 # The photos are already spread over the threads, so NumPy must not add its own.
@@ -24,6 +25,7 @@ from shared.modal_jobs import Job, paid, run_job
 
 WORDS = 64
 LOOKALIKES = 50
+points_of = attrgetter("points")
 CORES = 8
 
 app = modal.App(image=image)
@@ -193,43 +195,53 @@ def find_pairs(
     cv2.setNumThreads(1)
     started = time.monotonic()
     folder = SCENES / source
-    chosen = {
-        scene: spread((folder / scene / "images").rglob("*.jpg"), photos_per_scene)
-        for scene in scenes
-        if is_finished(folder / scene)
-    }
     # More threads than cores, because they also wait for the volume. Each one needs up
     # to 250 MB for a photo of 1024 px.
-    with ThreadPoolExecutor(2 * CORES) as threads:
+    with ThreadPoolExecutor(4 * CORES) as threads:
         reading = {
-            scene: [threads.submit(read_photo, path) for path in paths]
-            for scene, paths in chosen.items()
+            scene: threads.map(
+                read_photo,
+                spread((folder / scene / "images").rglob("*.jpg"), photos_per_scene),
+            )
+            for scene in scenes
+            if is_finished(folder / scene)
         }
         photos = {
-            scene: [photo for result in results if (photo := result.result())]
-            for scene, results in reading.items()
+            scene: usable
+            for scene, found in reading.items()
+            if (usable := list(filter(None, found)))
         }
     read = time.monotonic()
     words = choose_words([photo for scene in photos for photo in photos[scene]])
     summaries = {
         scene: np.stack([summarise(photo, words) for photo in photos[scene]])
         for scene in photos
-        if photos[scene]
     }
 
-    def match_scenes(pair: tuple[str, str], photo_pairs: int) -> list[PhotoMatch]:
-        """Matches the pairs of photos that look most alike, best match first."""
+    def match_scenes(
+        pair: tuple[str, str], photo_pairs: int, tries: int
+    ) -> list[PhotoMatch]:
+        """Matches the pairs of photos that look most alike, best match first.
+
+        Each photo is tried with the `tries` photos that look most like it.
+        """
         first, second = pair
         likeness = summaries[first] @ summaries[second].T
         most_alike = np.argsort(-likeness.max(1))[:photo_pairs]
         matches = [
-            match_photos(photos[first][i], photos[second][likeness[i].argmax()])
+            max(
+                (
+                    match_photos(photos[first][i], photos[second][j])
+                    for j in np.argsort(-likeness[i])[:tries]
+                ),
+                key=points_of,
+            )
             for i in most_alike
         ]
-        return sorted(matches, key=lambda match: match.points, reverse=True)
+        return sorted(matches, key=points_of, reverse=True)
 
     def look_closer(pair: tuple[str, str]) -> ScenePair:
-        matches = match_scenes(pair, photos_per_scene)
+        matches = match_scenes(pair, photos_per_scene, tries=3)
         return ScenePair(
             *pair,
             points=matches[0].points,
@@ -240,7 +252,8 @@ def find_pairs(
 
     with ThreadPoolExecutor(CORES) as threads:
         pairs = choose_pairs(summaries, threads)
-        points = list(threads.map(lambda pair: match_scenes(pair, 4)[0].points, pairs))
+        quick = threads.map(lambda pair: match_scenes(pair, 4, tries=1)[0], pairs)
+        points = [match.points for match in quick]
         best = sorted(zip(points, pairs, strict=True), reverse=True)[:shown]
         found = list(threads.map(look_closer, [pair for _, pair in best]))
 
@@ -288,7 +301,7 @@ def main() -> None:
         expected_minutes=5,
         max_minutes=20,
         cores=CORES,
-        memory_gib=8,
+        memory_gib=12,
     )
     scenes = list_folders(options.source)
     request = options.source, scenes, options.photos_per_scene, options.shown

@@ -88,3 +88,4 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0011,0.0000,dgfx-models-draw-overlay-1224-082229: draws 1 pictures of the scenes of splatpipe
 2026-12-24,training scenes,CPU,0.0009,0.0001,dgfx-models-scene-list-1224-082431: brings the list of scenes up to date
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-082540: draws 1 pictures of the scenes of blendedmvs
+2026-12-24,training scenes,CPU,0.0040,0.0009,dgfx-models-same-place-dolls-1224-082759: trial of the search on four scenes of BlendedMVS
