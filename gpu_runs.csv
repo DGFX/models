@@ -41,7 +41,7 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0112,0.0000,dgfx-models-copy-wanderland-1224-074419: copy 5 of the 281 wanted scenes
 2026-12-24,training scenes,CPU,0.0461,0.0397,dgfx-models-copy-megalith-1224-074438: copy 3000 of the 3000 wanted scenes
 2026-12-24,training scenes,CPU,0.0003,0.0000,dgfx-models-list-wanderland-1224-075901: list the scenes of Wanderland
-2026-12-24,training scenes,CPU,0.5659,,dgfx-models-copy-wanderland-1224-075933: copy 281 of the 281 wanted scenes
+2026-12-24,training scenes,CPU,0.5659,0.4594,dgfx-models-copy-wanderland-1224-075933: copy 281 of the 281 wanted scenes
 2026-12-24,training scenes,CPU,0.0058,0.0013,dgfx-models-list-megalith-1224-080039: choose the photos of Megalith
 2026-12-24,training scenes,CPU,0.0661,0.0005,dgfx-models-copy-megalith-1224-080130: copy 3000 of the 3000 wanted scenes
 2026-12-24,training scenes,CPU,0.0058,0.0016,dgfx-models-list-megalith-1224-080330: choose the photos of Megalith
