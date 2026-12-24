@@ -28,7 +28,9 @@ The last three are for Sorcery. Most models share two networks, the splat reader
 |---|---|
 | `shared/` | The Python package that all models share. So far it reads and writes splats and cameras, opens the test scenes, runs jobs on Modal within a cost limit, draws splats, and measures the pictures of a model. [shared/README.md](shared/README.md) shows how to use it |
 | `web/` | The web app, in TypeScript and React |
+| `models/<model>/` | One folder per model: `train.py`, `infer.py`, `evaluate.py` and `README.md`, which is the model card. The first one is [fill and repair](models/fill_and_repair/README.md), still without `evaluate.py` |
 | `models/model-card-template.md` | The template for a model card |
+| `research/<model>.md` | The research notes for that model, and pictures in a folder of the same name. So far [fill and repair](research/fill_and_repair.md) |
 | `data/DATASETS.md` | The datasets our models may use, with source, licence and size, and the ones they may not use. The data itself never goes into git |
 | `data/test-scenes.json` | The 15 test scenes that all models are measured on: source, licence, photos and checksums. The scenes are on a Modal volume and are never used for training |
 | `gpu_runs.csv` | The run log: the expected and the actual cost of every run on Modal |
@@ -36,14 +38,7 @@ The last three are for Sorcery. Most models share two networks, the splat reader
 | `scripts/` | The command that sets up the tools of our own agents |
 | `4danyone/` | A test page on Modal for 4DAnyone, a public model from another team. It turns a video of one person into videos from more sides. It is not trained by us, and parts of it may not be used commercially. [4danyone/README.md](4danyone/README.md) shows how to run it |
 
-These do not exist yet. Each one is added together with its first real file.
-
-| Path | What it will hold |
-|---|---|
-| `models/<model>/` | One folder per model: `train.py`, `infer.py`, `evaluate.py` and `README.md`, which is the model card |
-| `research/<model>.md` | The research notes for that model |
-
-`<model>` is the same name in both places, in lower case with underscores, for example `image_to_splat`.
+`<model>` is the same name in both places, in lower case with underscores, for example `fill_and_repair`.
 
 ## Run the checks
 
@@ -64,7 +59,7 @@ Each command covers both languages. `uv` installs the Python tools the first tim
 | `pnpm typecheck` | `tsc` | `ty` |
 | `pnpm test` | Builds the web app | Checks the run log against the cost limits |
 
-`pnpm dev` starts the web app on your machine and prints its address. [shared/README.md](shared/README.md) lists the checks that compare the shared code with COLMAP, Nerfstudio, the official splat converter and a web viewer.
+`pnpm dev` starts the web app on your machine and prints its address. [shared/README.md](shared/README.md) lists the checks that compare the shared code with COLMAP, Nerfstudio, the official splat converter and a web viewer. Each model card lists the checks of its model.
 
 ## More
 
