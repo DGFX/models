@@ -1,0 +1,30 @@
+# Copies from private repos and outside skills
+/.agent/
+/.agents/
+/.claude/
+/.cursor/
+/.gemini/
+/.opencode/
+/docs/harness/
+/skills/
+
+# Installed packages and build output
+.ruff_cache/
+.venv/
+__pycache__/
+dist/
+node_modules/
+
+# Keys, datasets, weights and splats
+.env*
+/data/*
+!/data/DATASETS.md
+*.ckpt
+*.npz
+*.onnx
+*.ply
+*.pt
+*.pth
+*.safetensors
+*.splat
+*.spz
