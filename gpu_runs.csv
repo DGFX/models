@@ -49,24 +49,24 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,T4,0.0857,0.0622,dgfx-models-check-renderer-1224-082947: the checks of the renderer
 2026-12-24,shared base,CPU,0.0119,0.0008,"dgfx-models-check-clone-1224-083703: a stranger clones, installs and checks the repo"
 2026-12-24,test app,T4 and CPU,0.10,0.084,Probe: splat-transform finds no Vulkan device on a T4 and is too slow on software Vulkan
-2026-12-24,test app,CPU,0.70,,Build and prove the test app: sample scene and test runs of the compressor job
-2026-12-24,test app,CPU,0.0064,0.0011,dgfx-models-web-scan-pictures-1224-072102: pictures of two scans from their photo positions
-2026-12-24,test app,CPU,0.0064,0.0009,dgfx-models-web-scan-pictures-1224-072329: pictures of two scans from their photo positions
-2026-12-24,test app,CPU,0.0064,0.0010,dgfx-models-web-scan-pictures-1224-072522: pictures of two scans from their photo positions
-2026-12-24,test app,CPU,0.0064,0.0011,dgfx-models-web-scan-pictures-1224-072653: pictures of two scans from their photo positions
-2026-12-24,test app,CPU,0.0063,0.0006,dgfx-models-web-scan-tools-1224-073954: times and checks of the splat tools on two real scans
-2026-12-24,test app,CPU,0.0226,0.0000,dgfx-models-web-scan-tools-1224-075715: times and checks of the splat tools on two real scans
-2026-12-24,test app,CPU,0.0226,,dgfx-models-web-scan-tools-1224-075942: times and checks of the splat tools on two real scans
-2026-12-24,test app,CPU,0.0040,0.0059,dgfx-models-web-scan-tools-1224-081016: times and checks of the splat tools on two real scans
-2026-12-24,test app,CPU,0.0191,0.0066,"dgfx-models-web-scan-results-1224-082039: results of the sample runs against their inputs, in numbers and pictures"
+2026-12-24,test app,CPU,0.70,0.5027,Build and prove the test app: sample scene and test runs of the compressor job
+2026-12-24,test app,CPU,0.0064,0.0027,dgfx-models-web-scan-pictures-1224-072102: pictures of two scans from their photo positions
+2026-12-24,test app,CPU,0.0064,0.0011,dgfx-models-web-scan-pictures-1224-072329: pictures of two scans from their photo positions
+2026-12-24,test app,CPU,0.0064,0.0014,dgfx-models-web-scan-pictures-1224-072522: pictures of two scans from their photo positions
+2026-12-24,test app,CPU,0.0064,0.0016,dgfx-models-web-scan-pictures-1224-072653: pictures of two scans from their photo positions
+2026-12-24,test app,CPU,0.0063,0.0008,dgfx-models-web-scan-tools-1224-073954: times and checks of the splat tools on two real scans
+2026-12-24,test app,CPU,0.0226,0.0001,dgfx-models-web-scan-tools-1224-075715: times and checks of the splat tools on two real scans
+2026-12-24,test app,CPU,0.0226,0.0436,dgfx-models-web-scan-tools-1224-075942: times and checks of the splat tools on two real scans
+2026-12-24,test app,CPU,0.0040,0.0060,dgfx-models-web-scan-tools-1224-081016: times and checks of the splat tools on two real scans
+2026-12-24,test app,CPU,0.0191,0.0099,"dgfx-models-web-scan-results-1224-082039: results of the sample runs against their inputs, in numbers and pictures"
 2026-12-24,test app,CPU,0.0024,0.0006,dgfx-models-web-scan-tools-1224-082355: times and checks of the splat tools on two real scans
 2026-12-24,test app,CPU,0.0020,0.0002,dgfx-models-web-scan-tools-1224-082532: times and checks of the splat tools on two real scans
-2026-12-24,test app,CPU,0.0020,0.0001,dgfx-models-web-scan-tools-1224-082608: times and checks of the splat tools on two real scans
+2026-12-24,test app,CPU,0.0020,0.0002,dgfx-models-web-scan-tools-1224-082608: times and checks of the splat tools on two real scans
 2026-12-24,test app,CPU,0.0064,0.0023,"dgfx-models-web-scan-results-1224-083312: results of the sample runs against their inputs, in numbers and pictures"
-2026-12-24,test app,CPU,0.0093,0.0059,"dgfx-models-app-safety-1224-085224: strangers, a second person, broken and hostile files"
-2026-12-24,test app,CPU,0.0774,0.0438,dgfx-models-app-in-a-browser-1224-085224: both scans from all sides and one full run in a real browser
-2026-12-24,test app,CPU,0.0190,0.0213,dgfx-models-app-big-file-1224-090037: a whole scan of 464 MB as the file of a person
-2026-12-24,test app,CPU,0.0221,0.0220,dgfx-models-app-first-view-1224-090037: first view of the park scan and the automatic view of a whole scan
+2026-12-24,test app,CPU,0.0093,0.0062,"dgfx-models-app-safety-1224-085224: strangers, a second person, broken and hostile files"
+2026-12-24,test app,CPU,0.0774,0.0547,dgfx-models-app-in-a-browser-1224-085224: both scans from all sides and one full run in a real browser
+2026-12-24,test app,CPU,0.0190,0.0388,dgfx-models-app-big-file-1224-090037: a whole scan of 464 MB as the file of a person
+2026-12-24,test app,CPU,0.0221,0.0222,dgfx-models-app-first-view-1224-090037: first view of the park scan and the automatic view of a whole scan
 2026-12-24,fill and repair model,CPU,0.2300,0.0277,"dgfx-models-fill-and-repair: three runs before run_job existed: one photo of every BlendedMVS place, the published weights, a first try at the made-up examples"
 2026-12-24,fill and repair model,CPU,0.0079,0.0051,dgfx-models-examples-1224-072736: ten made-up pairs per job
 2026-12-24,fill and repair model,CPU,0.0037,0.0011,dgfx-models-look-at-examples-1224-072932: sheets of the made-up pairs
@@ -95,21 +95,22 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,fill and repair model,L40S,0.2307,0.2128,dgfx-models-overfit-1224-081959: one made-up pair per job
 2026-12-24,fill and repair model,CPU,0.0106,0.0037,dgfx-models-loader-test-1224-082907: 240 pairs to read them from cold containers
 2026-12-24,fill and repair model,CPU,0.0317,0.0122,dgfx-models-loader-test-1224-083027: how fast cold containers read training pairs
-2026-12-24,test app,CPU,0.0184,0.0191,dgfx-models-app-side-views-1224-091116: all camera buttons for four first views of the park scan
-2026-12-24,test app,CPU,0.0148,0.0162,"dgfx-models-fix-check-1224-090617: last faults of the test app in a real browser, before and after"
-2026-12-24,test app,CPU,0.0084,0.0053,"dgfx-models-fix-requests-1224-091112: which files the page asks for while a run is going, before and after"
-2026-12-24,test app,CPU,0.0024,0.0010,dgfx-models-first-view-scans-1224-091445: first view: sheet of 49 scans
-2026-12-24,test app,CPU,0.0024,0.0001,dgfx-models-first-view-scans-1224-091514: first view: sheet of 49 scans
-2026-12-24,test app,CPU,0.0071,0.0058,dgfx-models-first-view-scans-1224-091633: first view: copy of 6 scans
-2026-12-24,test app,CPU,0.0022,0.0003,dgfx-models-first-view-numbers-1224-091926: first view: what cameras see in three scans
-2026-12-24,test app,CPU,0.0022,0.0009,dgfx-models-first-view-numbers-1224-092148: first view: try the new view on numbers and small pictures
-2026-12-24,test app,CPU,0.0022,0.0007,dgfx-models-first-view-numbers-1224-092244: first view: try the new view on numbers and small pictures
-2026-12-24,test app,CPU,0.0022,0.0011,dgfx-models-first-view-numbers-1224-092349: first view: try the new view on numbers and small pictures
-2026-12-24,test app,CPU,0.0022,0.0026,dgfx-models-first-view-numbers-1224-092523: first view: try the new view on numbers and small pictures
-2026-12-24,test app,CPU,0.0022,0.0010,dgfx-models-first-view-numbers-1224-092654: first view: numbers that tell a place from an object
-2026-12-24,test app,CPU,0.0022,0.0025,dgfx-models-first-view-numbers-1224-092838: first view: try the new view on numbers and small pictures
-2026-12-24,test app,CPU,0.0022,0.0026,dgfx-models-first-view-numbers-1224-093123: first view: try the new view on numbers and small pictures
-2026-12-24,test app,CPU,0.0022,0.0035,dgfx-models-first-view-numbers-1224-093409: first view: try the new view on numbers and small pictures
-2026-12-24,test app,CPU,0.0059,0.0018,dgfx-models-first-view-browser-1224-093652: first view: old and new view in a real browser
-2026-12-24,test app,CPU,0.0150,0.0248,dgfx-models-first-view-browser-1224-093803: first view: old and new view in a real browser
-2026-12-24,test app,CPU,0.0184,0.0160,"dgfx-models-app-safety-1224-095138: strangers, a second person, broken and hostile files"
+2026-12-24,test app,CPU,0.0184,0.0201,dgfx-models-app-side-views-1224-091116: all camera buttons for four first views of the park scan
+2026-12-24,test app,CPU,0.0148,0.0180,"dgfx-models-fix-check-1224-090617: last faults of the test app in a real browser, before and after"
+2026-12-24,test app,CPU,0.0084,0.0052,"dgfx-models-fix-requests-1224-091112: which files the page asks for while a run is going, before and after"
+2026-12-24,test app,CPU,0.0024,0.0001,dgfx-models-first-view-scans-1224-091445: first view: sheet of 49 scans
+2026-12-24,test app,CPU,0.0024,0.0003,dgfx-models-first-view-scans-1224-091514: first view: sheet of 49 scans
+2026-12-24,test app,CPU,0.0071,0.0059,dgfx-models-first-view-scans-1224-091633: first view: copy of 6 scans
+2026-12-24,test app,CPU,0.0022,0.0005,dgfx-models-first-view-numbers-1224-091926: first view: what cameras see in three scans
+2026-12-24,test app,CPU,0.0022,0.0012,dgfx-models-first-view-numbers-1224-092148: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0010,dgfx-models-first-view-numbers-1224-092244: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0012,dgfx-models-first-view-numbers-1224-092349: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0031,dgfx-models-first-view-numbers-1224-092523: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0018,dgfx-models-first-view-numbers-1224-092654: first view: numbers that tell a place from an object
+2026-12-24,test app,CPU,0.0022,0.0031,dgfx-models-first-view-numbers-1224-092838: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0033,dgfx-models-first-view-numbers-1224-093123: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0042,dgfx-models-first-view-numbers-1224-093409: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0059,0.0021,dgfx-models-first-view-browser-1224-093652: first view: old and new view in a real browser
+2026-12-24,test app,CPU,0.0150,0.0243,dgfx-models-first-view-browser-1224-093803: first view: old and new view in a real browser
+2026-12-24,test app,CPU,0.0184,0.0164,"dgfx-models-app-safety-1224-095138: strangers, a second person, broken and hostile files"
+2026-12-24,test app,CPU,0.0147,0.0078,"dgfx-models-app-safety-1224-100452: strangers, a second person, broken and hostile files, on the final version"
