@@ -1,12 +1,8 @@
 import modal
 
+from shared.camera_picker.image import with_camera_picker
+
 GSPLAT_COMMIT = "512d366b67073d77ca099ede742683c165dfc23b"
-GEOCALIB = (
-    "git+https://github.com/cvg/GeoCalib@1dedb29f94fc11b896c5f572005978aeebccd67f"
-)
-GEOCALIB_WEIGHTS = (
-    "https://github.com/cvg/GeoCalib/releases/download/v1.0/geocalib-pinhole.tar"
-)
 
 gpu_image = (
     modal.Image.from_registry("nvidia/cuda:13.0.3-devel-ubuntu24.04", add_python="3.13")
@@ -28,13 +24,4 @@ gpu_image = (
     )
     .uv_pip_install("pillow==13.0.0")
 )
-picker_image = (
-    gpu_image.uv_pip_install("scipy", "kornia", "opencv-python-headless", "pillow")
-    .run_commands(
-        f"python -m pip install --no-deps {GEOCALIB}",
-        'mkdir -p /models && python -c "import urllib.request; '
-        f"urllib.request.urlretrieve('{GEOCALIB_WEIGHTS}', '/models/geocalib-pinhole.tar')\"",
-        "sha256sum /models/geocalib-pinhole.tar",
-    )
-    .add_local_python_source("shared", "models")
-)
+picker_image = with_camera_picker(gpu_image).add_local_python_source("shared", "models")
