@@ -1,0 +1,169 @@
+import csv
+import os
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
+from decimal import Decimal
+from pathlib import Path
+
+import modal
+
+from shared.checks import Checks
+from shared.gpu_runs import LOG
+from shared.modal_jobs import Checkpoint, Job, paid, run_job
+from shared.spend import (
+    PROJECT,
+    BudgetError,
+    Reservation,
+    open_ledger,
+    reserve,
+    running_apps,
+)
+
+app = modal.App()
+image = modal.Image.debian_slim(python_version="3.13").add_local_python_source("shared")
+volume = modal.Volume.from_name(
+    f"{PROJECT}-check-jobs", create_if_missing=True, version=2
+)
+WORK = "shared base"
+RUNS = tuple(
+    f"{PROJECT}-{name}-" for name in ("check-resume", "check-containers", "check-time")
+)
+
+
+@app.function(image=image, volumes={"/progress": volume})
+@paid
+def count_through_crash(folder: str, goal: int, crash_at: int) -> tuple[int, int]:
+    checkpoint = Checkpoint(Path("/progress") / folder / "count.txt", volume)
+    start = int(checkpoint.path.read_text()) if checkpoint.path.exists() else 0
+    count = start
+    while count < goal:
+        count += 1
+        checkpoint.save(lambda path, step=count: path.write_text(str(step)))
+        if count == crash_at and start == 0:
+            os._exit(1)
+    return start, count
+
+
+@app.function(image=image)
+@paid
+def wait_and_name_container(seconds: float) -> str:
+    time.sleep(seconds)
+    return os.environ["MODAL_TASK_ID"]
+
+
+def reservation_of(usd: int) -> Reservation:
+    return Reservation(WORK, "H100", datetime.now(UTC), Decimal(4), Decimal(usd))
+
+
+def check_month_limit(checks: Checks) -> None:
+    ledger = open_ledger(f"{PROJECT}-check-ledger")
+    ledger.clear()
+    billed = {"finished": Decimal(30), "running": Decimal(2)}
+    reserve(ledger, "running", reservation_of(9), billed)
+    others_usd = reserve(ledger, "small", reservation_of(10), billed)
+    checks.expect(
+        others_usd == 39,
+        "32 USD on the bill and a run that may cost 9 and has 2 of them on the bill "
+        f"count as {others_usd} USD",
+    )
+    try:
+        reserve(ledger, "one too many", reservation_of(2), billed)
+        sentence = "NOT REFUSED"
+    except BudgetError as error:
+        sentence = str(error)
+    checks.expect("could pass 50" in sentence, sentence)
+
+    ledger.clear()
+
+    def try_to_reserve(run: str) -> bool:
+        try:
+            reserve(ledger, run, reservation_of(9), {"finished": Decimal(35)})
+        except BudgetError:
+            return False
+        return True
+
+    with ThreadPoolExecutor(2) as pool:
+        allowed = sum(pool.map(try_to_reserve, ("first", "second")))
+    checks.expect(
+        allowed <= 1,
+        "two runs of 9 USD that start at the same moment when 35 are spent: "
+        f"{allowed} of them may start",
+    )
+    ledger.clear()
+
+
+def check_run_limit(checks: Checks) -> None:
+    job = Job("too-dear", WORK, "", 60, 600, gpu="H200")
+    try:
+        run_job(job, wait_and_name_container, [(0,)])
+        sentence = "NOT REFUSED"
+    except BudgetError as error:
+        sentence = str(error)
+    checks.expect("The limit is 10 USD" in sentence, sentence)
+
+
+def check_resume(checks: Checks) -> None:
+    folder = f"{datetime.now(UTC):%m%d-%H%M%S}"
+    job = Job("check-resume", WORK, "a container that dies once", 1, 5, retries=2)
+    ((start, count),) = run_job(job, count_through_crash, [(folder, 6, 3)])
+    volume.remove_file(folder, recursive=True)
+    checks.expect(
+        (start, count) == (3, 6),
+        f"a container died after step 3, the next one went on from step {start} and "
+        f"finished step {count}",
+    )
+
+
+def check_container_limit(checks: Checks) -> None:
+    job = Job(
+        "check-containers", WORK, "six inputs on two containers", 1, 5, containers=2
+    )
+    names = run_job(job, wait_and_name_container, [(3,)] * 6)
+    checks.expect(
+        len(set(names)) <= 2,
+        f"six inputs ran on {len(set(names))} containers, 2 allowed",
+    )
+
+
+def check_time_limit(checks: Checks) -> None:
+    job = Job("check-time", WORK, "a run that never ends", 0.5, 0.5, retries=5)
+    started = time.monotonic()
+    try:
+        run_job(job, wait_and_name_container, [(3600,)])
+        ending = "NOT ENDED"
+    except ExceptionGroup as error:
+        ending = type(error.exceptions[0]).__name__
+    minutes = (time.monotonic() - started) / 60
+    checks.expect(
+        ending != "NOT ENDED" and minutes < 5,
+        f"a function that sleeps for an hour, with half a minute reserved and five "
+        f"retries allowed, was over after {minutes:.1f} minutes ({ending})",
+    )
+
+
+def logged_costs() -> dict[str, str]:
+    with LOG.open(newline="") as log:
+        return {
+            row["note"]: row["actual_usd"]
+            for row in csv.DictReader(log)
+            if row["note"].startswith(RUNS)
+        }
+
+
+def main() -> None:
+    checks = Checks()
+    check_month_limit(checks)
+    check_run_limit(checks)
+    earlier = logged_costs()
+    check_resume(checks)
+    check_container_limit(checks)
+    check_time_limit(checks)
+    costs = [usd for note, usd in logged_costs().items() if note not in earlier]
+    checks.expect(
+        len(costs) == 3 and all(costs),
+        "the three runs are in the run log with a forecast and an actual cost",
+    )
+    left = [app for app in running_apps() if app["description"].startswith(RUNS)]
+    checks.expect(not left, "none of the three apps is still there")
+    checks.finish()
