@@ -2,6 +2,24 @@
 
 Our models train on the scenes in [data/scenes.csv](../data/scenes.csv) and on nothing else. The files are on one Modal volume, `dgfx-models-training-scenes`, so nobody has to download or convert a scene again. [data/DATASETS.md](../data/DATASETS.md) says why we may use each source.
 
+## How much there is
+
+| Source | Scenes | train / val / locked | Photos | Splats | GB | USD |
+|---|---|---|---|---|---|---|
+| uCO3D | 1,300 | 1,070 / 130 / 100 | 85,602 | 1,300 | 90.0 | 0.57 |
+| Wanderland | 271 | 150 / 101 / 20 | 49,820 | 270 | 160.3 | 1.10 |
+| BlendedMVS | 109 | 92 / 11 / 6 | 17,654 | 0 | 19.0 | 0.36 |
+| SplatPipe | 25 | 18 / 3 / 4 | 7,334 | 19 | 2.5 | 0.07 |
+| TartanAir V2 | 44 | 36 / 4 / 4 | 8,548 | 0 | 4.0 | 0.06 |
+| NVIDIA PPISP | 8 | 6 / 2 / 0 | 2,585 | 0 | 1.1 | 0.01 |
+| Megalith | 3,000 | 2,800 / 100 / 100 | 3,000 | 0 | 1.0 | 0.21 |
+| Work for several sources | | | | | | 0.39 |
+| **Together** | **4,757** | **4,172 / 351 / 234** | **174,543** | **1,589** | **278** | **2.78** |
+
+"Splats" counts the scenes that come with a finished splat. GB is the size on the volume. USD is what Modal billed for the copy, the trials and the checks.
+
+1,385 scenes show an object, 154 a street, 110 a room, 69 nature and 39 a building. The other 3,000 are single photos.
+
 ## Files of a scene
 
 Every scene has one folder on the volume, `<source>/<scene>/`. A part that the source does not have is left out.
@@ -15,7 +33,7 @@ Every scene has one folder on the volume, `<source>/<scene>/`. A part that the s
 | `sparse/0/` | The cameras of these photos as a binary COLMAP model: pinhole, x right, y down, z forward, world to camera. `points3D.bin` is empty |
 | `sparse/all/` | The cameras of the whole recording, when the source has more of them than we have photos. They have the size of the photos or the video at the source |
 | `points.ply` | The 3D points of the source: `x`, `y`, `z` as float and `red`, `green`, `blue` as uchar |
-| `splat.ply` | The finished splat of the source with every value at full precision. Splats of objects have one more property, `object`: 1 for the object, 0 for the background |
+| `splat.ply` | The finished splat of the source with every value at full precision. Splats of objects have one more property, `object`: 1 for the object, 0 for the background. In 190 of the uCO3D objects the source does not mark them, and then `notes` says so |
 
 `<photo>` is the full file name, so the mask of `images/kf_000001.jpg` is `masks/kf_000001.jpg.png`. This is the rule of COLMAP. Photos, cameras, points and splat share one world.
 
@@ -33,7 +51,7 @@ Every scene has one folder on the volume, `<source>/<scene>/`. A part that the s
 | `roles` | `train`, `val` or `unknown` for each photo: what the source used it for when it made the splat |
 | `captions`, `scores` | What the source says about the scene and about the quality of its splat |
 | `counts` | The number of photos, masks, depth maps, splats and points, and the size in bytes |
-| `camera_check` | The errors we measured, see below |
+| `camera_check` | For each part of the scene whether it fits the photos, with the error we measured, and the photos to leave out, see below |
 
 ## Splits
 
@@ -49,14 +67,59 @@ The split belongs to the place. Two scenes of the same place have the same value
 
 ## How we checked the cameras
 
-A wrong axis would spoil every model later. So `uv run check-scene-cameras` tests each scene that has cameras:
+A wrong axis would spoil every model later. So `uv run check-scene-cameras <source> --write` tests each scene that has cameras, and gives each part its own verdict:
 
-1. It takes ten photos spread over the scene and finds the same points in a photo next to each of them.
-2. It carries the points from the first photo to the second with our cameras. Where the source has depth maps, a splat or 3D points, it does the same with them. The error is the distance to the place where the second photo really shows the point. We keep the median over all pairs, in pixels of our photos.
-3. For objects it also counts how many of the opaque splats of the object land on the object mask.
-4. It repeats all of this with three mistakes made on purpose: y and z turned over, camera to world read as world to camera, and another up axis. An error counts only when it grows over the limit with each of these mistakes.
+1. It takes ten photos spread over the scene and finds the same points in a photo next to each of them. If the cameras do not fit, or too few photos match, it tries up to 40 more photos.
+2. It carries the points from the first photo to the second with our cameras. It does the same with the depth maps, the splat and the 3D points. The error is the distance to the place where the second photo really shows the point: the median over all pairs, in pixels of our photos.
+3. For objects it counts how many of the opaque splats of the object land on the object mask.
+4. It compares the stored up direction with the mean up direction of the photos.
+5. It repeats the steps with mistakes made on purpose: y and z turned over, camera to world read as world to camera, and another up axis for the splat and the 3D points. A part must fit clearly better without the mistake.
 
-`ok` means that every error is at most 10 px and at least 80 % of the object splats are on the mask. `cannot decide` means that fewer than four pairs of photos show the same thing, or that a mistake made on purpose was not noticed. The numbers are in `camera_check` of each scene file.
+| Verdict | What it means |
+|---|---|
+| `yes` | The error is at most 10 px. For the mask, at least 80 % of the object splats are on it. For up, the angle is at most 45 degrees |
+| `no` | The error is over the limit, or the part fits clearly better with a mistake. For up, the angle is over 75 degrees |
+| `unknown` | It could not be judged, and `reason` says why. Mostly fewer than four pairs of photos show the part, or the camera was not held level, so the photos do not say where up is |
+
+`data/scenes.csv` repeats the verdicts in the columns that end in `_fit`. An empty column means that the scene has no such part. The check of the list refuses a scene whose cameras do not fit or were not checked.
+
+This is what it found, as numbers of scenes with `yes` / `no` / `unknown`. Each sheet shows splats, 3D points or depth drawn into the photos.
+
+| Source | Cameras | Depth | Splat | 3D points | Mask | Up | Error of the cameras | Sheet |
+|---|---|---|---|---|---|---|---|---|
+| uCO3D | 588 / 0 / 712 |  | 513 / 33 / 754 |  | 488 / 6 / 105 | 140 / 0 / 1,025 | 0.5 px, at most 2.8 | [uco3d.jpg](training-scenes/uco3d.jpg) |
+| Wanderland | 269 / 0 / 2 |  | 216 / 51 / 3 | 241 / 28 / 2 |  | 263 / 0 / 8 | 2.3 px, at most 6.3 | [wanderland.jpg](training-scenes/wanderland.jpg) |
+| BlendedMVS | 109 / 0 / 0 | 109 / 0 / 0 |  |  |  |  | 0.2 px, at most 4.8 | [blendedmvs.jpg](training-scenes/blendedmvs.jpg) |
+| SplatPipe | 25 / 0 / 0 | 11 / 0 / 0 | 19 / 0 / 0 | 21 / 4 / 0 |  | 8 / 0 / 5 | 0.8 px, at most 2.9 | [splatpipe.jpg](training-scenes/splatpipe.jpg) |
+| TartanAir V2 | 44 / 0 / 0 | 44 / 0 / 0 |  |  |  | 44 / 0 / 0 | 0.3 px, at most 0.4 | [tartanair.jpg](training-scenes/tartanair.jpg) |
+| NVIDIA PPISP | 8 / 0 / 0 |  |  | 8 / 0 / 0 |  |  | 0.3 px, at most 0.4 | [ppisp.jpg](training-scenes/ppisp.jpg) |
+
+- **`no` for a splat or for 3D points does not always mean that the part is wrong.** The check reads the depth from the centres of the splats. Through a near or plain surface with few centres it sees what lies behind. All 33 uCO3D splats with `no` belong to objects that the source rates as good, with a PSNR above 30. Of the 51 in Wanderland we looked at eight, and everything lay on the right things. The other parts with `no`: the 3D points of four SplatPipe captures are 11 to 30 px off, because they are first guesses of the phone. In 6 uCO3D objects the masks are right, but the source marks the wrong splats as `object`.
+- `unknown` for cameras: 701 uCO3D objects have no photos to compare. In 11 more of them too few photos match, because they are plain things on a plain floor. Their masks prove the cameras: the rays through the middle of the masks of all photos meet in one point, 1 to 7 px off. In two Wanderland scenes too few photos match as well, but in one the splat fits the photos and in the other the 3D points do.
+- `wrong_photos` in `camera_check` names photos whose camera disagrees with all photos around it. Leave them out of training. There are 9 in 7 scenes. The check sees only 10 to 50 photos of a scene, so there can be more.
+- `photos_up` says where up is in the photos and how level the camera was held, also for scenes that store no up direction.
+- Single photos have no cameras to check.
+
+## What we left out
+
+| Source | Left out | Why |
+|---|---|---|
+| uCO3D | 4,398 of 90,000 photos, from 217 of 600 objects | The source hides something in them under a painted patch, or they are next to such a photo. By eye, about 69 of these objects are false alarms: lids, mugs, eggs, lamps mirrored in a table. They cost about 1,660 good photos. Pictures of everything we left out are in `left_out/uco3d/` on the volume |
+| uCO3D | The photos of 700 of the 1,300 objects | Splats and cameras are enough there. This is how the choice was made, not a fault |
+| Wanderland | 42 scenes of `v2` | They have only fisheye photos |
+| Wanderland | 12 scenes of `v1` | The source tags them `pose_scale` or `bad_mask` |
+| Wanderland | 10 scenes of `v1` | In eight the photos are 10 to 49 px off against each other. In two the photos share too little to prove the cameras |
+| Wanderland | The photos of the right camera in 14 scenes | In 11 of them they still miss their cameras after our correction. In 3 the source names no right photo in its lists |
+| BlendedMVS | 3 of 113 places | They have only 14 to 16 photos |
+| BlendedMVS | One doll, and 12 photos of two other places | They show pieces of two views on top of each other. In one place a camera is wrong at the source, in the doll and the other place the texture of the 3D model is |
+| SplatPipe | 5 of 32 captures | They have no cameras |
+| SplatPipe | 2 captures | One is a recording of a screen, the other has broken colours |
+| SplatPipe | 6,759 photos of the captures we took | The source has no camera for them |
+| SplatPipe | 22,079 photos in 11 captures | We take at most 400 of one capture, evenly spread. The cameras of the others are in `sparse/all` |
+| TartanAir | 42 of 74 worlds and all other paths | We wanted 12 indoor worlds with two paths and 20 other worlds with one. Paths in which half of the photos or more are almost black were not chosen |
+| Megalith | 468 photos that we passed over | 224 are gone, and 244 are another file than the list says |
+
+From NVIDIA PPISP nothing is missing.
 
 ## Copy a source again
 
