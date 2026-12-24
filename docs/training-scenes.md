@@ -29,7 +29,7 @@ Every scene has one folder on the volume, `<source>/<scene>/`. A part that the s
 | `up` | The up direction of the world as three numbers, or `null` when it is not known |
 | `defects` | The defects that the source itself names |
 | `notes` | What we found ourselves, for example that a splat is cropped |
-| `mask_white` | `object`: white is the object. `keep`: white is safe to use, black hides people and other things that moved |
+| `mask_white` | `object`: white is the object. `keep`: white is safe to use, black hides something that does not belong to the place. That can be a whole person, or only a head or a number plate that the source painted over. `notes` says so |
 | `roles` | `train`, `val` or `unknown` for each photo: what the source used it for when it made the splat |
 | `captions`, `scores` | What the source says about the scene and about the quality of its splat |
 | `counts` | The number of photos, masks, depth maps, splats and points, and the size in bytes |
