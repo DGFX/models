@@ -336,7 +336,7 @@ class Fit:
             shown["scales"],
             shown["opacities"],
             torch.cat([shown[name] for name in ("sh0", "shN") if name in shown], dim=1),
-            **seen_by(camera, shown["means"]),
+            **seen_by([camera], shown["means"]),
             sh_degree=degree,
             packed=False,
         )
