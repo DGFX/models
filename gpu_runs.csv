@@ -1,1 +1,7 @@
 started,work,gpu,estimate_usd,actual_usd,note
+2026-12-24,shared base,CPU,0.0190,,dgfx-models-check-files-and-cameras-1224-060706: the checks of the file and camera code
+2026-12-24,shared base,CPU,0.0026,,dgfx-models-check-resume-1224-060913: a container that dies once
+2026-12-24,shared base,CPU,0.0026,0.0000,dgfx-models-check-resume-1224-061049: a container that dies once
+2026-12-24,shared base,CPU,0.0190,0.0004,dgfx-models-check-files-and-cameras-1224-061051: the checks of the file and camera code
+2026-12-24,shared base,CPU,0.0053,0.0008,"dgfx-models-check-containers-1224-061115: six inputs, two containers"
+2026-12-24,shared base,CPU,0.0013,0.0022,dgfx-models-check-time-limit-1224-061140: a run that never ends

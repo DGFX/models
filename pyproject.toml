@@ -11,6 +11,9 @@ dependencies = [
 gpu-runs = "shared.gpu_runs:main"
 check-files = "shared.check_files:main"
 check-cameras = "shared.check_cameras:main"
+check-on-modal = "shared.check_on_modal:main"
+check-jobs = "shared.check_jobs:main"
+modal-spend = "shared.spend:main"
 
 [dependency-groups]
 dev = [
@@ -28,3 +31,6 @@ module-root = ""
 
 [tool.ruff.lint]
 extend-select = ["ANN"]
+
+[tool.ty.analysis]
+allowed-unresolved-imports = ["pycolmap.**"]
