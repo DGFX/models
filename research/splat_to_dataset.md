@@ -1,13 +1,15 @@
 # Splat to dataset
 
 One finished 3DGS file in. Cameras, images, depth, normals and masks out, in COLMAP and Nerfstudio layout.
-Status: final, 2026-12-24.
+Status: design of 2026-12-24. The camera picker and the data set folder of sections 5.1 and 5.2 are built and measured, without the network of section 5.3. How to call the picker: [docs/camera-picker.md](../docs/camera-picker.md). The folder and the proofs: [models/splat_to_dataset](../models/splat_to_dataset/README.md).
 
-How to read the claims: numbers with a link were read in the source. Lines marked "our inference" or "our estimate" were not.
+How to read the claims: numbers with a link were read in that source on 2026-12-24. "(measured)" marks what we ran ourselves on 2026-12-24. "(inferred)" marks our own conclusion or estimate. Do not compare numbers from two different papers.
+
+The note `splat-encoder.md`, which this one mentions, comes into this folder with its model.
 
 ## 1. Decision
 
-- **Build on:** a camera picker that needs no training, made of gsplat (Apache-2.0), the direction coverage of COVER (code MIT), counted per surface cell instead of per splat, splat-transform (MIT) for cleaning and free space, and GeoCalib for the up direction (code Apache-2.0, weights CC BY 4.0: commercial use is fine, with credit). The joint camera layout follows the Camera Splatting paper, in our own code.
+- **Build on:** a camera picker that needs no training, made of gsplat (Apache-2.0), the direction coverage of COVER (code MIT), counted per surface cell instead of per splat, one voxel grid of our own for cleaning and free space, and GeoCalib as the judge of the up direction (code Apache-2.0, weights CC BY 4.0: commercial use is fine, with credit). Refining all cameras together is the idea of the Camera Splatting paper. We do it by exchanging whole cameras, in our own code.
 - **Train ourselves:** one small point network (LitePT-S, 12.7M weights, MIT code, random start). It reads a finished splat and predicts, for each splat, how much it was photographed, from which directions and from how far. The idea comes from Splat2View (10 Dec 2026), which has no public code.
 - **Why:** the best cameras stand close to where the photographer stood. The file does not say where that was. Simple rules rank views badly (rank correlation with the true view quality 0.19 to 0.33), a network does it much better (0.55). Nobody has yet measured whether this also gives a better retrained splat, so we ship the untrained picker first and add the network only if it wins on real photos.
 
@@ -111,29 +113,39 @@ Result: nobody publishes the full chain "finished splat, chosen cameras, renders
 **Input:** one `.ply` (other splat formats go through splat-transform first). Nothing else.
 
 **Output:** one folder.
-- `images/` PNG, `depths/` (median depth, 16-bit), `depths_expected/`, `normals/`, `masks/` (black and white), `trust/` (two soft maps: support, error).
-- `sparse/0/` with `cameras`, `images`, `points3D` for COLMAP. The points come from the rendered depth, only where trust is high.
+- `images/` PNG, `depths/` (median depth, 16 bits, 0 where it is not safe), `depths_expected/` (mean depth), `normals/`, `masks/` (white where something solid is).
+- `sparse/0/` with `cameras`, `images`, `points3D` for COLMAP, and `points.ply`. The points come from the depth, only where at least two photos agree within 1%.
 - `transforms.json` for Nerfstudio, with `file_path`, `depth_file_path`, `mask_path`, `ply_file_path`.
-- `report.json` with the up direction, the scale, the number of views, coverage reached and warnings such as "large areas were never photographed".
+- `report.json` with the up direction and how sure it is, the scale as unknown, the covered shares, the share of pixels with a safe depth, the warnings, and the command for Nerfstudio.
+- `trust/`, two soft maps for support and error, comes with the network of section 5.3.
 
-**Trap:** by default Nerfstudio turns and rescales the scene. We write `orientation_override: "none"` and tell users to switch off automatic pose scaling. Nerfstudio masks are only black or white, so the soft maps are extra files. A mask or depth must exist for all frames or for none.
+**Trap:** by default Nerfstudio turns, moves and rescales the scene. `orientation_override: "none"` in `transforms.json` switches off only the turning. No key in the file switches off the rest, so `report.json` holds the whole command. With plain defaults the cameras still keep their places to each other, and `dataparser_transforms.json` holds the way back (measured on 100 cameras: no place is more than 2e-7 off after the way back). Nerfstudio masks are only black or white, so the soft maps will be extra files. A mask or depth must exist for all frames or for none.
 
 ### 5.2 Steps at run time
 
-1. **Clean.** Drop broken values and giant splats. Remove floaters and loose clusters with splat-transform (`--filter-floaters`, `--filter-cluster`). Both filters need a Vulkan device. Where there is none, the same floater rule runs as our own CPU code, and loose clusters come out of the voxel grid of step 4.
-2. **Up and scale.** Render about 24 test views. GeoCalib can estimate "a single shared gravity direction for the whole rig". That gives one up vector. Real scale stays unknown and is written as unknown.
-3. **Trace network** (section 5.3). It gives support, directions and distance for each splat.
-4. **Free space.** Voxel grid (128 to 256 cells per side) of opacity, filled from a seed point. A camera needs a sphere of free space around it. We confirm this with a small panorama of depth from that point.
-5. **Candidates.** 2,000 random free positions, plus rings around isolated objects. After a first score (steps 6 and 7) we add 2,000 more close to the best ones. The network only scores cameras, it never proposes a position.
-6. **Render check** at 256 pixels: share of empty pixels, share of very near pixels, mean opacity, needle-shaped splats. Bad ones are dropped.
-7. **Choose.** Greedy: the next camera is the one with the most new pairs of surface cell and direction, multiplied by the predicted support. All cells have the same size, and only cells with a surface in them count. Single splats are not counted, because a detailed region holds more of them and would get more cameras. A camera much closer than the predicted distance counts less. This is COVER with an empty start grid and with cells in place of splats, plus occlusion, plus trust.
-8. **Refine all cameras together** for about 1,000 iterations, as in Camera Splatting. We use its base target, which treats every surface the same. We leave out its extra weight for shiny surfaces, so no region gets more cameras than another. The paper shows the price: 26.49 instead of 27.22 dB. That still beats one by one (24.41). We add two terms: stay in free space, and a soft pull towards places with high support. The pull is not a hard wall, because views in a gap help where the splat is good.
-9. **Stop** when 50 more cameras add less than 1% new coverage. Expected: 100 to 200 views for objects, 300 to 600 for rooms and streets (published anchors: 100, 216 and 300).
-10. **Render** colour, depth, normals, masks and trust, and write the files.
+Built in `shared/camera_picker/`, step 9 in `models/splat_to_dataset/`. No step needs a photo, a real camera or the network. The limits were set on 10 objects of uCO3D and 7 places of Wanderland.
 
-**Depth in detail.** gsplat gives expected depth for ordinary splats, but median depth only for 2D splats. We build it with a depth histogram: each splat gets a one-hot depth bin (64 bins) as extra colour channels, and one render gives the weight per bin for every pixel. The bin where the sum passes 0.5 is the median, the largest bin is the dominant surface. If both disagree with the expected depth, the pixel sees two surfaces and is marked as unsafe. This needs no new GPU code (our own construction, not tested).
-**Better depth, optional:** render a second image shifted sideways and run stereo. C-Fast-FoundationStereo (14.6M weights) is "available for commercial and non-commercial use under the NVIDIA Open Model Agreement". RAFT-Stereo (MIT) is the fallback. Left and right results that do not agree are masked.
-**Normals:** blend the shortest splat axis, turned towards the camera, and compare it with the normal from the median depth. Mask where they differ by more than 30 degrees.
+1. **Clean.** Splats with broken numbers or an opacity of at most 1/255 are left out of the geometry. The pictures show the file as it is. Loose clusters come out of the grid of step 2: groups with less than 0.1% of the solid cells stand in the way, but they are no surface that must be recorded.
+2. **Free space.** One grid of 16.8 million cells over the middle 96% of the splats and a margin. 1,000 random free places start in it, all within 100 median splat sizes of a surface.
+3. **Look around.** One panorama per place, 98,304 rays with opacity, distance, colour that cannot be, and how large the splats look from there. All checks below read these panoramas. Nothing is drawn again for a single camera.
+4. **Up.** 100 directions are tried as up. Each one takes the places that show the least broken or missing parts below the horizon, and the largest flat surface below these places. That is the floor or the table, or by mistake a ceiling. So GeoCalib looks at 24 test pictures for each of the best four surfaces and says in which ones everything stands upright. Real scale stays unknown and is written as unknown.
+5. **Render check.** Good places are those where nearly as little is broken or missing below the horizon as at the best 1% of the places. A place counts when at least three good ones see it. A picture counts when it is nearly as sharp as the sharpest 1% of the same splat and at most 10% of it is broken. 64 looks are checked at every place.
+6. **More places.** Four rounds of 250 places close to the ones that passed, then rings around up to five objects that stand free on the floor. Cameras never start from rays out of the splats.
+7. **Choose.** Greedy: the next camera is the one with the most new pairs of surface cell and direction (64 directions). All cells have the same size, and only cells with a surface in them count. Single splats are not counted, because a detailed region holds more of them and would get more cameras. Something in front hides what is behind it.
+8. **Refine all cameras together and stop.** Every camera is taken out once, and the best of all looks fills the gap, for up to four rounds or until nothing changes. Without a wanted number it stops when 50 more cameras add less than 1%, or at 600.
+9. **Render** colour, depth, normals and masks, and write the files.
+
+**Where the first plan did not hold** (all measured on the scenes above):
+
+- **Random places.** Free places from the whole box are nearly all useless: most of the empty space of a splat lies behind walls, under the floor or in the sky. So they start within reach of a surface, and most places come from the rounds of step 6.
+- **Render check.** The plan was four fixed limits for single pictures: empty, near, thin, needles. Fixed limits fail, because every splat has its own sharpness: real photos of a dark table look worse than bad pictures of a street. The best of 37 signs for a place is the share of what lies below the horizon that is broken or missing. It tells real camera places from random ones with an AUROC of 0.977 in the worst of 12 scenes. The best of about 60 rules for a picture is its sharpness against the sharpest pictures of the same splat. It raises the part of the chosen pictures that real photos show too from 34% to 67% over 15 scenes. The real photos themselves reach 73%. A fitted rule with several signs was no better on scenes it had not seen.
+- **Up.** GeoCalib alone was 90 to 177 degrees off on four of four objects and could say nothing on most pictures of objects. The largest flat surface alone took the ceiling for the floor in one of seven places. Together they work.
+- **Refining by gradient.** Camera Splatting moves cameras by a gradient, which needs a smooth target. Ours counts pairs with things that hide each other, so whole cameras are exchanged instead.
+- **Lone objects.** The program cannot tell a single object without surroundings from an object in poor surroundings: both can miss much below the horizon (25% to 71% on six lone ones, 1% to 61% on ten others). For a lone object, pass all its splats as the region.
+
+**Depth in detail.** gsplat gives expected depth for ordinary splats, but median depth only for 2D splats. We build it with a depth histogram: each splat gets a one-hot depth bin (64 bins of equal ratio) as extra colour channels, and one render gives the weight per bin for every pixel. The depth where the sum passes 0.1 is the first surface, 0.5 is the median. Where the first surface, the median and the expected depth differ by more than 5%, the pixel sees more than one surface and is marked as unsafe. This needs no new GPU code. Proven on splats with known depth (measured): the median is exact on planes behind each other, behind glass and behind a thin fence, where 3% to 39% of the expected depths lie in mid-air. On a sphere and on a floor of large splats, 99% of the pixels are within 0.5% and 2.8%.
+**Better depth, not built:** render a second image shifted sideways and run stereo. C-Fast-FoundationStereo (14.6M weights) is "available for commercial and non-commercial use under the NVIDIA Open Model Agreement". RAFT-Stereo (MIT) is the fallback. Left and right results that do not agree are masked.
+**Normals:** blend the shortest splat axis, turned towards the camera, and compare it with the normal from the median depth. Black where they differ by more than 30 degrees.
 
 ### 5.3 The network
 
@@ -142,7 +154,7 @@ Result: nobody publishes the full chain "finished splat, chosen cameras, renders
 - **Output per splat (66 numbers):** support (1), direction distribution over 64 equal parts of the sphere (64), log distance to the nearest camera that saw it (1). The distance output is our own addition. It lets the score punish cameras that stand much closer than the photographer did, where the splat looks blurred.
 - **Optional second stage:** an error channel in spherical harmonics, trained on real photo errors as in the ECCV 2026 paper. Only if the first stage works.
 - **Use:** the values are rendered like colours. One pass gives a support map for any camera.
-- **Shared network:** the sister note [splat-encoder.md](splat-encoder.md) plans one network for several splat tasks (LitePT layout, 7.0M weights). Its "Seen" head has the same 66 outputs and the same labels. If it is trained first, we use that head and save the training run here. The tests in section 6 stay the same.
+- **Shared network:** the sister note `splat-encoder.md` plans one network for several splat tasks (LitePT layout, 7.0M weights). Its "Seen" head has the same 66 outputs and the same labels. If it is trained first, we use that head and save the training run here. The tests in section 6 stay the same.
 
 **Losses:** L1 on support (log scale), optimal transport on the direction sphere (as in Splat2View) plus a small L1 per bin, L1 on log distance where the splat was seen. Weights 1, 1, 0.1 and 0.3. Mean per scene first, then over the batch, so that big scenes do not win.
 
@@ -159,13 +171,15 @@ Result: nobody publishes the full chain "finished splat, chosen cameras, renders
 
 **Does the shared collection cover these labels?** Mostly. About 3,000 uCO3D splats, 162 Wanderland scenes and the room pairs (one splat from most photos, one from a narrow part of the path, both with camera lists) are enough for streets, objects and "photographed or not". Missing are front-arc and back-arc fits of 6 uCO3D objects (12 fits, about 0.6 USD, because every shipped uCO3D splat is a full circle), a second good path in 10 rooms (10 fits, about 1 USD, because the narrow path is always a part of the full one), and the held-out photos of the 10 locked Wanderland scenes.
 
-**Wanderland, six things to know.**
+**Wanderland, eight things to know.**
 - Take v1 scenes only: 293 of the 335 in the [public list](https://huggingface.co/datasets/ai4ce/wanderland/blob/main/wanderland_public_manifest.csv). The 42 v2 scenes have no normal cameras (`sparse/0`) and no straightened photos.
 - Skip the 48 scenes with the tag `nvs_split_assignment_error`. The tag is not explained in the files we read. We take it to mean that the lists of training and held-out photos are wrong. 14 scenes lack a test path. 241 v1 scenes have neither problem, and the 10 locked scenes must come from these.
 - Count only the photos in `nvs_split/train.txt`. `transforms.json` holds the fisheye cameras, the normal cameras are in `sparse/0`.
 - The splats were trained at 120 degrees field of view, the released photos have 90. Compute the labels at 120.
 - The paper adds extra generated views from Difix3D+ during training. The label then means "seen by a real photo", which is what we want. Difix3D itself is non-commercial, although the data set is declared Apache-2.0. That is a licence question to settle (section 7).
 - Photo quality is modest: the splats reach 20.37 dB on photos near the path and 17.92 dB further away. So we use them for labels and for ranking tests, not as the final quality test.
+- Up is minus y, (0, -1, 0). The mean up direction of the real cameras lies 0.5 to 4.9 degrees off it in seven places (measured).
+- The photos named `right_` in the source are wrong. They were made flat with the lens of the left camera, so they are turned by 1 to 9 degrees against their cameras. [docs/training-scenes.md](../docs/training-scenes.md) has them drawn again with their own lens.
 
 ### 5.5 How to mix objects and scenes, so that it does not learn "circle around the middle"
 
@@ -224,10 +238,10 @@ These are our estimates. Base: gsplat needs 5 min 35 s for 7,000 steps on a TITA
 
 | Baseline | Code |
 |---|---|
-| Random cameras in free space | Our picker, step 5 only |
-| Orbit or half sphere of cameras | `render_multiview` in [TRELLIS](https://github.com/microsoft/TRELLIS), MIT, no weights |
-| Farthest view sampling | A few lines, no weights |
-| Coverage from an empty grid | [nbv_gym](https://github.com/chengine/nbv_gym), MIT, no weights |
+| Random cameras in free space, with and without the render check | Runs: [baselines.py](../models/splat_to_dataset/baselines.py) |
+| Orbit or half sphere of cameras | Runs there, as `render_multiview` in [TRELLIS](https://github.com/microsoft/TRELLIS), MIT, no weights |
+| Farthest view sampling | Runs there, a few lines, no weights |
+| Coverage from an empty grid | Runs there, the score of [nbv_gym](https://github.com/chengine/nbv_gym), MIT, no weights |
 | Random cameras filtered by an image score | BRISQUE in [opencv_contrib](https://github.com/opencv/opencv_contrib), Apache-2.0, model file included |
 | Centroid rule | A few lines |
 | Our picker without the network | This is the product if the network fails |
@@ -250,7 +264,7 @@ These are our estimates. Base: gsplat needs 5 min 35 s for 7,000 steps on a TITA
 4. **Rooms are the thin spot.** Only 20 own fits, all synthetic. The test on Eyeful Tower will show if that is enough. SplatPipe has real rooms with a finished splat, but only 11.
 5. **Licence of the Wanderland splats.** The data set says Apache-2.0, but extra training views came from Difix3D+, which is for "research or evaluation purposes only". If this is a problem, we refit some scenes ourselves from the photos.
 6. **Never photographed areas stay bad.** We mask them. We do not invent content.
-7. **Up direction** can fail on single objects without a floor. Then we keep the file axes and say so.
+7. **Up direction** can fail on single objects without a floor. The picker then says how little speaks for its answer. It cannot tell by itself that a file holds a lone object (section 5.2).
 8. **Edited or compressed splats** may have lost their traces.
 
 ## 8. Sources
