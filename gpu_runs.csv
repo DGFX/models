@@ -639,3 +639,7 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-26,shared base,T4,0.0303,0.0125,dgfx-models-evaluate-1226-204352: measures 48 pictures
 2026-12-26,shared base,CPU,0.0428,0.0087,"dgfx-models-check-evaluation-1226-204952: metrics against outside truth, and a stand-in for a model on real photos"
 2026-12-26,shared base,T4,0.0303,0.0148,dgfx-models-evaluate-1226-205109: measures 48 pictures
+2026-12-26,shared base,CPU,0.0428,0.0058,"dgfx-models-check-evaluation-1226-203010: metrics against outside truth, and a stand-in for a model on real photos"
+2026-12-26,shared base,T4,0.0303,0.0240,dgfx-models-evaluate-1226-203221: measures 48 pictures
+2026-12-26,shared base,CPU,0.0428,0.0077,"dgfx-models-check-evaluation-1226-210336: metrics against outside truth, and a stand-in for a model on real photos"
+2026-12-26,shared base,T4,0.0303,0.0185,dgfx-models-evaluate-1226-210624: measures 48 pictures
