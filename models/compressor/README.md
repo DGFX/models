@@ -55,7 +55,7 @@ Four outdoor scenes with 1.8M to 2.5M splats, 8 real cameras each that no file w
 - **Difference to the baseline at 7.4 MB:** +1.9 dB on average, but -0.8 to +4.2 dB by scene. It loses on one scene of four.
 - **Against the real photos no file is better than another.** All reach 17.7 to 18.0 dB at 7.4 MB, because the input itself has only 18.4 dB.
 - **These are not the test scenes.** We chose settings on them, so none of them may ever become one. The 15 test scenes of the repo are still closed.
-- One run per row, no repeats. [Section 5.9 of the note](../../research/compressor.md#59-first-runs) has all tables, the pictures, the file formats and the price of each step.
+- One run per row. A second run of `10T6` moved ours by at most 0.07 dB. [Section 5.9 of the note](../../research/compressor.md#59-first-runs) has all tables, the pictures, the file formats and the price of each step.
 
 ## Method
 
@@ -104,7 +104,7 @@ All commands start with `uv run python -m models.compressor`, print their foreca
 |---|---|---|
 | `.scenes` | fetches the four scenes and flags their floaters | 0.014 |
 | `.block_limit` | a scene below the limit, one above it and one of 3M splats through splat-transform | 0.059 |
-| `.thin_with_tool` | splat-transform thins each scene to three sizes | 0.056 |
+| `.thin_with_tool` | writes the splats that our chain starts from, then splat-transform thins them to three sizes | 0.056, and 0.011 for the first step on 2026-12-26 |
 | `.compare outputs/compressor 1SgX --closer 1SgX` | one scene at equal bytes, and the same with one step changed at a time | 0.158 |
 | `.compare outputs/compressor 10T6 1160 1sGq` | the other three scenes | 0.214 |
 | `.compare outputs/compressor` | writes the tables again from the results in the folder, without a GPU | 0 |

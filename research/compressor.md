@@ -6,11 +6,9 @@ Status: research of 2026-12-24, first runs of 2026-12-24 and 2026-12-26. The cha
 
 How to read: names link to their source, and section 8 lists every link. Triples are PSNR / SSIM / LPIPS, PSNR in dB. M360 is Mip-NeRF 360. "Kept" is the share of splats that stays. "(measured)" marks what we ran ourselves, and [section 5.9](#59-first-runs) holds those runs. "Inference" marks our own conclusion, "estimate" our own number. The rest was read in the source.
 
-The note `splat_to_dataset.md`, which this one mentions, comes into this folder with its model.
-
 ## 1. Decision
 
-1. **Build on** the standard SOG file (v3 by default, v2 for older viewers, SPZ v4 as an option) and on our own GPU simplifier made with [gsplat] (Apache-2.0): virtual cameras from the picker of `splat_to_dataset.md`, merging in pairs by what these cameras see, and a short refinement against renders of the input splat. The first plan scored each splat as [VanishGS] does and merged the rest. Merging in pairs is better (5.9).
+1. **Build on** the standard SOG file (v3 by default, v2 for older viewers, SPZ v4 as an option) and on our own GPU simplifier made with [gsplat] (Apache-2.0): virtual cameras from the picker of [splat_to_dataset.md](splat_to_dataset.md), merging in pairs by what these cameras see, and a short refinement against renders of the input splat. The first plan scored each splat as [VanishGS] does and merged the rest. Merging in pairs is better (5.9).
 2. **Train** one small, separate network with 0.72M weights. It sits only in the encoder and corrects each merged splat. Floater flags and a fast importance score may come from the shared trunk of [splat_reader.md](splat_reader.md), but nothing depends on it. No neural decoder, no learned entropy model.
 3. **Why:** fewer splats give most of the gain, the codec gives little (86% against 14% of the removed bytes in one measured chain, [REPRODUCTION.md]). Every stronger learned codec needs photos or cameras, forbids commercial use or has no code. A standard file opens in viewers that exist today.
 
@@ -193,7 +191,7 @@ Built and measured, except for the points under "Not built".
 
 ### 5.3 Virtual cameras
 
-The picker of `splat_to_dataset.md` is not merged yet. The chain has a simple stand-in that keeps the two fixed rules below. The trace network joins after it has passed its own test.
+The chain has a simple stand-in that keeps the two fixed rules below. It does not use the picker of [splat_to_dataset.md](splat_to_dataset.md) yet. The trace network joins after it has passed its own test.
 
 | Setting | Value | Reason |
 |---|---|---|
@@ -278,7 +276,7 @@ The table is older than the first runs. Those took 2.24 USD by the run log and 1
 
 ### 5.9 First runs
 
-Measured on 2026-12-24, the last test on `1sGq` on 2026-12-26. One run per row, no repeats. The commands are in the [model card](../models/compressor/README.md#repeat-the-tables).
+Measured on 2026-12-24, the last test on `1sGq` on 2026-12-26. One run per row. Only `10T6` ran a second time, on 2026-12-26: ours moved by 0.03, 0.00 and 0.07 dB at 1M, 500k and 250k, the fast mode by 0.02, 0.02 and 0.17 dB. The commands are in the [model card](../models/compressor/README.md#repeat-the-tables).
 
 #### How we compared
 
@@ -294,6 +292,7 @@ Four outdoor scenes of [Wanderland] (Apache-2.0), all with SH 3. We chose settin
 - **Views:** 8 real cameras per scene that no file was made with, 800 x 800 px.
 - **Drawing:** the setting `web-viewer` of [shared/renderer.py](../shared/README.md) follows the web viewer and decides. `converter` is the second setting, because it draws opacity above 1 as splat-transform means it. Never put numbers of two settings next to each other.
 - **splat-transform:** our floater rule, `--decimate-adaptive` to 1M, 500k and 250k splats, then SOG v3 with 16,384 palette entries.
+- **Both sides start from the same splats:** our floater check puts back 0 of the flagged splats in each of the four scenes, so splat-transform gets exactly what our chain starts from. Run again from this start on 2026-12-26, its 500,000 thinned splats are byte for byte those of 2026-12-24, and its PSNR stays at 23.98, 22.58, 24.26 and 23.80 dB. The truth still holds all floaters, which costs splat-transform at most 0.01 dB and ours at most 0.07 dB.
 - **Fast and ours:** the chain of 5.2 with cameras of our own, without and with 500 correction steps. The normal setting is 1,000 steps, so these rows are on the careful side.
 - **Equal bytes:** each of our files has the size of the tool's file within 1.5%. One is outside: ours of `1160` at 1M is 2.1% larger.
 

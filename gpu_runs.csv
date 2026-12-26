@@ -613,3 +613,5 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-26,compressor,CPU,0.0011,0.0002,"dgfx-models-compressor-same-files-1226-200706: compares the start files and the thinned files with the earlier ones, byte for byte"
 2026-12-26,compressor,L4,0.0615,0.0593,"dgfx-models-compressor-fair-start-1226-200712: judges the public tool again from the same start as ours, 4 scenes, 1 sizes"
 2026-12-26,compressor,L4,0.0205,0.0167,"dgfx-models-compressor-fair-start-1226-201117: judges the public tool again from the same start as ours, 1 scenes, 1 sizes"
+2026-12-26,compressor,L4,0.0881,0.0570,dgfx-models-compressor-compare-1226-201700: our files against the public tool on 10T6
+2026-12-26,compressor,L4,0.0529,0.0282,dgfx-models-compressor-run-1226-201720: compresses 1SgX/3dgs.ply to 500000 splats
