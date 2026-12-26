@@ -1,3 +1,4 @@
+import re
 from argparse import ArgumentParser
 from collections.abc import Sequence
 from itertools import batched
@@ -135,10 +136,12 @@ def draw_photo_with_clouds(
     return np.vstack([write_text(tile.shape[1], folder.name), tile])
 
 
-def encode_with_credit(sheet: np.ndarray, folder: Path) -> bytes:
-    scene = read_scene(folder)
-    credit = f"Photos: {scene['credit']}, {scene['licence']}"
-    lines = [write_text(sheet.shape[1], line) for line in (credit, scene["url"])]
+def encode_with_credit(sheet: np.ndarray, *folders: Path) -> bytes:
+    lines = [
+        write_text(sheet.shape[1], line)
+        for scene in map(read_scene, folders)
+        for line in (f"Photos: {scene['credit']}, {scene['licence']}", scene["url"])
+    ]
     sheet = np.vstack([sheet, *lines])
     for quality in range(88, 20, -4):
         jpeg = encode(".jpg", sheet, [cv2.IMWRITE_JPEG_QUALITY, quality])
@@ -194,7 +197,14 @@ def draw_splats_of_scene(name: str) -> np.ndarray:
 @paid
 def draw_splats(names: Sequence[str]) -> bytes:
     sheet = stack_rows([draw_splats_of_scene(name) for name in names], columns=1)
-    return encode_with_credit(sheet[..., ::-1], SCENES / names[0])
+    made = [
+        splat.made
+        for name in names
+        for splat in open_training_scene(name, purpose_of(name)).own_splats
+    ]
+    moving_objects = re.findall(r"uco3d/[\w-]+", " ".join(made))
+    sources = [names[0], *moving_objects[:1]]
+    return encode_with_credit(sheet[..., ::-1], *(SCENES / name for name in sources))
 
 
 @app.function(volumes={str(SCENES): volume.read_only()})

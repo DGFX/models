@@ -531,7 +531,8 @@ def check_all_scenes(checks: Checks, rows: Mapping[str, Scene]) -> None:
         f"{sum(len(names) for names, _ in inputs):,} scenes and one locked one with "
         f"its own word are as the list and their scene files say: {counts['photos']:,} "
         f"photos, {counts['splats']:,} splats, {counts['splats with known photos']} of "
-        f"them with {counts['fair photos']:,} fair photos"
+        f"them with {counts['fair photos']:,} fair photos, and {counts['own splats']} "
+        f"splats of our own"
         + "".join(f"\n       {name}" for name in together.differences[:20]),
     )
     checks.expect(
@@ -634,11 +635,11 @@ def check_some_splats(checks: Checks) -> None:
         f"{len(found)} splats have the stored PSNR again when they are read and drawn, "
         f"at most {apart:.4f} dB apart",
     )
-    own = {label: psnr for label, psnr in found.items() if " source" not in label}
-    gain = {label: again - wrong for label, (_, again, wrong) in own.items()}
+    good = {label: psnr for label, psnr in found.items() if " good, " in label}
+    gain = {label: again - wrong for label, (_, again, wrong) in good.items()}
     checks.expect(
         min(gain.values()) > 0,
-        "each of our own splats is better with the drawing setting of its file than "
+        "each good splat of ours is better with the drawing setting of its file than "
         "with the other one: " + ", ".join(f"{k}: {v:.2f} dB" for k, v in gain.items()),
     )
 

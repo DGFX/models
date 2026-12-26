@@ -686,3 +686,14 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-26,training scenes,CPU,0.0009,0.0002,dgfx-models-scene-list-1226-220146: brings the list of scenes up to date
 2026-12-26,training scenes,CPU,0.0015,0.0007,dgfx-models-read-new-splats-1226-221242: reads the facts of our newest splats
 2026-12-26,training scenes,CPU,0.0009,0.0002,dgfx-models-scene-list-1226-221244: brings the list of scenes up to date
+2026-12-26,training scenes,CPU,0.0005,0.0001,dgfx-models-look-at-strips-1226-221334: puts the strips of our own splats onto pages
+2026-12-26,training scenes,CPU,0.0005,0.0001,dgfx-models-look-at-strips-1226-221334: puts the strips of our own splats onto pages
+2026-12-26,training scenes,T4,0.0137,0.0116,dgfx-models-look-at-moving-1226-221334: draws the photos that lose most to a moving object
+2026-12-26,training scenes,T4,0.0103,0.0052,dgfx-models-draw-splats-1226-221753: draws 1 pictures of the scenes of ppisp
+2026-12-26,training scenes,T4,0.0103,0.0052,dgfx-models-draw-splats-1226-221753: draws 1 pictures of the scenes of uco3d
+2026-12-26,training scenes,T4,0.0103,0.0056,dgfx-models-draw-splats-1226-221847: draws 1 pictures of the scenes of tartanair
+2026-12-26,training scenes,T4,0.0103,0.0024,dgfx-models-draw-splats-1226-221912: draws 1 pictures of the scenes of blendedmvs
+2026-12-26,training scenes,CPU,0.0127,0.0047,dgfx-models-open-scenes-1226-222014: opens every scene of train and val with the shared reader
+2026-12-26,training scenes,CPU,0.0127,0.0049,"dgfx-models-read-scenes-1226-222143: compares what the shared reader reads with OpenCV, and its speed"
+2026-12-26,training scenes,T4,0.0349,0.0404,dgfx-models-draw-again-1226-222242: draws some splats of the shared reader and compares the PSNR
+2026-12-26,training scenes,T4,0.0103,0.0032,dgfx-models-draw-splats-1226-222412: draws 1 pictures of the scenes of tartanair

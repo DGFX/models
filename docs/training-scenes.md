@@ -177,6 +177,115 @@ This is what it found, as numbers of scenes with `yes` / `no` / `unknown`. Each 
 - `photos_up` says where up is in the photos and how level the camera was held, also for scenes that store no up direction.
 - Single photos have no cameras to check.
 
+## Our own splats
+
+BlendedMVS, TartanAir and PPISP came as photos only, so we fitted their splats ourselves, all with gsplat through `shared/fitting.py`. [data/splats.csv](../data/splats.csv) lists them and says how each one was made. A scene has one good splat and one to three bad ones in the same coordinates, and the same photos judge all of them. From such pairs a model learns to repair a bad splat.
+
+| Source | Scenes | train / val / locked | Good: PSNR | SSIM | LPIPS Alex / VGG | Dead splats, % | Bad ones | PSNR |
+|---|---|---|---|---|---|---|---|---|
+| BlendedMVS | 49 | 35 / 9 / 5 | 23.1 (17.2 to 30.8) | 0.75 | 0.24 / 0.29 | 1.6 (0.3 to 5.1) | 77 | 13.4 (8.4 to 26.0) |
+| TartanAir V2 | 43 | 35 / 4 / 4 | 22.5 (17.2 to 31.9) | 0.73 | 0.30 / 0.33 | 1.6 (0.1 to 6.6) | 95 | 13.8 (6.6 to 29.5) |
+| NVIDIA PPISP | 4 | 3 / 1 / 0 | 22.5 (19.4 to 23.7) | 0.73 | 0.37 / 0.38 | 1.8 (1.7 to 2.4) | 6 | 13.4 (8.1 to 20.4) |
+| uCO3D | 6 | 3 / 0 / 3 | 27.8 (24.4 to 28.8) | 0.90 | 0.19 / 0.23 | 6.0 (0.9 to 9.3) | 12 | 17.3 (16.4 to 19.7) |
+| **Together** | **102** | **76 / 14 / 12** | 23.1 (17.2 to 31.9) | 0.75 | 0.26 / 0.30 | 1.8 (0.1 to 9.3) | **190** | 14.0 (6.6 to 29.5) |
+
+PSNR and dead splats are the middle one of the scenes, then the lowest and the highest. SSIM and LPIPS are the middle ones. The good splats of locked scenes are in here too, but nothing was chosen with them.
+
+Each bad splat has one flaw:
+
+| Name | What trained it | Steps | Most splats | How many | PSNR below the good one |
+|---|---|---|---|---|---|
+| `good` | All photos but the ones held out | 4,000 | 300,000 | 102 |  |
+| `narrow` | Only 6 to 24 photos that stand and look almost the same way, at most 13 % of all | 1,000 | 150,000 | 96 | 11.5 (4.9 to 19.3) |
+| `few` | Only 6 to 16 photos, spread over the path | 2,000 | 150,000 | 41 | 9.7 (3.3 to 15.9) |
+| `cameras` | All photos, but every camera is turned and moved, together by about 3 pixels | 4,000 | 300,000 | 11 | 2.9 (1.8 to 5.4) |
+| `blurred` | All photos, each with a motion blur of 6 to 18 pixels in some direction | 4,000 | 300,000 | 11 | 2.2 (0.4 to 4.5) |
+| `dark` | All photos, up to 3 stops too dark and with the noise that comes with it | 4,000 | 300,000 | 10 | 8.6 (4.8 to 13.4) |
+| `moving` | All photos, with an object of uCO3D in a quarter to half of them. In 7 places it floats through twelve times, each time before the eyes of a few neighbouring photos. In 2 places it is somewhere else in every photo | 4,000 | 300,000 | 9 | 0.4 (0.0 to 1.4) |
+| `front` | uCO3D: only the photos from the front third of the circle | 2,000 | 150,000 | 6 | 8.9 (6.8 to 12.0) |
+| `back` | uCO3D: only the photos from the back third | 2,000 | 150,000 | 6 | 10.5 (7.5 to 11.3) |
+
+- **Moving things cost little on average**, because the ghosts hang in a few spots only. A photo with a ghost in it loses up to 11 dB, and `splats/moving.json` has the PSNR of each photo. The ghosts are easy to see in `CoalMine_P004`, `Hospital_P009` and `RetroOffice_P000`, and faint in `AmericanDiner_P002`, `ShoreCaves_P008` and `58d36897f387231e6c929903`. In `Office_P000` we found none. These splats also show an object of uCO3D, so credit that source too when you show one, as `draw-scenes` does.
+- **A narrow splat is black in many of the held-out photos**, because none of its own photos looked there. Choose the photos in which it shows something when a model has to repair it.
+- **10 scenes are fitted in the `antialiased` mode of gsplat**, because Postshot does this by default and files of users look like that. Column `drawing` of the list and the file itself say so. Drawn as `classic`, their small splats are too bright, so take `splat.drawing` or let `read_ply` find it.
+- **The three pictures of each splat** are in `splats/<name>.jpg`. One sheet for each source shows its best, a typical and its worst place: [BlendedMVS](training-scenes/splats-blendedmvs.jpg), [TartanAir](training-scenes/splats-tartanair.jpg), [PPISP](training-scenes/splats-ppisp.jpg), [uCO3D](training-scenes/splats-uco3d.jpg). For uCO3D these are splats of the source, and the last row shows three of ours. We looked at all splats of `train` and `val`, and not at those of locked scenes.
+
+### Which settings are good enough
+
+A splat of our [test scenes](../shared/README.md#the-two-splats-of-each-scene) costs 0.09 to 0.16 USD. We looked for something cheaper on a room (`tartanair/House_P002`), a statue (`blendedmvs/5b3b353d8d46a939f93524b9`) and a car (`ppisp/valiant_auto`). PSNR on the held-out photos, and the price of one fit on an A10:
+
+| Steps | Most splats | Room | Statue | Car | USD |
+|---|---|---|---|---|---|
+| 15,000 | 1,000,000 | 31.30 | 24.21 | 23.80 | 0.083 to 0.100 |
+| 7,000 | 500,000 | 30.36 | 24.12 | 23.38 | 0.020 to 0.030 |
+| 4,000 | 500,000 | 28.94 | 23.95 | 22.87 | 0.012 to 0.016 |
+| **4,000** | **300,000** | **28.65** | **23.97** | **22.72** | **0.008 to 0.011** |
+| 4,000, photos of half the size | 300,000 | 27.84 | 21.04 | 22.26 | 0.009 to 0.011 |
+| 2,000 | 300,000 | 25.60 | 23.53 | 21.10 | 0.006 to 0.010 |
+
+We took 4,000 steps and 300,000 splats. In the table the fits follow the rule `all pay`, see [below](#fits-that-fell-apart), and start from the depth maps of 60 photos. The final ones use up to 200, which brings the room to 29.47 dB. More fits at once do not make a card faster. They only fill the time in which photos are read and judged, so two scenes share one A10.
+
+### Which photos judge a splat
+
+- **Our own splats:** every 8th photo, at most 25 of them, spread over the whole path. No splat of the scene was trained on them.
+- **uCO3D: every tenth camera, starting with the first.** The source holds photos out but does not say which. We measured it. On 60 objects its splats are worse on these photos than on those of any other regular choice. On 60 other objects they were 0.64 dB worse again, in 90 % of the objects. Of the photos that we have, 2 to 18 of an object are fair, mostly 15.
+- **Wanderland:** its own lists of photos.
+- **SplatPipe:** nobody knows which photos trained its splats, so they have no scores.
+
+### How good the splats of uCO3D are
+
+We measured all 599 objects that have photos. The numbers are in `splat.scores` and in `splat_scores` of each scene file. The other 701 objects have no photos to judge them with.
+
+| | PSNR | SSIM | LPIPS Alex | LPIPS VGG |
+|---|---|---|---|---|
+| Middle | 28.4 | 0.913 | 0.187 | 0.236 |
+| Worst | 14.6 | 0.395 | 0.484 | 0.421 |
+| Best | 34.7 | 0.981 | 0.045 | 0.098 |
+
+- The 33 splats with the verdict `no` are as good as the others: 27.9 dB in the middle, against 28.5 dB for `yes`. The 53 with `unknown` have 24.5 dB.
+- The worst one, `uco3d/1-36962-81382`, shows only plain grey. Its file is broken at the source. Choose by `splat.scores` when you need good splats.
+
+### Fits that fell apart
+
+gsplat calls a splat dead when its opacity is under 0.005, and moves it to another place. When many are dead at the end, or when the loss rises again after its best step, the fitting routine broke the splat and not its photos. Such a splat says nothing about real captures, so none is in our list. `fit-scenes` does not keep a fit with more than 10 % dead splats, or with a loss that ends more than 5 % above its best. The check of the list refuses the first kind too.
+
+Column `dead_splats` of the list has the number for each splat, next to its PSNR. Column `rule` says which rule of the routine made it. With `all pay` every splat paid for its size and opacity in every step. With `shown pay` only those pay that the photo of the step shows, see [the decision](../context/DECISIONS.md).
+
+The rule changed after most of our splats were made. So we counted the dead splats in the files of all 300 that we had then. For the 64 fits in doubt we drew a training photo of the best logged step and one of the last step again. Three fits showed one of the two signs, and we made them again:
+
+| Splat | Sign | PSNR before | after | Dead before | after |
+|---|---|---|---|---|---|
+| `uco3d/94-70024-96907/good` | dead splats | 28.7 | 27.9 | 10.8 % | 3.4 % |
+| `tartanair/ArchVizTinyHouseDay_P000/blurred` | dead splats | 26.0 | 26.0 | 10.3 % | 4.3 % |
+| `uco3d/40-61012-65840/good` | loss 5 % above its best | 25.0 | 24.4 | 10.0 % | 4.1 % |
+
+- **Fewer dead splats do not always mean a better splat.** The two objects of uCO3D lost 0.6 and 0.8 dB with the new rule, in one fit each. We did not look for the reason. One guess: around an object each photo shows most of the splats, so the old rule did little harm there.
+- **The other 272 splats keep the old rule.** None of them has more than 9.3 % dead splats. In 7 more places we fitted a sound good splat again, together with its `moving` one. The new rule changed it by -0.2 to +0.3 dB, +0.06 on average, and its dead splats fell from 2.8 to 0.5 %.
+
+### Splats that we threw out
+
+A good splat needs 17 dB. We looked at the weakest ones of `train` and `val`: below this limit blobs and smears cover most views, above it the place is right and the faults stay in a few spots. The bad splats of these places went too, because they are of no use without a good one.
+
+| Place | Good splat | Why |
+|---|---|---|
+| `blendedmvs/5947b62af1b45630bd0c2a02`, val | 14.7 dB | The background and the people in it changed from photo to photo. Dark blobs hang in front of the statue |
+| `tartanair/SeasonalForestSpring_P002`, train | 15.9 dB | Thin leaves close to the camera turn into smears |
+| `blendedmvs/5947719bf1b45630bd096665`, train | 16.8 dB | The brightness changes from photo to photo, and fog covers the statue |
+| `uco3d/410-51171-46013`, train | 20.2 dB | A plant pot. The splat of the source has only 20.7 dB, where uCO3D has 28.4 in the middle. A box of mugs took its place |
+
+Seven `moving` splats differed by less than 0.3 dB from the good one, because the object was somewhere else in every photo and hardly left a trace. Now it floats through twelve times, and we fitted these places again, the good splat too, so that both follow the same rule. Four of them are still less than 0.3 dB apart on average.
+
+### Make more of them
+
+```
+uv run fit-scenes blendedmvs/<scene>
+uv run update-scene-list
+uv run draw-scenes splats blendedmvs --out sheet.jpg
+uv run judge-splats uco3d
+```
+
+`fit-scenes` without a name goes through its whole plan and leaves out what is finished. `update-scene-list` writes the new splats into `data/splats.csv`. `judge-splats` measures the splats that came with a source.
+
 ## What we left out
 
 | Source | Left out | Why |
