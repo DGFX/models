@@ -5,7 +5,7 @@ Status: design of 2026-12-24. The call for all jobs, the training script and the
 
 How to read the claims: numbers with a link were read in that source on 2026-12-24. "(measured)" marks what we ran ourselves on 2026-12-24. "(inferred)" marks our own conclusion or estimate. Do not compare numbers from two different papers.
 
-The notes `fixer_with_brush.md`, `inpainting.md` and `image_to_splat.md`, which this one mentions, come into this folder with their models.
+The notes `fixer_with_brush.md` and `inpainting.md`, which this one mentions, come into this folder with their models. [image_to_splat.md](image_to_splat.md) is here.
 
 ## 1. Decision
 
@@ -304,7 +304,7 @@ Same places, same split, three kinds of damage. The recipes stay in the notes of
 |---|---|---|---|---|
 | Repair | 6,000 | 600 | Note `fixer_with_brush.md`, section 5.4 | Wanderland 1,500 (shipped splats are ready), uCO3D 1,500 (shipped splats are ready), own short and sparse fits 2,400, brush damage 600 |
 | Inpainting | 2,000 | 200 | Note `inpainting.md`, section 5.6 | BlendedMVG 400, Wanderland photos 400, TartanAir 400, uCO3D 300, own renders 300, Megalith-10M (CC0 rows) 200 |
-| Hidden areas | 1,800 | 200 | Note `image_to_splat.md`, "Training pairs" | BlendedMVG 700, Wanderland 500, TartanAir V2 400, uCO3D 200, Megalith-10M (CC0 rows) 200, `val` included |
+| Hidden areas | 1,800 | 200 | [image_to_splat.md](image_to_splat.md#training-pairs), "Training pairs" | BlendedMVG 700, Wanderland 500, TartanAir V2 400, uCO3D 200, Megalith-10M (CC0 rows) 200, `val` included |
 
 **Rules for all three jobs**
 - **One list by place: `train`, `val`, `locked`.** A place has the same word in every job.
@@ -321,8 +321,8 @@ Same places, same split, three kinds of damage. The recipes stay in the notes of
 - **Pictures are stored, not encoded pictures.** Encoding takes 15 ms per picture at 512 px and 42 ms at 768 px on an L40S. That is 7 to 9% of a training step, or about 0.50 USD over the whole run (measured). Encoded pictures would save this much, but nobody could recolour them any more.
 - **The GPU should not wait.** One container fetched 6 new pairs per second from the volume with one thread and 18 with 32 threads. It loads, shrinks and recolours 23 to 37 per second when they are in its memory (both measured, on CPU containers with 4 cores). The training needs at most 1.7 per second on an L40S and 4.3 on an H100. The loader uses 16 threads and works 32 samples ahead. So one pair may take 3.7 s before an H100 waits, and 9 s before an L40S does (calculated).
 - **What is open there:** no run has trained on pairs that its container never read before. In our first steps the GPU waited 0% of the time, but all pairs were in the memory already. One L40S container needed 40 s for 30 files and 60 samples, and an A100 container 2.3 s for the same. We did not find out why. `waited` in the log of the first 100 real steps will show it.
-- **Outside the mask the target must equal the first picture,** pixel for pixel except for the damage. In our made-up hidden areas the first picture is a neighbour photo with another exposure. Then the target asks for a colour change that section 5.6 takes back.
-- **Not built yet:** a wrong colour only inside the mask of some repair pairs, extra colour noise on the photo alone, and pixels that do not count, for example people and number plates.
+- **Outside the mask the target must equal the first picture,** pixel for pixel except for the damage. In our made-up hidden areas the first picture is a neighbour photo with another exposure. Then the target asks for a colour change that section 5.6 takes back. A pair from a lifted photo keeps the rule, because its target is put together: the lift outside the mask, the true photo with a colour gain inside it. [image_to_splat.md](image_to_splat.md#training-pairs) says how and why.
+- **Not built yet:** a wrong colour only inside the mask of some repair pairs, extra colour noise on the photo alone, and pixels that do not count, for example people, number plates and lifted pixels in the wrong place. All three come with the code that builds the pairs.
 
 ### 5.5 LoRA training
 
