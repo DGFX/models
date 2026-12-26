@@ -479,3 +479,12 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-26,training scenes,CPU,0.0084,0.0024,dgfx-models-try-reader-1226-192916: times the check of the shared reader for each source
 2026-12-26,training scenes,CPU,0.0253,0.0311,dgfx-models-open-scenes-1226-193058: opens every scene of train and val with the shared reader
 2026-12-26,training scenes,CPU,0.0032,0.0011,dgfx-models-try-reader-1226-193432: finds how many threads the volume takes
+2026-12-26,training scenes,CPU,0.0127,0.0064,dgfx-models-open-scenes-1226-193800: opens every scene of train and val with the shared reader
+2026-12-26,training scenes,CPU,0.0026,0.0001,dgfx-models-look-1226-193801: example
+2026-12-26,shared base,CPU,0.0026,0.0000,dgfx-models-check-resume-1226-193805: a container that dies once
+2026-12-26,shared base,CPU,0.0053,0.0008,dgfx-models-check-containers-1226-193828: six inputs on two containers
+2026-12-26,shared base,CPU,0.0026,0.0003,"dgfx-models-check-failure-1226-193845: three inputs, and the second one fails"
+2026-12-26,shared base,CPU,0.0013,0.0019,dgfx-models-check-time-1226-193853: a run that never ends
+2026-12-26,training scenes,CPU,0.0127,0.0047,"dgfx-models-read-scenes-1226-194058: compares what the shared reader reads with OpenCV, and its speed"
+2026-12-26,training scenes,CPU,0.0084,0.0023,dgfx-models-try-reader-1226-194318: finds which pairs of SplatPipe photos carry points badly
+2026-12-26,training scenes,CPU,0.0127,0.0064,"dgfx-models-read-scenes-1226-194534: compares what the shared reader reads with OpenCV, and its speed"

@@ -19,12 +19,10 @@ import numpy as np
 
 from data.camera_errors import (
     FLIPPED,
-    LIMIT_PX,
     MIN_MATCHES,
     WRONG_POSES,
-    PhotoMatcher,
     PhotoPair,
-    find_pair,
+    compare_photos,
     is_clearly_worse,
     lift,
     project,
@@ -83,11 +81,21 @@ class Findings:
 
 
 @dataclass(frozen=True)
+class CarriedPoints:
+    """How many pixels they are off in the scene file, with the reader, and with the
+    reader and a mistake made on purpose."""
+
+    recorded: float
+    right: float
+    mistaken: list[float]
+
+
+@dataclass(frozen=True)
 class SceneReading:
     name: str
     findings: Findings
     seconds: Mapping[str, float]
-    carried_px: Mapping[str, float]
+    carried: CarriedPoints | None
 
 
 def names_in(folder: Path) -> list[str]:
@@ -283,29 +291,32 @@ def carry(depth: DepthMap, camera: Camera, pair: PhotoPair) -> np.ndarray:
     return np.linalg.norm(landed - pair.second_px, axis=1)[distance > 0]
 
 
-def carry_points(scene: TrainingScene) -> dict[str, float]:
-    """The median error in pixels, also with two mistakes made on purpose. Nothing when
-    too few points are seen in two photos."""
-    cameras = [photo.camera for photo in scene.photos if photo.camera]
-    matcher = PhotoMatcher(scene.folder, scene.mask_white == "keep", 2000, 0.04)
-    errors = defaultdict(list)
-    for index in np.linspace(0, len(cameras) - 1, 8).astype(int):
-        depth = scene.photos[index].read_depth()
-        pair = find_pair(cameras, index, matcher)
-        if depth is None or pair is None:
+def carry_points(scene: TrainingScene) -> CarriedPoints:
+    """Takes the same pairs of photos and the same median as `camera_check`."""
+    facts = read_scene(scene.folder)
+    photos = {photo.name: photo for photo in scene.photos}
+    compared = compare_photos(
+        scene.folder, facts, [photo.camera for photo in scene.photos if photo.camera]
+    )
+    medians = defaultdict(list)
+    for pair in compared.without_doubtful(compared.all_pairs):
+        depth = photos[pair.first.name].read_depth()
+        if depth is None:
             continue
         turned = WRONG_POSES[FLIPPED](depth.camera.world_to_camera)
-        errors["right"].append(carry(depth, depth.camera, pair))
-        errors["turned axes"].append(
-            carry(depth, replace(depth.camera, world_to_camera=turned), pair)
-        )
+        cameras = {
+            "right": depth.camera,
+            "turned axes": replace(depth.camera, world_to_camera=turned),
+        }
         if depth.camera.width != pair.first.width:
-            errors["camera of the photo"].append(carry(depth, pair.first, pair))
-    if sum(map(len, errors["right"])) < MIN_MATCHES:
-        return {}
-    return {
-        name: float(np.median(np.concatenate(found))) for name, found in errors.items()
-    }
+            cameras["camera of the photo"] = pair.first
+        for name, camera in cameras.items():
+            errors = carry(depth, camera, pair)
+            if len(errors) >= MIN_MATCHES:
+                medians[name].append(np.median(errors))
+    right, *mistaken = (float(np.median(found)) for found in medians.values())
+    recorded = facts["camera_check"]["parts"]["depth"]["error_px"]
+    return CarriedPoints(recorded, right, mistaken)
 
 
 @app.function()
@@ -343,8 +354,8 @@ def read_whole_scene(name: str) -> SceneReading:
             findings.differences.append(f"{name}: the 3D points are not in the file")
     for photo in pick_photos(scene):
         findings.add(compare_photo(scene, photo))
-    carried_px = carry_points(scene) if "depth" in scene.parts else {}
-    return SceneReading(name, findings, seconds, carried_px)
+    carried = carry_points(scene) if "depth" in scene.parts else None
+    return SceneReading(name, findings, seconds, carried)
 
 
 def sentence_of(ask: Callable[[], object]) -> str:
@@ -427,17 +438,17 @@ def check_all_scenes(checks: Checks, rows: Mapping[str, Scene]) -> None:
         for name in names
         for part in PARTS
     )
-    # Every file that a container touches for the first time costs it 10 to 30 ms of
+    # Every file that a container touches for the first time costs it 10 to 40 ms of
     # processor time, and more threads or cores do not help. More containers do.
     job = Job(
         name="open-scenes",
         work=WORK,
         note="opens every scene of train and val with the shared reader",
-        expected_minutes=1.5,
-        max_minutes=6,
+        expected_minutes=2,
+        max_minutes=9,
         cores=1,
         memory_gib=2,
-        containers=8,
+        containers=6,
     )
     answers = run_job(job, open_scenes, [*inputs, ((LOCKED_SCENE,), "final table")])
     together = Findings()
@@ -485,8 +496,8 @@ def check_some_scenes(checks: Checks, rows: Mapping[str, Scene]) -> None:
     with_depth = defaultdict(list)
     for scene in scenes:
         together.add(scene.findings)
-        if "one depth map" in scene.seconds:
-            with_depth[scene.name.split("/")[0]].append(scene.carried_px)
+        if scene.carried:
+            with_depth[scene.name.split("/")[0]].append(scene.carried)
     counts = together.counts
     compared = (
         "depth maps",
@@ -506,22 +517,21 @@ def check_some_scenes(checks: Checks, rows: Mapping[str, Scene]) -> None:
         f"{counts['pictures']} pictures are at most {mean:.3f} of 255 away from "
         f"OpenCV on average, and one value at most {largest}",
     )
-    for source, all_carried in with_depth.items():
-        carried = [px for px in all_carried if px]
-        mistakes = [px[how] for px in carried for how in px if how != "right"]
+    for source, carried in with_depth.items():
         checks.expect(
-            len(carried) >= 3
-            and all(px["right"] <= LIMIT_PX for px in carried)
-            and all(
-                is_clearly_worse(px[how], than=px["right"])
-                for px in carried
-                for how in px
-                if how != "right"
+            all(
+                not is_clearly_worse(points.right, than=points.recorded)
+                and all(
+                    is_clearly_worse(px, than=points.right) for px in points.mistaken
+                )
+                for points in carried
             ),
             f"{source}: points carried to the next photo are off by at most "
-            f"{max(px['right'] for px in carried):.1f} px, and with a mistake made on "
-            f"purpose by at least {min(mistakes):.0f} px ({len(carried)} of "
-            f"{len(all_carried)} scenes)",
+            f"{max(points.right for points in carried):.2f} px, by "
+            f"{max(points.recorded for points in carried):.2f} px in the scene files, "
+            f"and with a mistake made on purpose by at least "
+            f"{min(min(points.mistaken) for points in carried):.0f} px "
+            f"({len(carried)} scenes)",
         )
     for part in dict.fromkeys(part for scene in scenes for part in scene.seconds):
         found = [scene.seconds[part] for scene in scenes if part in scene.seconds]

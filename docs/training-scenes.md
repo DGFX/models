@@ -129,6 +129,7 @@ def main() -> None:
 
 - **Parts with the verdict `no` stay out**, and `choose_training_scenes` prints how many scenes it left out for that. Name the parts in `accept_wrong`, in both calls, to get them anyway. Parts with `unknown` come out.
 - **The first word is the split that you want**, `"train"` or `"val"`. A scene of another split does not open. The locked scenes open only with `"final table"`. Use it once, for the final table of a finished model.
+- **Many scenes at once need more containers, not more threads.** A container takes about 0.08 seconds to open a scene, with 4 threads and also with 32. One photo, one depth map or all cameras of a scene take 0.1 to 0.2 seconds when they are read for the first time, and a splat takes 0.3 to 0.4.
 - `uv run check-training-scenes` opens every scene of `train` and `val` on Modal and compares it with the list and its scene file. In some scenes of every source it also compares the pixels with OpenCV and carries points from photo to photo. It costs less than 0.05 USD.
 
 ## How we checked the cameras
