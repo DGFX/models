@@ -16,6 +16,21 @@ Add an entry when you decide something that the next agent would otherwise have 
 - **The chain runs on the L4.** It costs the same as on the T4 and is a quarter faster. On the A10 a file costs a quarter more.
 - **Licences of what we added, all only installed on Modal:** `KissGsVanilla` Apache-2.0, only to compare with. `scipy` and `numpy` BSD-3-Clause, `pillow` MIT-CMU, Node.js MIT with parts under similar licences. Only for measuring: `lpips` BSD-2-Clause with the weights of AlexNet and VGG16, BSD-3-Clause, and `torchmetrics` Apache-2.0.
 
+## 2026-12-26: splat to dataset
+
+- **One camera picker for all models: `pick_cameras` in `shared/camera_picker/`.** It needs only the splat. [docs/camera-picker.md](../docs/camera-picker.md) says what to pass for which job.
+- **It counts pairs of surface cell and viewing direction, never splats.** All cells of a splat have the same size. A detailed or shiny area holds more splats, and counting them would send more cameras there for no reason.
+- **Cameras start from free random places and from rings around objects, never from rays out of the splats.** Nearly all random places of the whole box are useless, because most of the empty space lies behind walls, under the floor or in the sky. So they start near a surface, and four more rounds start near the places that passed.
+- **A place is good when little below the horizon is broken. A picture is good when it is nearly as sharp as the sharpest ones of the same splat.** Fixed limits for blur fail, because every splat has its own sharpness.
+- **Up is the largest flat surface below the best places, and GeoCalib only judges between the candidates.** GeoCalib alone was 90 to 177 degrees off on four of four objects.
+- **All cameras are refined by exchanging whole cameras, not by a gradient.** Things that hide each other give no smooth target for a gradient.
+- **No fixed rule against the gap on the path of the photographer.** Around the tricycle a splat learned from our pictures is 5.4 dB worse there than one learned from the real cameras, and 2.4 to 3.5 dB better at other clean places. The file does not say where that path was, so a rule would only guess. The splat reader is meant to find it, and the next step measures whether that helps.
+- **A single object without surroundings has to be passed as `region`.** No sign that we measured tells it apart from an object in poor surroundings.
+- **A depth that is not safe is 0 in `depths/`.** A pixel is safe when the first surface, the median and the mean depth agree within 5%. The mean depth is kept whole in `depths_expected/`.
+- **Nerfstudio runs as a program of its own, in the image of its authors.** It needs Python 3.10 and an old PyTorch. With its default settings it moves and scales a scene, and no key in our folder can stop that. So `report.json` holds the command that leaves the scene alone.
+- **Scenes that set a limit do not prove it.** The limits come from 10 objects of uCO3D and 7 places of Wanderland. In the comparison only the tricycle is one of them. The other scenes were drawn by lot from `val`.
+- **Licences of what we added, all only installed on Modal:** GeoCalib Apache-2.0 with weights under CC BY 4.0, Kornia Apache-2.0, SciPy BSD-3-Clause, OpenCV Apache-2.0, Pillow MIT-CMU, pycolmap BSD-3-Clause, Nerfstudio Apache-2.0.
+
 ## 2026-12-26: opening the training scenes
 
 - **All models open training scenes with `shared/training_scenes.py`.** It takes only names from the list and knows our files, so a change of the files changes one place. It needs only NumPy and Pillow, because the image for the GPU has no OpenCV.
