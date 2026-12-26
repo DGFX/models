@@ -585,5 +585,54 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-26,fill and repair model,L40S,0.0577,0.0189,dgfx-models-lift-first-look-1226-194838: ten lifted photos filled by the untrained model
 2026-12-26,fill and repair model,T4,0.0571,0.0153,dgfx-models-check-photo-lift-1226-194840: the checks of depth and lift for one photo
 2026-12-26,fill and repair model,T4,0.0571,0.0192,dgfx-models-check-photo-lift-1226-195623: the checks of depth and lift for one photo
+2026-12-24,compressor,CPU,0.0079,0.0037,dgfx-models-compressor-scenes-1224-070953: downloads 1 scenes and runs the floater rule
+2026-12-24,compressor,L4,0.0352,0.0065,"dgfx-models-compressor-trial-1224-071208: first look: input against photos, time per picture"
+2026-12-24,compressor,CPU,0.0238,0.0104,dgfx-models-compressor-scenes-1224-071209: downloads 3 scenes and runs the floater rule
+2026-12-24,compressor,CPU,0.0856,0.0288,dgfx-models-compressor-block-limit-1224-071224: thins below and above the block limit with and without our change
+2026-12-24,compressor,CPU,0.0856,0.0044,dgfx-models-compressor-block-limit-1224-071453: thins below and above the block limit with and without our change
+2026-12-24,compressor,L4,0.0352,0.0538,"dgfx-models-compressor-trial-1224-071533: first look: input against photos, time per picture"
+2026-12-24,compressor,CPU,0.0856,0.0591,dgfx-models-compressor-block-limit-1224-071625: thins below and above the block limit with and without our change
+2026-12-24,compressor,L4,0.0352,0.2291,"dgfx-models-compressor-trial-1224-072510: first look: input against photos, time per picture"
+2026-12-24,compressor,CPU,0.1519,0.1658,dgfx-models-compressor-tool-rows-1224-072512: the public tool thins and writes 3 files
+2026-12-24,compressor,CPU,0.0221,0.0021,dgfx-models-compressor-device-1224-072617: tries a software graphics device for the public tool
+2026-12-24,compressor,CPU,0.0221,0.0048,dgfx-models-compressor-device-1224-072848: tries a software graphics device for the public tool
+2026-12-24,compressor,CPU,0.0506,0.0137,dgfx-models-compressor-formats-1224-073009: writes one thinned splat in four formats and reads it back
+2026-12-24,compressor,CPU,0.0221,0.0590,dgfx-models-compressor-device-1224-073120: tries a software graphics device for the public tool
+2026-12-24,compressor,CPU,0.0506,0.1521,dgfx-models-compressor-formats-1224-073142: writes one thinned splat in four formats and reads it back
+2026-12-24,compressor,T4,0.0349,0.0059,dgfx-models-compressor-vulkan-1224-074137: tries a real graphics device for the public tool
+2026-12-24,compressor,T4,0.0116,0.1626,dgfx-models-compressor-image-1224-075110: builds the GPU image and draws one splat
+2026-12-24,compressor,T4,0.0116,0.0049,dgfx-models-compressor-image-1224-075400: builds the GPU image and draws one splat
+2026-12-24,compressor,L4,0.0881,0.0862,"dgfx-models-compressor-trial-1224-080018: first run of the chain: fast, corrected, our cameras, beside the public tool"
+2026-12-24,compressor,CPU,0.0760,0.0375,dgfx-models-compressor-tool-thins-1224-080050: the public tool thins 4 scenes to 3 sizes
+2026-12-24,compressor,CPU,0.0428,0.0189,dgfx-models-compressor-tool-thins-1224-080641: the public tool thins 1 scenes to 3 sizes
+2026-12-24,compressor,L4,0.0881,0.0451,"dgfx-models-compressor-trial-1224-080649: first run of the chain: fast, corrected, our cameras, beside the public tool"
+2026-12-24,compressor,L4,0.0881,0.0679,"dgfx-models-compressor-trial-1224-081114: the whole chain on one scene, 500,000 splats, four variants"
+2026-12-24,compressor,L4,0.0352,0.0353,dgfx-models-compressor-trial-1224-081211: checks which camera belongs to each kept-out photo
+2026-12-24,compressor,L4,0.0705,0.0518,"dgfx-models-compressor-trial-1224-082019: thinning only: pairwise merges against kept centres, 500,000 splats"
+2026-12-24,compressor,CPU,0.0476,0.0632,dgfx-models-compressor-writing-time-1224-082040: times how long the public tool needs to write SOG on a CPU
+2026-12-24,compressor,L4,0.1410,0.1448,"dgfx-models-compressor-trial-1224-083256: compares palettes, file steps and correction rates on one scene"
+2026-12-24,compressor,T4,0.0429,0.0053,dgfx-models-compressor-trial-1224-090022: tries the chain on the shared renderer with a small input
+2026-12-24,compressor,T4,0.0429,0.0356,dgfx-models-compressor-trial-1224-090509: tries the chain on the shared renderer with a small input
+2026-12-24,compressor,A10,0.1089,0.1439,dgfx-models-compressor-trial-1224-090730: compares the drawing rules for merging and correcting on a second scene
+2026-12-24,compressor,CPU,0.0253,0.0162,dgfx-models-compressor-formats-1224-091139: writes one thinned splat as SPZ and with KissGsVanilla
+2026-12-24,compressor,T4,0.0571,0.0438,dgfx-models-compressor-formats-1224-091506: writes the same splat as SOG and measures all files after reading them
+2026-12-24,compressor,CPU,0.0159,0.0029,dgfx-models-compressor-look-at-rooms-1224-092153: measures where the real cameras of 4 scenes stand
+2026-12-24,compressor,CPU,0.0106,0.0025,dgfx-models-compressor-look-at-rooms-1224-092648: checks where our cameras may stand in 4 scenes
+2026-12-24,compressor,T4,0.0429,0.0024,dgfx-models-compressor-check-renderer-1224-093719: proves the new fast web viewer setting of the renderer
+2026-12-24,compressor,T4,0.0429,0.0519,dgfx-models-compressor-check-renderer-1224-094523: proves the new fast web viewer setting of the renderer
+2026-12-24,compressor,T4,0.0429,0.0283,dgfx-models-compressor-run-1224-094530: compresses 1SgX/3dgs.ply to 500000 splats
+2026-12-24,compressor,L4,0.1283,0.1577,dgfx-models-compressor-compare-1224-095317: our files against the public tool on 1SgX
+2026-12-24,compressor,L4,0.2202,0.2144,"dgfx-models-compressor-compare-1224-101533: our files against the public tool on 1160, 1sGq, 10T6"
+2026-12-26,compressor,L4,0.0259,0.0226,dgfx-models-compressor-spare-unseen-1226-190819: merges 1sGq so that places no camera of ours saw count more
+2026-12-26,compressor,L4,0.0374,0.0111,"dgfx-models-compressor-wanted-1226-200150: writes the splats that both sides start from, 4 scenes"
+2026-12-26,compressor,CPU,0.0209,0.0167,dgfx-models-compressor-tool-thins-1226-200410: the public tool thins 4 scenes from the same start as ours to 500000
+2026-12-26,compressor,CPU,0.0011,0.0002,"dgfx-models-compressor-same-files-1226-200706: compares the start files and the thinned files with the earlier ones, byte for byte"
+2026-12-26,compressor,L4,0.0615,0.0593,"dgfx-models-compressor-fair-start-1226-200712: judges the public tool again from the same start as ours, 4 scenes, 1 sizes"
+2026-12-26,compressor,L4,0.0205,0.0167,"dgfx-models-compressor-fair-start-1226-201117: judges the public tool again from the same start as ours, 1 scenes, 1 sizes"
+2026-12-26,compressor,L4,0.0881,0.0570,dgfx-models-compressor-compare-1226-201700: our files against the public tool on 10T6
+2026-12-26,compressor,L4,0.0529,0.0282,dgfx-models-compressor-run-1226-201720: compresses 1SgX/3dgs.ply to 500000 splats
+2026-12-26,compressor,L4,0.0045,0.0027,"dgfx-models-compressor-wanted-1226-202341: writes the splats that both sides start from, 1 scenes"
+2026-12-26,compressor,CPU,0.0428,0.0104,dgfx-models-compressor-tool-thins-1226-202423: the public tool thins 1 scenes to 3 sizes
+2026-12-26,compressor,CPU,0.0011,0.0000,"dgfx-models-compressor-same-files-1226-202638: compares the files of the whole command with the earlier ones, byte for byte, one scene"
 2026-12-26,shared base,CPU,0.0428,0.0058,"dgfx-models-check-evaluation-1226-203010: metrics against outside truth, and a stand-in for a model on real photos"
 2026-12-26,shared base,T4,0.0303,0.0240,dgfx-models-evaluate-1226-203221: measures 48 pictures
