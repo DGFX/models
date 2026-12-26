@@ -37,7 +37,9 @@ FLIP = np.diag([1, -1, -1, 1])
 app = modal.App()
 colmap_image = (
     modal.Image.debian_slim(python_version="3.13")
-    .uv_pip_install("pycolmap==4.2.1", "numpy==2.5.5", "opencv-python-headless")
+    .uv_pip_install(
+        "pycolmap==4.2.1", "numpy==2.5.5", "opencv-python-headless==5.1.0.95"
+    )
     .add_local_python_source("shared", "models")
 )
 

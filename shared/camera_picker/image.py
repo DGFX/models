@@ -11,9 +11,9 @@ WEIGHTS_SHA256 = "86d6aeacd8bbd974c59ce39f61854e00d36911c732ad89be471476fd708722
 
 
 def with_camera_picker(image: modal.Image) -> modal.Image:
-    """Adds what the camera picker needs to an image that has torch and gsplat."""
+    """Adds what the camera picker needs to `gpu_image`."""
     return image.uv_pip_install(
-        "scipy", "kornia", "opencv-python-headless", "pillow"
+        "kornia==0.9.2", "opencv-python-headless==5.1.0.95"
     ).run_commands(
         f"python -m pip install --no-deps {GEOCALIB}",
         'mkdir -p /models && python -c "import urllib.request; '
