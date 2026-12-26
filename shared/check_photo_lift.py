@@ -13,11 +13,16 @@ from statistics import fmean, median
 import modal
 import numpy as np
 
-from shared.cameras import Camera, pinhole_cameras, read_colmap
+from shared.cameras import Camera
 from shared.check_renderer import look_at, psnr
 from shared.checks import Checks
 from shared.modal_jobs import Job, paid, run_job
 from shared.photo_image import photo_image
+from shared.training_scenes import (
+    open_training_scene,
+    scene_volume,
+    with_scene_lists,
+)
 
 # One photo of each place and three others that look at it from the side.
 PLACES = {
@@ -48,8 +53,7 @@ CREDIT = (
 )
 
 app = modal.App()
-image = photo_image.add_local_python_source("shared")
-scenes = modal.Volume.from_name("dgfx-models-training-scenes")
+image = with_scene_lists(photo_image.add_local_python_source("shared"))
 with image.imports():
     import torch
     from PIL import ExifTags, Image
@@ -71,16 +75,15 @@ with image.imports():
 
 
 def read_place(place: str) -> list[PhotoDepth]:
-    folder = Path("/scenes", place)
-    cameras = pinhole_cameras(read_colmap(folder / "sparse" / "0"))
+    photos = {photo.name: photo for photo in open_training_scene(place, "val").photos}
     views = []
     for name in PLACES[place].split():
-        photo = np.array(Image.open(folder / "images" / f"{name}.jpg"))
-        depth = np.array(Image.open(folder / "depth" / f"{name}.jpg.tif"))
-        sky = depth > 1000
-        views.append(
-            PhotoDepth(photo, cameras[f"{name}.jpg"], np.where(sky, 0, depth), sky)
-        )
+        photo = photos[f"{name}.jpg"]
+        depth = photo.read_depth()
+        assert photo.camera and depth
+        sky = depth.values > 1000
+        solid = np.where(sky, 0, depth.values)
+        views.append(PhotoDepth(photo.read_picture(), photo.camera, solid, sky))
     return views
 
 
@@ -362,9 +365,7 @@ def check_speed(checks: Checks, model: DepthModel, photo: Image.Image) -> None:
         )
 
 
-@app.function(
-    image=image, volumes={"/scenes": scenes.with_mount_options(read_only=True)}
-)
+@app.function(image=image, volumes={"/scenes": scene_volume})
 @paid
 def run_check() -> tuple[int, bytes]:
     checks = Checks()

@@ -505,3 +505,4 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-26,fill and repair model,CPU,0.0079,0.0060,dgfx-models-examples-1226-194102: ten made-up pairs per job
 2026-12-26,fill and repair model,L40S,0.0577,0.0189,dgfx-models-lift-first-look-1226-194838: ten lifted photos filled by the untrained model
 2026-12-26,fill and repair model,T4,0.0571,0.0153,dgfx-models-check-photo-lift-1226-194840: the checks of depth and lift for one photo
+2026-12-26,fill and repair model,T4,0.0571,0.0192,dgfx-models-check-photo-lift-1226-195623: the checks of depth and lift for one photo
