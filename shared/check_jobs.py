@@ -1,9 +1,10 @@
 import csv
 import os
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from datetime import UTC, datetime
 from decimal import Decimal
+from multiprocessing import get_context
 from pathlib import Path
 
 import modal
@@ -28,7 +29,13 @@ volume = modal.Volume.from_name(
 WORK = "shared base"
 RUNS = tuple(
     f"{PROJECT}-{name}-"
-    for name in ("check-resume", "check-containers", "check-failure", "check-time")
+    for name in (
+        "check-same-second",
+        "check-resume",
+        "check-containers",
+        "check-failure",
+        "check-time",
+    )
 )
 
 
@@ -110,6 +117,28 @@ def check_run_limit(checks: Checks) -> None:
     checks.expect("The limit is 10 USD" in sentence, sentence)
 
 
+def run_at(moment: float) -> None:
+    time.sleep(max(moment - time.time(), 0))
+    job = Job("check-same-second", WORK, "one of two runs that start together", 1, 5)
+    run_job(job, wait_and_name_container, [(3,)])
+
+
+def check_same_second(checks: Checks) -> None:
+    moment = int(time.time()) + 10
+    with ProcessPoolExecutor(2, get_context("spawn")) as pool:
+        list(pool.map(run_at, [moment, moment]))
+    runs = [
+        run
+        for run, reservation in open_ledger().items()
+        if run.startswith(f"{PROJECT}-check-same-second-")
+        and int(reservation.started.timestamp()) == moment
+    ]
+    checks.expect(
+        len(runs) == 2,
+        f"two runs started in the same second, and money is reserved for each: {runs}",
+    )
+
+
 def check_resume(checks: Checks) -> None:
     folder = f"{datetime.now(UTC):%m%d-%H%M%S}"
     job = Job("check-resume", WORK, "a container that dies once", 1, 5, retries=2)
@@ -177,15 +206,16 @@ def main() -> None:
     check_month_limit(checks)
     check_run_limit(checks)
     earlier = logged_costs()
+    check_same_second(checks)
     check_resume(checks)
     check_container_limit(checks)
     check_failed_input(checks)
     check_time_limit(checks)
     costs = [usd for note, usd in logged_costs().items() if note not in earlier]
     checks.expect(
-        len(costs) == 4 and all(costs),
-        "the four runs are in the run log with a forecast and an actual cost",
+        len(costs) == 6 and all(costs),
+        "the six runs are in the run log with a forecast and an actual cost",
     )
     left = [app for app in running_apps() if app["description"].startswith(RUNS)]
-    checks.expect(not left, "none of the four apps is still there")
+    checks.expect(not left, "none of the six apps is still there")
     checks.finish()

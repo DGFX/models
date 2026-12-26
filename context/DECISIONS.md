@@ -2,6 +2,10 @@
 
 Add an entry when you decide something that the next agent would otherwise have to decide again. Newest date first.
 
+## 2026-12-26: names of runs
+
+- **The name of a run ends with eight random characters.** The name is all that links a run on Modal with the money reserved for it, its bill and its row in `gpu_runs.csv`. It used to end with the second of the start, so two runs of one command could share a name. Then the guard reserved money for one of the two, and `modal-spend` wrote the cost of both into both rows. Rows with an old name stay as they are and still find their bill.
+
 ## 2026-12-26: our own splats of the training scenes
 
 - **They are in a list of their own, `data/splats.csv`, and come from `scene.own_splats`.** `scene.splats` stays what it was, so code that reads scenes today gets the same splats as before. What we measure on the splat of a source goes into `splat_scores` of its `scene.json`.
