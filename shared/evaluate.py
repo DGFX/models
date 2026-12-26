@@ -107,7 +107,7 @@ image = packages.add_local_python_source("shared")
 with image.imports():
     import torch
 
-    from shared.picture_metrics import PictureMetrics
+    from shared.evaluation_metrics import EvaluationMetrics
     from shared.pictures import (
         PictureError,
         SheetRow,
@@ -169,7 +169,7 @@ class Pictures:
 
 
 def agreement_scores(
-    metrics: "PictureMetrics",
+    metrics: "EvaluationMetrics",
     pictures: Pictures,
     method: str,
     view: View,
@@ -191,7 +191,7 @@ def agreement_scores(
 
 
 def measure_view(
-    metrics: "PictureMetrics", pictures: Pictures, evaluation: Evaluation, view: View
+    metrics: "EvaluationMetrics", pictures: Pictures, evaluation: Evaluation, view: View
 ) -> Result:
     neighbour = neighbour_of(view, evaluation.views)
     result = Result(view, None if neighbour is None else neighbour.label)
@@ -262,7 +262,7 @@ def draw_sheets(
     return sheets
 
 
-def measure(folder: Path, metrics: "PictureMetrics") -> dict[str, bytes]:
+def measure(folder: Path, metrics: "EvaluationMetrics") -> dict[str, bytes]:
     evaluation = read_evaluation((folder / "evaluation.json").read_bytes())
     pictures = Pictures(folder)
     for view in evaluation.views:
@@ -285,7 +285,7 @@ def measure(folder: Path, metrics: "PictureMetrics") -> dict[str, bytes]:
 def measure_on_volume(folder: str) -> dict[str, bytes] | str:
     try:
         device = "cuda" if torch.cuda.is_available() else "cpu"
-        return measure(Path("/pictures") / folder, PictureMetrics(device))
+        return measure(Path("/pictures") / folder, EvaluationMetrics(device))
     except EvaluationError as error:
         return str(error)
 

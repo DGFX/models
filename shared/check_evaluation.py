@@ -60,7 +60,7 @@ with check_image.imports():
         StructuralSimilarityIndexMeasure,
     )
 
-    from shared.picture_metrics import PictureMetrics
+    from shared.evaluation_metrics import EvaluationMetrics
     from shared.pictures import read_picture
 
 
@@ -91,7 +91,7 @@ def largest_gap(ours: dict[str, float], theirs: dict[str, float]) -> float:
 
 
 def check_whole_pictures(
-    checks: Checks, metrics: "PictureMetrics", picture: np.ndarray, truth: np.ndarray
+    checks: Checks, metrics: "EvaluationMetrics", picture: np.ndarray, truth: np.ndarray
 ) -> None:
     ours, theirs = metrics.compare(picture, truth), scores_of_gsplat(picture, truth)
     checks.expect(
@@ -112,7 +112,7 @@ def check_whole_pictures(
 
 
 def check_dreamsim_example(
-    checks: Checks, metrics: "PictureMetrics", folder: Path
+    checks: Checks, metrics: "EvaluationMetrics", folder: Path
 ) -> None:
     pictures = {}
     for name, checksum in DREAMSIM_EXAMPLE.items():
@@ -139,7 +139,7 @@ def check_dreamsim_example(
 
 
 def check_masks(
-    checks: Checks, metrics: "PictureMetrics", picture: np.ndarray, truth: np.ndarray
+    checks: Checks, metrics: "EvaluationMetrics", picture: np.ndarray, truth: np.ndarray
 ) -> None:
     mask = np.zeros(truth.shape[:2], bool)
     mask[100:260, 180:400] = True
@@ -247,7 +247,7 @@ def ball_from_inside(camera: Camera) -> tuple[np.ndarray, np.ndarray]:
 
 
 def check_agreement(
-    checks: Checks, metrics: "PictureMetrics", picture: np.ndarray
+    checks: Checks, metrics: "EvaluationMetrics", picture: np.ndarray
 ) -> None:
     height, width = 240, 320
     first, second = camera_at((0, 0, 0), 0), camera_at((0.2, 0, 0), 0)
@@ -360,7 +360,7 @@ def small_test_set(folder: Path) -> Evaluation:
     )
 
 
-def check_means(checks: Checks, metrics: "PictureMetrics", folder: Path) -> None:
+def check_means(checks: Checks, metrics: "EvaluationMetrics", folder: Path) -> None:
     evaluation = small_test_set(folder)
     (folder / "evaluation.json").write_bytes(write_evaluation(evaluation))
     result = json.loads(measure(folder, metrics)["result.json"])
@@ -391,7 +391,7 @@ def check_means(checks: Checks, metrics: "PictureMetrics", folder: Path) -> None
 
 
 def check_broken_test_sets(
-    checks: Checks, metrics: "PictureMetrics", folder: Path
+    checks: Checks, metrics: "EvaluationMetrics", folder: Path
 ) -> None:
     evaluation = small_test_set(folder)
     first = evaluation.views[0]
@@ -430,7 +430,7 @@ def check_broken_test_sets(
 
 def check_metrics() -> int:
     checks = Checks()
-    metrics = PictureMetrics("cpu")
+    metrics = EvaluationMetrics("cpu")
     truth = skimage.data.astronaut()
     noise = np.random.default_rng(1).normal(0, 6, truth.shape)
     picture = gaussian_filter(truth.astype(float), (2, 2, 0)) + noise
