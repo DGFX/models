@@ -70,6 +70,7 @@ allowed-unresolved-imports = [
     "PIL.**",
     "depth_anything_3.**",
     "diffusers.**",
+    "dreamsim.**",
     "fused_ssim.**",
     "geocalib.**",
     "gsplat.**",

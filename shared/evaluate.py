@@ -32,6 +32,34 @@ WEIGHT_FILES = {
     for folder in ("lpips/weights/v0.1", "torchmetrics/functional/image/lpips_models")
     for network, checksum in LPIPS_WEIGHTS.items()
 }
+DREAMSIM_COMMIT = "db4d16c6948314e36e2e62f0bae2ee23bc974bf3"
+# DreamSim makes its own folder the hub of torch for every network after it. So its
+# files lie in the hub that the others use already.
+HUB = "/root/.cache/torch/hub"
+DINO_COMMIT = "7c446df5b9f45747937fb0d72314eb9f7b66930a"
+# The package takes the code of DINO from its main branch. A folder with this name
+# stops that, so only the pinned commit ever runs.
+DINO_FOLDER = "facebookresearch_dino_main"
+DREAMSIM_DOWNLOADS = {
+    "ensemble.zip": (
+        (
+            "https://github.com/ssundaram21/dreamsim/releases/download/"
+            "v0.2.0-checkpoints/dreamsim_ensemble_checkpoint.zip"
+        ),
+        "7455248e4e125ef76c316cd5c24f3d84329475876a0feed4fdc00fcd498747e4",
+    ),
+    "dino.zip": (
+        f"https://github.com/facebookresearch/dino/archive/{DINO_COMMIT}.zip",
+        "",
+    ),
+    "checkpoints/dino_vitbase16_pretrain.pth": (
+        (
+            "https://dl.fbaipublicfiles.com/dino/dino_vitbase16_pretrain/"
+            "dino_vitbase16_pretrain.pth"
+        ),
+        "bf34ad0f424b9029b593e8dc3ed553bf26e88bcba0d32bf3e62a6209cb64c85e",
+    ),
+}
 
 
 def with_picture_metrics(image: modal.Image) -> modal.Image:
@@ -48,19 +76,47 @@ def with_picture_metrics(image: modal.Image) -> modal.Image:
     )
 
 
-packages = with_picture_metrics(
-    modal.Image.debian_slim(python_version="3.13").uv_pip_install(
-        "torch==2.16.0",
-        "torchvision==0.29.2",
-        "pillow==13.0.0",
-        "numpy==2.5.5",
+packages = (
+    with_picture_metrics(
+        modal.Image.debian_slim(python_version="3.13").uv_pip_install(
+            "torch==2.16.0",
+            "torchvision==0.29.2",
+            "pillow==13.0.0",
+            "numpy==2.5.5",
+        )
+    )
+    .uv_pip_install(
+        f"dreamsim @ https://github.com/ssundaram21/dreamsim/archive/{DREAMSIM_COMMIT}.zip",
+        "accelerate==1.16.0",
+        "open-clip-torch==4.3.0",
+        "peft==0.22.0",
+        "timm==1.0.32",
+        "transformers==5.27.1",
+    )
+    .run_commands(
+        'python -c "import torch; '
+        "path = torch.hub.get_dir() + '/checkpoints/vgg16-397923af.pth'; "
+        'torch.save(torch.load(path, weights_only=False), path)"',
+        *(
+            'python -c "import torch; torch.hub.download_url_to_file('
+            f"'{url}', '{HUB}/{name}', '{checksum}')\""
+            for name, (url, checksum) in DREAMSIM_DOWNLOADS.items()
+        ),
+        f"cd {HUB} && python -m zipfile -e ensemble.zip . "
+        f"&& python -m zipfile -e dino.zip . && mv dino-{DINO_COMMIT} {DINO_FOLDER} "
+        "&& rm ensemble.zip dino.zip",
+    )
+    .env({"TORCH_FORCE_WEIGHTS_ONLY_LOAD": "1"})
+    .run_commands(
+        'python -c "from dreamsim import dreamsim; '
+        f"dreamsim(device='cpu', cache_dir='{HUB}')\""
     )
 )
 image = packages.add_local_python_source("shared")
 with image.imports():
     import torch
 
-    from shared.picture_metrics import PictureMetrics
+    from shared.evaluation_metrics import EvaluationMetrics
     from shared.pictures import (
         PictureError,
         SheetRow,
@@ -122,7 +178,7 @@ class Pictures:
 
 
 def agreement_scores(
-    metrics: "PictureMetrics",
+    metrics: "EvaluationMetrics",
     pictures: Pictures,
     method: str,
     view: View,
@@ -144,7 +200,7 @@ def agreement_scores(
 
 
 def measure_view(
-    metrics: "PictureMetrics", pictures: Pictures, evaluation: Evaluation, view: View
+    metrics: "EvaluationMetrics", pictures: Pictures, evaluation: Evaluation, view: View
 ) -> Result:
     neighbour = neighbour_of(view, evaluation.views)
     result = Result(view, None if neighbour is None else neighbour.label)
@@ -215,7 +271,7 @@ def draw_sheets(
     return sheets
 
 
-def measure(folder: Path, metrics: "PictureMetrics") -> dict[str, bytes]:
+def measure(folder: Path, metrics: "EvaluationMetrics") -> dict[str, bytes]:
     evaluation = read_evaluation((folder / "evaluation.json").read_bytes())
     pictures = Pictures(folder)
     for view in evaluation.views:
@@ -223,7 +279,9 @@ def measure(folder: Path, metrics: "PictureMetrics") -> dict[str, bytes]:
     results = [
         measure_view(metrics, pictures, evaluation, view) for view in evaluation.views
     ]
-    versions = {name: version(name) for name in ("torch", "torchmetrics", "lpips")}
+    versions = {
+        name: version(name) for name in ("torch", "torchmetrics", "lpips", "dreamsim")
+    }
     result = report(evaluation, results, versions)
     return {
         "result.json": json.dumps(result, indent=1, allow_nan=False).encode(),
@@ -236,7 +294,7 @@ def measure(folder: Path, metrics: "PictureMetrics") -> dict[str, bytes]:
 def measure_on_volume(folder: str) -> dict[str, bytes] | str:
     try:
         device = "cuda" if torch.cuda.is_available() else "cpu"
-        return measure(Path("/pictures") / folder, PictureMetrics(device))
+        return measure(Path("/pictures") / folder, EvaluationMetrics(device))
     except EvaluationError as error:
         return str(error)
 

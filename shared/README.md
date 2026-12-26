@@ -490,6 +490,8 @@ evaluation = Evaluation(
 
 - PSNR, SSIM and `lpips_alex` are the numbers that gsplat publishes. `lpips_vgg` is the one in the published tables of Gaussian splatting, which leave the colours at 0 to 1 for it. Compare a number only with one that was made the same way.
 - Inside a mask, only the pixels inside count. The truth is put in place of everything outside first, because SSIM and LPIPS also look at the surroundings of a pixel.
+- DreamSim is the ensemble of three networks that its authors recommend, version 0.2.1. It squeezes a picture to 224 x 224 pixels and says how alike two pictures look as a whole. It does not see fine detail, so read it next to LPIPS.
+- DreamSim has no map of errors. So inside a mask it compares the smallest square around the mask, at least 224 pixels wide, with the truth put in place of everything outside the mask. In a whole picture a small mask would always look nearly right. Compare this number only with one that was made the same way.
 - The agreement moves each pixel into the nearest other view of the same splat. `Agreement` compares the colours where both views see the same surface. `Conflicts` is the part of the pixels where the other view looks through that surface. `Seen twice` is the part of the picture that could be compared. A blurred picture agrees easily, so never read the agreement alone.
 - A mean goes first over the views of a scene and then over the scenes. It counts only views where every method delivered, so that a method cannot gain by failing on hard views.
 - A broken, missing or wrongly sized picture of a method is a failure of that method, and the run goes on. A problem with the truth, the input, the mask or `evaluation.json` ends the run in one sentence.
@@ -505,7 +507,7 @@ from shared.gpu_image import gpu_image
 image = with_picture_metrics(gpu_image).add_local_python_source("shared")
 ```
 
-`PictureMetrics("cuda").compare(picture, truth)` from `shared/picture_metrics.py` then returns PSNR, SSIM and both LPIPS of one picture, as the command does. It takes NumPy arrays with 8 bits per colour. The table of a model card still comes from the command, or is compared with it.
+`PictureMetrics("cuda").compare(picture, truth)` from `shared/picture_metrics.py` then returns PSNR, SSIM and both LPIPS of one picture, as the command does. DreamSim comes only from the command. The arrays hold 8 bits per colour. The table of a model card still comes from the command, or is compared with it.
 
 ## Checks
 
@@ -520,6 +522,6 @@ Each command compares our code with something from outside and prints one line p
 | `uv run check-fitting` | the loss of gsplat's own trainer, a made-up scene that is known exactly, frozen splats and values bit for bit, a fit that stops and goes on | Modal, less than 0.03 USD |
 | `uv run check-photo-lift` | walls, a floor and a post known by hand, exact depth and true second cameras in twelve places, the time per photo | Modal, less than 0.05 USD |
 | `uv run check-test-scenes` | the committed checksums of all test scenes, the held-out photos that the sources name, a scene damaged on purpose, training code that asks for a test scene | Modal, less than 0.02 USD |
-| `uv run check-evaluation` | torchmetrics as gsplat uses it, scikit-image, answers known by hand, and the whole command on real photos | Modal, less than 0.05 USD |
+| `uv run check-evaluation` | torchmetrics as gsplat uses it, scikit-image, the example that the authors of DreamSim publish, answers known by hand, and the whole command on real photos | Modal, less than 0.05 USD |
 | `uv run check-training-scenes` | the list of the training scenes, their scene files, OpenCV, points carried from photo to photo | Modal, less than 0.05 USD |
 | `uv run check-jobs` | a run that dies, a run that never ends, a run in which one input fails, runs above the limits | Modal, less than 0.01 USD |

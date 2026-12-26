@@ -14,10 +14,12 @@ METRICS = {
     "ssim": ("SSIM", ".4f"),
     "lpips_alex": ("LPIPS alex", ".4f"),
     "lpips_vgg": ("LPIPS vgg", ".4f"),
+    "dreamsim": ("DreamSim", ".4f"),
     "psnr_in_mask": ("PSNR in mask", ".2f"),
     "ssim_in_mask": ("SSIM in mask", ".4f"),
     "lpips_alex_in_mask": ("LPIPS alex in mask", ".4f"),
     "lpips_vgg_in_mask": ("LPIPS vgg in mask", ".4f"),
+    "dreamsim_in_mask": ("DreamSim in mask", ".4f"),
     "agreement_psnr": ("Agreement (dB)", ".2f"),
     "agreement_share": ("Seen twice", ".1%"),
     "agreement_conflicts": ("Conflicts", ".1%"),
@@ -28,8 +30,12 @@ DEFINITIONS = {
     "lpips_alex": "lpips 0.1, AlexNet, colours scaled to -1..1, as gsplat does",
     "lpips_vgg": "lpips 0.1, VGG16, colours left at 0..1, as the published tables of "
     "Gaussian splatting do. Values with colours at -1..1 differ",
+    "dreamsim": "dreamsim 0.2.1, the ensemble, the whole picture squeezed to 224 x 224 "
+    "pixels, as its authors do",
     "in_mask": "the truth is put in place of every pixel outside the mask, then the "
     "maps of the metric are averaged over the pixels inside",
+    "dreamsim_in_mask": "DreamSim has no map, so with the truth outside the mask it "
+    "compares the smallest square around the mask, at least 224 pixels wide",
     "agreement_psnr": "each pixel is moved into the neighbouring view with depth and "
     "cameras, and the colours are compared where both views see the same surface",
     "agreement_share": "part of the picture that the neighbouring view sees too, with "
@@ -446,9 +452,9 @@ def model_card_table(result: Mapping[str, Any]) -> str:
                 lines += [difference_line(methods[key]["name"], differences), ""]
     lines += [
         (
-            "Higher is better for PSNR, SSIM and agreement. Lower is better for LPIPS and "
-            "conflicts. A blurred picture agrees with its neighbour easily, so read the "
-            "agreement together with the other numbers."
+            "Higher is better for PSNR, SSIM and agreement. Lower is better for LPIPS, "
+            "DreamSim and conflicts. A blurred picture agrees with its neighbour easily, "
+            "so read the agreement together with the other numbers."
         ),
         "",
     ]

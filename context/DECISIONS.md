@@ -2,6 +2,14 @@
 
 Add an entry when you decide something that the next agent would otherwise have to decide again. Newest date first.
 
+## 2026-12-26: DreamSim in the evaluation
+
+- **`uv run evaluate` measures DreamSim with the package of its authors, not with code of our own.** Then our numbers can stand beside published ones. The check repeats the two distances that their README gives for their example. `PictureMetrics` stays without DreamSim, because the compressor uses it in an image that does not have these packages.
+- **Inside a mask DreamSim compares the smallest square around the mask, at least 224 pixels wide.** Everything outside the mask shows the truth in both pictures, as for LPIPS. DreamSim gives one number and no map, so nothing can be averaged over the mask. In the whole picture a small mask would always look nearly right. A square under 224 pixels would have to be enlarged, and the networks would judge the blur.
+- **We pin the code of DINO ourselves.** The package takes it from the main branch of its repository each time it starts. A folder of the pinned commit at the place where PyTorch looks first stops that.
+- **The image reads no pickled file at run time.** The weights of DreamSim and LPIPS are pickled files. `TORCH_FORCE_WEIGHTS_ONLY_LOAD=1` makes PyTorch read them as plain tensors, also where a package asks for the open way. The files of LPIPS and VGG16 are older than that, so they are saved anew while the image is built. All files have a pinned checksum.
+- **Licences of what we added, all only installed on Modal and only used to measure:** DreamSim MIT, and its README names no other licence for the weights; DINO, `peft`, `transformers`, `timm` and `accelerate` Apache-2.0; `open-clip-torch` MIT.
+
 ## 2026-12-26: compressor
 
 - **We go on with our own chain and do not ship settings for splat-transform instead.** With 500,000 splats and equal bytes the chain is 1.9 dB better, as the mean of four scenes and against renders of the input. The limit was 0.5 dB. It loses on one of the four, and against the photos no file is better than another. The test scenes decide. [Section 5.9 of the note](../research/compressor.md#59-first-runs) has every number of this list.
