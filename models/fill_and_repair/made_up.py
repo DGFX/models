@@ -11,19 +11,19 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from models.fill_and_repair.pairs import GREEN, Pair
 
-# Places of the train part that show no people and no number plates.
-PLACES = (
-    "5abc2506b53b042ead637d86",
-    "5acf8ca0f3d8a750097e4b15",
-    "5adc6bd52430a05ecb2ffb85",
-    "5bfd0f32ec61ca1dd69dc77b",
-    "5c20ca3a0843bc542d94e3e2",
-    "5b6e716d67b396324c2d77cb",
-    "5bff3c5cfe0ea555e6bcbf3a",
-    "5c34529873a8df509ae57b58",
-    "5c1dbf200843bc542d8ef8c4",
-    "5bce7ac9ca24970bce4934b6",
-)
+# Places that show no people and no number plates, with their split in data/scenes.csv.
+PLACES = {
+    "5abc2506b53b042ead637d86": "train",
+    "5acf8ca0f3d8a750097e4b15": "train",
+    "5adc6bd52430a05ecb2ffb85": "train",
+    "5bfd0f32ec61ca1dd69dc77b": "train",
+    "5c20ca3a0843bc542d94e3e2": "train",
+    "5b6e716d67b396324c2d77cb": "train",
+    "5bff3c5cfe0ea555e6bcbf3a": "train",
+    "5c34529873a8df509ae57b58": "val",
+    "5c1dbf200843bc542d8ef8c4": "train",
+    "5bce7ac9ca24970bce4934b6": "train",
+}
 DAMAGE = ("floaters", "needles", "blur", "ghosts", "holes")
 
 
@@ -230,7 +230,7 @@ def make_pairs(scene: Path, number: int) -> list[Pair]:
         "source": "blendedmvs",
         "scene": scene.name,
         "licence": "CC BY 4.0",
-        "split": "train",
+        "split": PLACES[scene.name],
     }
     return [
         Pair(

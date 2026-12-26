@@ -104,7 +104,7 @@ No training pairs exist yet. The examples on this page are made from ten places:
 |---|---|---|---|
 | BlendedMVS | CC BY 4.0 | testing the code | 10 places, 30 pairs |
 
-Split: all ten belong to `train`. None is a test scene.
+Split: nine belong to `train`, `5c34529873a8df509ae57b58` to `val`. None is a test scene.
 
 ### Training pairs
 
