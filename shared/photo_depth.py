@@ -1,5 +1,4 @@
 import math
-from dataclasses import dataclass
 
 import numpy as np
 import torch
@@ -12,17 +11,10 @@ from torch.nn.functional import interpolate
 from torchvision.transforms.functional import normalize, to_tensor
 
 from shared.cameras import Camera
+from shared.photo_lift import PhotoDepth
 
+LONGEST = 504
 PATCH = 14
-
-
-@dataclass(frozen=True)
-class PhotoDepth:
-    photo: np.ndarray
-    camera: Camera
-    focal_from: str
-    depth: np.ndarray
-    sky: np.ndarray
 
 
 def load_network(name: str) -> nn.Module:
@@ -34,8 +26,8 @@ def load_network(name: str) -> nn.Module:
     return network.eval()
 
 
-def network_input(photo: Image.Image, longest: int) -> Tensor:
-    shrink = longest / max(photo.size)
+def network_input(photo: Image.Image) -> Tensor:
+    shrink = LONGEST / max(photo.size)
     size = [PATCH * math.floor(side * shrink / PATCH + 0.5) for side in photo.size]
     way = Image.Resampling.HAMMING if shrink < 1 else Image.Resampling.BICUBIC
     small = to_tensor(photo.resize((size[0], size[1]), way))
@@ -56,18 +48,40 @@ def focal_from_exif(photo: Image.Image) -> float | None:
     return equivalent * math.hypot(*photo.size) / math.hypot(36, 24)
 
 
+def fitted(shape: Tensor, metres: Tensor, is_solid: Tensor) -> Tensor:
+    """Brings `shape` to `metres` with one scale and one shift.
+
+    In every round of least squares, pixels that do not fit count less.
+    """
+    known = metres[is_solid].double()
+    rows = torch.stack([shape[is_solid].double(), torch.ones_like(known)], dim=1)
+    rows /= known[:, None]
+    weight = torch.ones_like(rows[:, :1])
+    for _ in range(10):
+        found = torch.linalg.lstsq(rows * weight, weight).solution
+        weight = (rows @ found - 1).abs().clamp(min=0.01) ** -0.5
+    scale, shift = found[:, 0]
+    return (scale * shape + shift).clamp(min=0.05 * known.median().item())
+
+
 def at_photo_size(values: Tensor, photo: Image.Image) -> np.ndarray:
     size = (photo.height, photo.width)
-    return interpolate(values[None], size, mode="bilinear")[0, 0].cpu().numpy()
+    return interpolate(values, size, mode="bilinear")[0, 0].cpu().numpy()
 
 
 class DepthModel:
+    """Finds the depth of one photo in metres.
+
+    The details come from DA3MONO-LARGE. Its depth has no unit and can be bent, so it
+    is fitted to DA3METRIC-LARGE.
+    """
+
     def __init__(self) -> None:
         self.metric = load_network("DA3METRIC-LARGE")
+        self.mono = load_network("DA3MONO-LARGE")
         self.base = load_network("DA3-BASE")
 
-    def guess_focal(self, photo: Image.Image) -> float:
-        picture = network_input(photo, 504)
+    def guess_focal(self, picture: Tensor, photo: Image.Image) -> float:
         lens = run_network(self.base, picture)["intrinsics"][0, 0]
         across = lens[0, 0] * photo.width / picture.shape[2]
         down = lens[1, 1] * photo.height / picture.shape[1]
@@ -76,25 +90,23 @@ class DepthModel:
     def __call__(self, photo: Image.Image, focal: float | None = None) -> PhotoDepth:
         in_exif = focal_from_exif(photo)
         photo = ImageOps.exif_transpose(photo).convert("RGB")
+        picture = network_input(photo)
         if focal is not None:
             focal_from = "given"
         elif in_exif is not None:
             focal, focal_from = in_exif, "exif"
         else:
-            focal, focal_from = self.guess_focal(photo), "guessed"
-        picture = network_input(photo, 504)
-        found = run_network(self.metric, picture)
+            focal, focal_from = self.guess_focal(picture, photo), "guessed"
         shrink = (picture.shape[2] / photo.width + picture.shape[1] / photo.height) / 2
+        seen = run_network(self.metric, picture)
+        metres = seen["depth"] * focal * shrink / 300
+        shape = run_network(self.mono, picture)["depth"]
+        depth = fitted(shape, metres, seen["sky"] < 0.3)
+        middle = (photo.width / 2, photo.height / 2)
         return PhotoDepth(
-            np.asarray(photo),
-            Camera(
-                "photo",
-                *photo.size,
-                (focal, focal),
-                (photo.width / 2, photo.height / 2),
-                np.eye(4),
-            ),
+            np.array(photo),
+            Camera("photo", *photo.size, (focal, focal), middle, np.eye(4)),
+            at_photo_size(depth, photo),
+            at_photo_size(seen["sky"], photo) >= 0.3,
             focal_from,
-            at_photo_size(found["depth"] * focal * shrink / 300, photo),
-            at_photo_size(found["sky"], photo) >= 0.3,
         )

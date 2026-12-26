@@ -9,8 +9,8 @@ from torch import Tensor
 from torch.nn.functional import max_pool1d, max_pool2d, normalize, pad
 
 from shared.cameras import Camera
-from shared.renderer import SplatTensors, render, to_tensors
-from shared.splats import Splat, build_splat
+from shared.renderer import SplatTensors, render, render_features, to_tensors
+from shared.splats import FLAT_WAVE, Splat, build_splat
 
 STEEPEST_STEP = 4.0
 WIDEST_EDGE = 0.012
@@ -137,7 +137,7 @@ def colours_that_draw(
 ) -> Tensor:
     for _ in range(COLOUR_ROUNDS):
         marks = pad(colours, (0, 1), value=1).requires_grad_()
-        drawn = render(discs, camera, "classic", features=marks).features
+        [drawn], _ = render_features(discs, [camera], marks, "classic")
         seen, alpha = drawn.detach().split([3, 1], dim=-1)
         missing = pad(photo * alpha - seen, (0, 1), value=1)
         [pulled] = torch.autograd.grad(drawn, marks, missing)
@@ -169,7 +169,7 @@ def lift_photo(seen: PhotoDepth) -> Splat:
         discs.sizes.log().cpu().numpy(),
         discs.rotations.cpu().numpy(),
         discs.opacities.logit().cpu().numpy(),
-        ((colours - 0.5) / 0.28209479177387814)[:, None].cpu().numpy(),
+        ((colours - 0.5) / FLAT_WAVE)[:, None].cpu().numpy(),
     )
     origins = [("photo", "<u4"), ("pixel_x", "<u2"), ("pixel_y", "<u2")]
     table = np.zeros(len(splat), [*splat.table.dtype.descr, *origins])
@@ -277,7 +277,7 @@ def look_from(
     view = render(to_tensors(splat), camera, drawing)
     surfaces = [without_specks(surface_of(seen)) for seen in photos]
     known = view.alpha >= 0.95
-    known &= ~passes_close_behind(surfaces, camera, view.depth)
+    known &= ~passes_close_behind(surfaces, camera, view.depth * known)
     colour = (view.colour / view.alpha.clamp(min=0.95)[..., None]).clamp(0, 1)
     picture = (colour * 255).round().byte()
     picture[~known] = picture.new_tensor([0, 255, 0])

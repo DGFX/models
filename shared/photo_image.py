@@ -7,6 +7,10 @@ DA3_WEIGHTS = {
         "4010e39f3634a45bc60553321fb49fb760bd594e",
         "bbea5b0b3ee389849cffa7ddae89de064a90abd2b055fc5aa99aac68db324776",
     ),
+    "DA3MONO-LARGE": (
+        "f465978e618db8cc79c83b8bbf24964857db1875",
+        "7a799a7f95eb8d4c404c2ca8be3dc3276b350a417ddc4420db72ba850cc0e960",
+    ),
     "DA3-BASE": (
         "f4a6c9b3c95e41c82048423d3493a81ec3fa810e",
         "e01067dc1659613083d9145a9a2547ccdbe6ccbbf83c4fe7b3e8a4e2bdae78b5",

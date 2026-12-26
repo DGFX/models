@@ -475,3 +475,18 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,T4,0.0582,0.0216,dgfx-models-check-fitting-1224-103148: the checks of the fitting routine
 2026-12-26,shared base,CPU,0.0063,0.0015,dgfx-models-publish-splats-1226-190956: copies the splats of 15 test scenes to their volume
 2026-12-26,shared base,CPU,0.0211,0.0078,dgfx-models-check-test-scenes-1226-191057: compares 15 test scenes with the list
+2026-12-24,fill and repair model,CPU,0.0159,0.0086,dgfx-models-lift-places-1224-094659: one photo from each of the 28 places
+2026-12-24,fill and repair model,CPU,0.0159,0.0023,dgfx-models-lift-places-1224-095522: one photo from each of the 28 places
+2026-12-24,fill and repair model,T4,0.0571,0.0177,dgfx-models-lift-networks-1224-095808: four depth networks on the 28 places
+2026-12-24,fill and repair model,T4,0.0571,0.0338,dgfx-models-lift-networks-1224-100022: four depth networks on the 28 places
+2026-12-24,fill and repair model,T4,0.0286,0.0300,dgfx-models-lift-exact-1224-100253: the lift with exact depth from true second cameras
+2026-12-24,fill and repair model,T4,0.0429,0.0066,dgfx-models-lift-exact-1224-101841: the lift with exact depth from true second cameras
+2026-12-24,fill and repair model,T4,0.0429,0.0464,"dgfx-models-lift-networks-1224-101934: four depth networks on the 28 places, photos made smaller in six ways"
+2026-12-24,fill and repair model,T4,0.0429,0.0048,dgfx-models-lift-exact-1224-102041: the lift with exact depth from true second cameras
+2026-12-24,fill and repair model,T4,0.0429,0.0312,dgfx-models-lift-exact-1224-102505: the lift with exact depth from true second cameras
+2026-12-24,fill and repair model,T4,0.0571,0.0635,"dgfx-models-lift-depth-table-1224-103548: four ways to get depth for the lift, on the 28 places"
+2026-12-26,fill and repair model,T4,0.0571,0.0316,dgfx-models-check-photo-lift-1226-193220: the checks of depth and lift for one photo
+2026-12-26,fill and repair model,T4,0.0714,0.0295,"dgfx-models-lift-last-numbers-1226-194022: the final lift on 28 places, the limit of its rule, wrong focal lengths, lifts for the first look"
+2026-12-26,fill and repair model,CPU,0.0079,0.0060,dgfx-models-examples-1226-194102: ten made-up pairs per job
+2026-12-26,fill and repair model,L40S,0.0577,0.0189,dgfx-models-lift-first-look-1226-194838: ten lifted photos filled by the untrained model
+2026-12-26,fill and repair model,T4,0.0571,0.0153,dgfx-models-check-photo-lift-1226-194840: the checks of depth and lift for one photo
