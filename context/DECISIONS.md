@@ -2,6 +2,20 @@
 
 Add an entry when you decide something that the next agent would otherwise have to decide again. Newest date first.
 
+## 2026-12-26: compressor
+
+- **We go on with our own chain and do not ship settings for splat-transform instead.** With 500,000 splats and equal bytes the chain is 1.9 dB better, as the mean of four scenes and against renders of the input. The limit was 0.5 dB. It loses on one of the four, and against the photos no file is better than another. The test scenes decide. [Section 5.9 of the note](../research/compressor.md#59-first-runs) has every number of this list.
+- **Splats merge in pairs, and no splat gets a score.** The plan was to score each splat by the damage that its removal does, and to merge the rest into the best ones. Merging in pairs was 6.7 dB better than removing by that score on one scene and 3.5 dB on another.
+- **Merging and correcting follow the rule of the web viewer, with the setting `web-viewer-fast`.** With `classic` the same chain came out 0.9 dB worse in the web viewer, and that is where people look at our files. Every result is still judged with `web-viewer`.
+- **The rounding of the file inside the correction and a palette that moves with it are out.** They brought 0.01 and 0.03 dB and no bytes. A step has to bring 0.1 dB.
+- **The next thing to improve is where our cameras stand.** With the real cameras one scene gains another 2.2 dB. The lost scene has a wall that our cameras hardly see, and the merged wall gets holes. Counting unseen splats ten times more did not close them and cost 0.1 dB elsewhere, so `PRIOR` stays 0.1.
+- **splat-transform runs with a raised block size.** `BLOCK_SIZE` is `1 << 23` instead of `1 << 21` in our copy of `dist/cli.mjs`. A file below the old limit comes out byte for byte the same, and scenes of 2.5M and 3M splats go through in about 4 minutes. The tool wants about 2.05 GiB of memory per million splats before it starts. So the app no longer needs its plain `--decimate` above 2,097,152 splats.
+- **The files of splat-transform get 16,384 palette entries.** Its palette search runs on CUDA in our image, because without a graphics device it would take hours. 65,536 entries make a file of 500,000 splats 2.0 MB larger for 0.3 dB, and more splats bring about three times as much for the same bytes.
+- **MesonGS++ is not run.** Its repository says MIT, but files that it cannot run without carry the licence of the Inria group, which forbids commercial use. We cite its published numbers.
+- **None of our four scenes may ever move to `val` or `locked`,** because we chose settings while looking at them: `10T6pHE4lTzb8CxretC33lWF3PLiHGmod`, `1160-uaebkLWzoBR7OBT-N-GgzY25LvBl`, `1SgXNp5ImRjkyo83kXPT6lju6aJJ-79Em` and `1sGqN9LMZ4kiA3DQ-qN8XX5E1ZkxEFOGq`. Only the first one is in `data/scenes.csv`, because the others have faults in their cameras, masks or scale. Choose the next settings on scenes of `train`.
+- **The chain runs on the L4.** It costs the same as on the T4 and is a quarter faster. On the A10 a file costs a quarter more.
+- **Licences of what we added, all only installed on Modal:** `KissGsVanilla` Apache-2.0, only to compare with. `scipy` and `numpy` BSD-3-Clause, `pillow` MIT-CMU, Node.js MIT with parts under similar licences. Only for measuring: `lpips` BSD-2-Clause with the weights of AlexNet and VGG16, BSD-3-Clause, and `torchmetrics` Apache-2.0.
+
 ## 2026-12-24: fitting
 
 - **gsplat makes every splat that trains a model or ships. InstantGS only makes splats of the 15 locked test scenes.** InstantGS costs less than a tenth of a gsplat fit made the published way and came out 0.9 dB better on both scenes we compared. Its licence is Apache-2.0, but parts of it match the code of the Inria group, which forbids commercial use: 58 of the 1,225 lines of its Python shell, 40 of the 10,550 lines of its core, and the layout of the buffers in its rasterizer. Our models are meant for a product that is sold. A splat of a test scene only measures, and the Inria licence allows evaluation. So `fit_with_instantgs` refuses every other scene. We start its shell as it is and copied nothing from it.
