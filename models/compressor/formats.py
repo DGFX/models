@@ -12,7 +12,7 @@ import numpy as np
 from models.compressor.drawings import BROWSER
 from models.compressor.image import SCENES, gpu_image, scene_volume
 from shared.modal_jobs import Job, paid, run_job
-from shared.splats import BASE_COLOUR, POSITION, ROTATION, SIZE, Splat
+from shared.splats import BASE_COLOUR, FLAT_WAVE, POSITION, ROTATION, SIZE, Splat
 
 with gpu_image.imports():
     from scipy.spatial import cKDTree
@@ -26,7 +26,6 @@ with gpu_image.imports():
 SOURCE = SCENES / "10T6/tool/250000.ply"
 FOLDER = SCENES / "formats"
 VIEWS = 8
-FLAT_COLOUR = 0.28209479177387814
 
 app = modal.App(include_source=False)
 
@@ -108,7 +107,7 @@ def colours_from_the_side(splat: Splat, directions: np.ndarray) -> np.ndarray:
     x, y, z = directions.T
     basis = np.stack(
         [
-            FLAT_COLOUR * np.ones_like(x),
+            FLAT_WAVE * np.ones_like(x),
             -0.4886025119029199 * y,
             0.4886025119029199 * z,
             -0.4886025119029199 * x,
@@ -154,7 +153,7 @@ def errors_of(before: Splat, after: Splat) -> dict[str, Any]:
         "turn in degrees": typical_and_largest(turn),
         "opacity in percent": typical_and_largest(100 * np.abs(opacity)),
         "base colour in levels": typical_and_largest(
-            255 * FLAT_COLOUR * np.abs(base).max(1)
+            255 * FLAT_WAVE * np.abs(base).max(1)
         ),
         "colour from the side in levels": typical_and_largest(
             255 * np.abs(side).max(1)

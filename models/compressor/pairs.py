@@ -5,9 +5,10 @@ import torch
 from torch import Tensor
 
 from models.compressor.drawings import DRAWING
-from models.compressor.sog import FLAT_COLOUR, morton_order, rotation_matrices
+from models.compressor.sog import morton_order, rotation_matrices
 from shared.cameras import Camera
 from shared.renderer import SplatTensors, render_features, world_to_camera
+from shared.splats import FLAT_WAVE
 
 PIXEL_BLUR = 0.3
 COVERAGE = 0.5
@@ -178,7 +179,7 @@ def crowd_of(splats: SplatTensors, sight: Sight) -> Blobs:
     blur = PIXEL_BLUR * sight.pixel.square()
     spread = (turns * variances[:, None]) @ turns.mT
     spread = spread + blur[:, None, None] * torch.eye(3, device=blur.device)
-    colours = FLAT_COLOUR * splats.harmonics[:, 0]
+    colours = FLAT_WAVE * splats.harmonics[:, 0]
     traits = torch.cat(
         [
             colours,

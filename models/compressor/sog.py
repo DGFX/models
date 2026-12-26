@@ -14,12 +14,12 @@ from torch import Tensor
 from torch.nn.functional import normalize
 
 from shared.renderer import SplatTensors
+from shared.splats import FLAT_WAVE
 
 POSITION_CODES = 65535
 OPAQUE = 204
 LEVELS = 256
 PALETTE_ROW = 64
-FLAT_COLOUR = 0.28209479177387814
 
 SIZE_STEP = 0.1
 COLOUR_STEP = 1 / 64
@@ -150,7 +150,7 @@ class Rounding:
             logs.amin(0),
             logs.amax(0),
             even_levels(packed.log_sizes, SIZE_STEP),
-            even_levels(packed.base, COLOUR_STEP / FLAT_COLOUR),
+            even_levels(packed.base, COLOUR_STEP / FLAT_WAVE),
             fit_levels(packed.palette),
         )
 
