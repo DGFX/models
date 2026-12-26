@@ -21,6 +21,15 @@ with gpu_image.imports():
     import torch
     from PIL import Image
 
+    from models.compressor.correct import Targets
+    from models.compressor.exam import (
+        Exam,
+        cameras_of,
+        draw,
+        evenly,
+        grade,
+        open_exam,
+    )
     from models.compressor.infer import (
         CAMERAS,
         Clock,
@@ -31,15 +40,6 @@ with gpu_image.imports():
         targets_of,
         tensors_of,
         thin,
-    )
-    from models.compressor.correct import Targets
-    from models.compressor.exam import (
-        Exam,
-        cameras_of,
-        draw,
-        evenly,
-        grade,
-        open_exam,
     )
     from models.compressor.sog import Packed, sog_files, sog_size, write_sog
     from models.compressor.thin import BY_VIEWS, THINNINGS, Thinned
