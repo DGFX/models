@@ -309,6 +309,10 @@ Names of scenes behind `large`, `reference` or `publish`, or behind `--scenes` f
 
 `uv run copy-test-scenes` copies the scenes that have no checksums in the list yet. With names behind it, it copies those scenes again and complains if the result differs from the list. After you put splats on the volume, `uv run check-test-scenes --record-splats` writes their checksums into the list. Name the scenes to record only some of them.
 
+## Training scenes
+
+`shared/training_scenes.py` chooses and opens the scenes that models learn from. [docs/training-scenes.md](../docs/training-scenes.md#use-the-scenes-in-training) shows how.
+
 ## Jobs on Modal
 
 Start every job through `run_job`:
