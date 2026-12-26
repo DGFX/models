@@ -10,7 +10,7 @@ import urllib.request
 from collections.abc import Sequence
 from dataclasses import replace
 from io import BytesIO
-from itertools import combinations
+from itertools import combinations, product
 from pathlib import Path
 
 import modal
@@ -54,8 +54,11 @@ with image.imports():
         Rendering,
         SplatTensors,
         render,
+        render_colour,
         render_features,
+        seen_colours,
         to_tensors,
+        world_to_camera,
     )
 
 
@@ -279,7 +282,11 @@ def check_against_programs(
                 setting: pixels(render(splat, camera, setting)) for setting in DRAWINGS
             }
             scores = {setting: psnr(ours[setting], theirs) for setting in DRAWINGS}
-            others = max(scores[setting] for setting in DRAWINGS if setting != drawing)
+            others = max(
+                score
+                for setting, score in scores.items()
+                if setting not in (drawing, "web-viewer-fast")
+            )
             difference = np.abs(ours[drawing] - theirs)
             checks.expect(
                 scores[drawing] > 45 and scores[drawing] > others + 6,
@@ -288,6 +295,13 @@ def check_against_programs(
                 f"{others:.1f} dB, and {(difference.max(axis=2) > 2 / 255).mean():.2%} "
                 "of the pixels are more than 2 of 255 off",
             )
+            if drawing == "web-viewer":
+                fast = scores["web-viewer-fast"]
+                checks.expect(
+                    fast > max(40, others),
+                    f"web-viewer-fast: {name}, {camera.name}, has {fast:.1f} dB "
+                    "against the same picture",
+                )
             strips.append(
                 np.hstack([theirs, ours[drawing], (difference * 10).clip(0, 1)])
             )
@@ -345,6 +359,22 @@ def check_several_cameras(checks: Checks) -> None:
             error < 1e-4,
             f"{drawing}: own numbers and alpha from {len(cameras)} cameras in one call "
             f"are those of one call per camera (largest error {error:.1e})",
+        )
+
+
+def check_colours_alone(checks: Checks) -> None:
+    splat = to_tensors(made_up_splat(3000))
+    camera, background = look_at("", (0, 0, 0), (0, 0, 1), 64), (0.3, 0.6, 0.2)
+    colours = seen_colours(splat, world_to_camera(splat, camera))
+    below_zero = int((colours < 0).any(1).sum())
+    for drawing in DRAWINGS:
+        whole = render(splat, camera, drawing, background).colour
+        alone = render_colour(splat, camera, drawing, background)
+        error = (whole - alone).abs().max().item()
+        checks.expect(
+            below_zero > 0 and error < 1e-5,
+            f"{drawing}: render_colour draws the colours of render, with {below_zero} "
+            f"splats that have a colour below zero (largest error {error:.1e})",
         )
 
 
@@ -419,9 +449,10 @@ def measure_distances(name: str, splat: SplatTensors, cameras: list[Camera]) -> 
 
 def measure_speed(splat: SplatTensors, camera: Camera) -> None:
     print(
-        "| Setting | Draw (ms) | Draw and train (ms) | Memory (GB) |\n|---|---|---|---|"
+        "| Setting | Call | Draw (ms) | Draw and train (ms) | Memory (GB) |\n"
+        "|---|---|---|---|---|"
     )
-    for drawing in DRAWINGS:
+    for drawing, draw in product(DRAWINGS, (render, render_colour)):
         harmonics = splat.harmonics.clone().requires_grad_()
         positions = splat.positions.clone().requires_grad_()
         trained = replace(splat, harmonics=harmonics, positions=positions)
@@ -429,14 +460,15 @@ def measure_speed(splat: SplatTensors, camera: Camera) -> None:
         for _ in range(3):
             torch.cuda.synchronize()
             begin = time.perf_counter()
-            view = render(trained, camera, drawing)
+            view = draw(trained, camera, drawing)
             torch.cuda.synchronize()
             drawn = time.perf_counter()
-            view.colour.square().mean().backward()
+            colour = view.colour if isinstance(view, Rendering) else view
+            colour.square().mean().backward()
             torch.cuda.synchronize()
             trained_at = time.perf_counter()
         print(
-            f"| {drawing} | {1000 * (drawn - begin):.0f} "
+            f"| {drawing} | {draw.__name__} | {1000 * (drawn - begin):.0f} "
             f"| {1000 * (trained_at - begin):.0f} "
             f"| {torch.cuda.max_memory_allocated() / 1e9:.1f} |",
             flush=True,
@@ -477,6 +509,7 @@ def run_check() -> tuple[int, bytes]:
     measure_speed(splat, speed_camera)
     check_rows(checks)
     check_several_cameras(checks)
+    check_colours_alone(checks)
     check_picked_rows(checks)
     check_recovery(checks)
     sheet = BytesIO()

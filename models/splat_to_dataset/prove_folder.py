@@ -83,12 +83,19 @@ def record() -> dict[str, float | str | dict[str, float]]:
     }
 
 
+def depth_picture(path: Path) -> np.ndarray:
+    picture = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    if picture is None:
+        raise FileNotFoundError(path)
+    return picture
+
+
 def depths_at(model: "pycolmap.Reconstruction") -> tuple[np.ndarray, np.ndarray]:
     """The depth of every point that COLMAP found, and our depth at the same pixel."""
     unit = json.loads((FOLDER / "report.json").read_text())["depth_unit"]
     theirs, ours = [], []
     for photo in model.images.values():
-        depth = cv2.imread(str(FOLDER / "depths" / photo.name), cv2.IMREAD_UNCHANGED)
+        depth = depth_picture(FOLDER / "depths" / photo.name)
         points = [point for point in photo.points2D if point.has_point3D()]
         for point in points:
             column, row = point.xy.astype(int)

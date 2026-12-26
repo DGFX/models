@@ -10,6 +10,7 @@ from shared.camera_picker.space import sorted_axes
 from shared.renderer import SplatTensors, render_features, seen_colours
 
 PLACES_AT_ONCE = 8
+MOST_SPLATS_AT_ONCE = 2**24
 SIDE_PIXELS = 128
 EVERY_FIFTH = 5
 SIGNS = 5
@@ -131,8 +132,10 @@ def look_around(splats: SplatTensors, places: torch.Tensor, rays: Rays) -> Panor
     axes = sorted_axes(splats)[1]
     sizes = torch.stack([axes[:, :2].prod(1).sqrt(), axes[:, 0]])
     signs = torch.zeros((len(places), len(rays.towards), SIGNS), device="cuda")
-    for first in range(0, len(places), PLACES_AT_ONCE):
-        some = places[first : first + PLACES_AT_ONCE]
+    fitting = MOST_SPLATS_AT_ONCE // len(splats.positions)
+    at_once = max(1, min(PLACES_AT_ONCE, fitting))
+    for first in range(0, len(places), at_once):
+        some = places[first : first + at_once]
         own_signs = []
         for place in some:
             distance = (splats.positions - place).norm(dim=1).clamp(min=1e-6)
@@ -144,7 +147,7 @@ def look_around(splats: SplatTensors, places: torch.Tensor, rays: Rays) -> Panor
         opacity = opacity.reshape(len(some), -1, 1)
         own = torch.arange(len(some), device="cuda")
         drawn = drawn.reshape(len(some), -1, len(some), SIGNS - 1)[own, :, own]
-        signs[first : first + PLACES_AT_ONCE] = torch.cat(
+        signs[first : first + at_once] = torch.cat(
             [opacity, drawn / opacity.clamp(min=1e-6)], -1
         )
     return Panoramas(places, signs)

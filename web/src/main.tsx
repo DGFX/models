@@ -1,11 +1,8 @@
 import { createRoot } from "react-dom/client";
+import { App } from "./app";
+import "./styles.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("index.html has no #root element");
 
-createRoot(root).render(
-  <main>
-    <h1>DGFX models</h1>
-    <p>No model is trained yet, so there is nothing to test here.</p>
-  </main>,
-);
+createRoot(root).render(<App />);

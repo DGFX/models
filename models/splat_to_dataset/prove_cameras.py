@@ -80,7 +80,7 @@ with image.imports():
     from shared.camera_picker.sight import picture_faults
     from shared.camera_picker.up import find_up
     from shared.pictures import SheetRow, draw_sheet
-    from shared.renderer import SplatTensors, render
+    from shared.renderer import SplatTensors, render_colour
 
 
 @dataclass(frozen=True)
@@ -121,7 +121,7 @@ def summed_up(measured: "Measured") -> dict[str, float]:
 def tile(splats: "SplatTensors", camera: Camera) -> np.ndarray:
     shrink = 2 * TILE_PIXELS / max(camera.width, camera.height)
     small = camera.resized(round(camera.width * shrink), round(camera.height * shrink))
-    colour = render(splats, small).colour.clamp(0, 1)
+    colour = render_colour(splats, small).clamp(0, 1)
     return (colour * 255).round().byte().cpu().numpy()
 
 

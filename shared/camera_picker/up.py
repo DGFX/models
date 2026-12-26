@@ -25,7 +25,7 @@ from shared.camera_picker.looks import (
 )
 from shared.camera_picker.panorama import Panoramas, Rays
 from shared.camera_picker.sight import clear_rays, missing_shares, picture_means
-from shared.renderer import SplatTensors, render
+from shared.renderer import SplatTensors, render_colour
 
 WAYS = 100
 PLACES = 16
@@ -196,7 +196,7 @@ class Pictures:
                 camera_at(self.frame, place, turn)
                 for place, turn in zip(panoramas.places, turns, strict=True)
             ]
-            views = [render(self.splats, camera).colour for camera in cameras]
+            views = [render_colour(self.splats, camera) for camera in cameras]
             result = self.network.calibrate(
                 torch.stack(views).permute(0, 3, 1, 2).clamp(0, 1),
                 priors={"focal": torch.full((len(turns),), self.frame.focal[0]).cuda()},

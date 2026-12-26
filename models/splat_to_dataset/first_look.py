@@ -58,7 +58,7 @@ with image.imports():
         with_frame,
     )
     from shared.camera_picker.picker import Picked
-    from shared.renderer import render, to_tensors
+    from shared.renderer import render_colour, to_tensors
 
 
 def folder_of(scene: str, name: str = "") -> Path:
@@ -171,7 +171,7 @@ def draw() -> int:
             }
             for name, card in splats.items():
                 write_photo(
-                    target / paths[name], render(card, camera, drawing="classic").colour
+                    target / paths[name], render_colour(card, camera, "classic")
                 )
             pictures = {name: paths[name] for name in METHODS}
             views.append(
