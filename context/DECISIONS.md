@@ -2,6 +2,17 @@
 
 Add an entry when you decide something that the next agent would otherwise have to decide again. Newest date first.
 
+## 2026-12-24: fitting
+
+- **gsplat makes every splat that trains a model or ships. InstantGS only makes splats of the 15 locked test scenes.** InstantGS costs less than a tenth of a gsplat fit made the published way and came out 0.9 dB better on both scenes we compared. Its licence is Apache-2.0, but parts of it match the code of the Inria group, which forbids commercial use: 58 of the 1,225 lines of its Python shell, 40 of the 10,550 lines of its core, and the layout of the buffers in its rasterizer. Our models are meant for a product that is sold. A splat of a test scene only measures, and the Inria licence allows evaluation. So `fit_with_instantgs` refuses every other scene. We start its shell as it is and copied nothing from it.
+- **InstantGS trains with whole splats, `--compact_box_mult 1`.** Its authors leave out the soft edges of the splats while they train and while they measure. Every other viewer draws the edges, so such a splat looks worse there: `bonsai` had 32.48 dB in their own program and 31.72 dB in ours. Trained with whole splats it has 32.95 dB in ours. The authors publish 32.51 dB.
+- **The loss uses `fused-ssim`, as gsplat's own trainer does.** The code of Inria uses it too, but it is not theirs: their README links to the repository of its author. We compared the two line by line, and the shared lines are names and plain CUDA calls.
+- **The routine keeps the units and the axes of the scene.** gsplat's trainer moves, turns and scales every scene first. We scale the learning rates and the noise instead, so the splat fits its cameras as it is.
+- **The sizes of the first splats come from the search tree of scipy.** gsplat compares every point with every other one, which took 60 seconds for 1 million points. The sizes are the same.
+- **gsplat fits run on the L40S.** All three cards we tried cost the same per fit, within a tenth, and the L40S is the fastest. InstantGS runs on the L4, because most of its time goes into reading photos.
+- **References train for 15,000 steps.** On `bonsai` and `stump` that is 1.5 and 0.5 dB better than 7,000 steps, and 0.3 dB below the published way with 30,000 steps and no limit. 30,000 steps would double the price.
+- **Licences of what we added, all only installed on Modal:** `fused-ssim` MIT, `scipy` BSD-3-Clause, `InstantGS` Apache-2.0 with the limit above. `micromamba` (BSD-3-Clause) installs what InstantGS asks for, among it the GNU compiler, which is GPL with the exception for what it builds.
+
 ## 2026-12-24: splat reader
 
 - **Train on an A10 with our own sparse convolution.** A whole step is only 1.14 to 1.15 times slower than with spconv, and the note sets the limit at 2 times. The last wheels of spconv are from December 2024 and for CUDA 12.6, where PyTorch ends at 2.14. Ours needs only torch. Both use the same weights, so a later change is one argument.

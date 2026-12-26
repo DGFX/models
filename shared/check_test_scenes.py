@@ -29,6 +29,7 @@ from shared.locked_scenes import (
     write_scene_list,
 )
 from shared.modal_jobs import Job, paid, run_job
+from shared.splats import read_ply_header
 
 SPLATS = ("splat.ply", "reference.ply")
 
@@ -152,6 +153,12 @@ def check_scene(name: str, with_damage: bool) -> tuple[int, dict[str, str]]:
         f"{name}: the {len(entry['held_out_photos'])} held-out photos are those that "
         "the source holds out",
     )
+    if "reference.ply" in found:
+        [table, *_] = read_ply_header(VOLUME_FOLDER / name / "reference.ply").elements
+        checks.expect(
+            table.count <= 1_000_000,
+            f"{name}: reference.ply has {table.count:,} splats, at most 1,000,000",
+        )
     if not wrong:
         check_photo_sizes(checks, name, entry)
         if with_damage:

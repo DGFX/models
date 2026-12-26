@@ -2,7 +2,7 @@
 
 This repo is where we will train models for 3D work and build one web app to test them. Most of the planned models work on Gaussian splats, which are 3D scenes made of many small soft blobs of colour.
 
-**Real state: the setup, the training data and a part of the shared code exist. Work on the first models has started and none is trained.** The web app runs one public tool on the compressor page, and says that it is not our model.
+**Real state: the setup, the training data and the shared code exist. Work on the first models has started and none is trained.** The web app runs one public tool on the compressor page, and says that it is not our model.
 
 ## Planned models
 
@@ -26,7 +26,7 @@ The last three are for Sorcery. Most models share two networks, the splat reader
 
 | Path | What it holds |
 |---|---|
-| `shared/` | The Python package that all models share. So far it reads and writes splats and cameras, opens the test scenes, runs jobs on Modal within a cost limit, draws splats, and measures the pictures of a model. `app_jobs.py` is for a run that the web app starts: its steps, its progress and its locked commands. [shared/README.md](shared/README.md) shows how to use it |
+| `shared/` | The Python package that all models share. It reads and writes splats and cameras, opens the test scenes, runs jobs on Modal within a cost limit, draws splats, fits them to photos, and measures the pictures of a model. `app_jobs.py` is for a run that the web app starts: its steps, its progress and its locked commands. [shared/README.md](shared/README.md) shows how to use it |
 | `server/` | The server of the web app: sign-in, files, limits, jobs and cost. It runs on Modal |
 | `docs/` | [The job interface](docs/job-interface.md), [how to add a model page](docs/add-a-model-page.md) and pictures of the web app |
 | `models/<model>/page.json` | The page of a model in the web app |

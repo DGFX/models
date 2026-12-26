@@ -1,3 +1,4 @@
+import math
 import re
 import shutil
 from collections.abc import Sequence
@@ -44,6 +45,7 @@ POSITION = ("x", "y", "z")
 SIZE = ("scale_0", "scale_1", "scale_2")
 ROTATION = ("rot_0", "rot_1", "rot_2", "rot_3")
 BASE_COLOUR = ("f_dc_0", "f_dc_1", "f_dc_2")
+FLAT_WAVE = math.sqrt(1 / (4 * math.pi))
 DRAWING_NOTE = "comment drawing setting: "
 ANTIALIASED_MARKS = (
     "comment splatrendermode: mip",
