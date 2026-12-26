@@ -1,6 +1,6 @@
 # Compressor
 
-Makes the file of a finished Gaussian splat much smaller, so that it looks almost the same and opens in a normal web viewer. It can also remove floaters.
+Makes the file of a finished Gaussian splat much smaller, so that it looks almost the same. What comes out is a standard file for web viewers. It can also remove floaters.
 
 **Nothing is trained, and there are no weights.** The chain renders the splat from its own cameras, merges its splats in pairs, corrects the result against these pictures and writes a standard file.
 
@@ -116,6 +116,7 @@ All commands start with `uv run python -m models.compressor`, print their foreca
 - **A wall that our cameras hardly see gets holes.** It happened in two of 32 views. This is the reason for the one lost scene.
 - **The ground near the camera gets blurry.** Joints and single leaves vanish. That is so in every file of this size.
 - **Not run yet:** more than 2.5M splats, other formats than `.ply` as input, objects, rooms. All four scenes are outdoors.
+- **No file was opened in a web viewer yet.** splat-transform reads every file back, and our pictures follow the rule of the web viewer. Spark 2.4.0 draws SOG v3 wrongly, so give it `v2.sog` ([section 2.2 of the note](../../research/compressor.md#22-what-changed-in-spz-v4-and-sog-v3)).
 - **The normal 1,000 steps** ran on one scene of the table, where they add 0.4 dB to 500.
 
 The three worst of the 32 views at 7.4 MB by PSNR, not picked by hand, all of `1sGq`:
