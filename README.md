@@ -26,14 +26,14 @@ The last three are for Sorcery. Most models share two networks, the splat reader
 
 | Path | What it holds |
 |---|---|
-| `shared/` | The Python package that all models share. It reads and writes splats and cameras, opens the test scenes and the training scenes, runs jobs on Modal within a cost limit, draws splats, fits them to photos, turns one photo into a thin splat, and measures the pictures of a model. `app_jobs.py` is for a run that the web app starts: its steps, its progress and its locked commands. [shared/README.md](shared/README.md) shows how to use it |
+| `shared/` | The Python package that all models share. It reads and writes splats and cameras, opens the test scenes and the training scenes, runs jobs on Modal within a cost limit, draws splats, fits them to photos, turns one photo into a thin splat, finds out [where to stand with a camera](docs/camera-picker.md) to record a splat, and measures the pictures of a model. `app_jobs.py` is for a run that the web app starts: its steps, its progress and its locked commands. [shared/README.md](shared/README.md) shows how to use it |
 | `server/` | The server of the web app: sign-in, files, limits, jobs and cost. It runs on Modal |
-| `docs/` | [The job interface](docs/job-interface.md), [how to add a model page](docs/add-a-model-page.md) and pictures of the web app |
+| `docs/` | [The job interface](docs/job-interface.md), [how to add a model page](docs/add-a-model-page.md), [how to call the camera picker](docs/camera-picker.md) and pictures of the web app |
 | `models/<model>/page.json` | The page of a model in the web app |
 | `web/` | The web app, in TypeScript and React |
-| `models/<model>/` | One folder per model: `train.py`, `infer.py`, `evaluate.py` and `README.md`, which is the model card. So far [fill and repair](models/fill_and_repair/README.md) and the [splat reader](models/splat_reader/README.md), both still without `evaluate.py` |
+| `models/<model>/` | One folder per model: `train.py`, `infer.py`, `evaluate.py` and `README.md`, which is the model card. So far [fill and repair](models/fill_and_repair/README.md), the [splat reader](models/splat_reader/README.md), both still without `evaluate.py`, and [splat to dataset](models/splat_to_dataset/README.md), which has nothing to train yet |
 | `models/model-card-template.md` | The template for a model card |
-| `research/<model>.md` | The research notes for that model, and pictures in a folder of the same name. So far [fill and repair](research/fill_and_repair.md), [image to splat](research/image_to_splat.md) and the [splat reader](research/splat_reader.md) |
+| `research/<model>.md` | The research notes for that model, and pictures in a folder of the same name. So far [fill and repair](research/fill_and_repair.md), [image to splat](research/image_to_splat.md), the [splat reader](research/splat_reader.md) and [splat to dataset](research/splat_to_dataset.md) |
 | `data/DATASETS.md` | The datasets our models may use, with source, licence and size, and the ones they may not use. The data itself never goes into git |
 | `data/test-scenes.json` | The 15 test scenes that all models are measured on: source, licence, photos and checksums. The scenes are on a Modal volume and are never used for training |
 | `data/scenes.csv` | Every training scene with its source, licence, kind, place and split. Training code accepts only scenes from this list |
