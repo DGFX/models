@@ -35,7 +35,7 @@ Every scene has one folder on the volume, `<source>/<scene>/`. A part that the s
 | `points.ply` | The 3D points of the source: `x`, `y`, `z` as float and `red`, `green`, `blue` as uchar |
 | `splat.ply` | The finished splat of the source with every value at full precision. Splats of objects have one more property, `object`: 1 for the object, 0 for the background. In 190 of the uCO3D objects the source does not mark them, and then `notes` says so |
 
-`<photo>` is the full file name, so the mask of `images/kf_000001.jpg` is `masks/kf_000001.jpg.png`. This is the rule of COLMAP. Photos, cameras, points and splat share one world.
+`<photo>` is the full file name, so the mask of `images/kf_000001.jpg` is `masks/kf_000001.jpg.png`. This is the rule of COLMAP. The names of the PPISP photos start with a folder for each camera, for example `nikon/DSC_3893.jpg`. Photos, cameras, points and splat share one world.
 
 ## `scene.json`
 
@@ -64,6 +64,73 @@ Each scene has one split, and only the list knows it.
 The split belongs to the place. Two scenes of the same place have the same value in the column `place` and the same split. A split never changes. A new scene can join `train` or `val`, but not `locked`.
 
 `pnpm test` checks the list: every scene has a licence we allow, a kind and a split, no place is in two splits, and the locked scenes are still the ones we chose. Two columns are only for this check. `tier` is the group into which Wanderland sorts its scenes, and `photo_roles` says whether we know which photos a splat was made from.
+
+## Use the scenes in training
+
+`shared/training_scenes.py` chooses and opens the scenes, so no model has to know how our files are named. It needs only NumPy and Pillow, which `gpu_image` has.
+
+```python
+import modal
+
+from shared.gpu_image import gpu_image
+from shared.modal_jobs import Job, paid, run_job
+from shared.training_scenes import (
+    choose_training_scenes,
+    open_training_scene,
+    scene_volume,
+    with_scene_lists,
+)
+
+app = modal.App(image=with_scene_lists(gpu_image.add_local_python_source("shared")))
+
+
+@app.function(volumes={"/scenes": scene_volume})
+@paid
+def look(name: str) -> tuple[int, float]:
+    scene = open_training_scene(name, "train")
+    (splat,) = scene.splats
+    photo = splat.fair_photos[0]
+    brightness = photo.read_picture()[photo.read_usable_mask()].mean()
+    return len(splat.fair_photos), float(brightness)
+
+
+def main() -> None:
+    names = choose_training_scenes(
+        "train", sources=["wanderland"], needs=["splat"], count=3
+    )
+    job = Job("look", "training scenes", "example", expected_minutes=1, max_minutes=5)
+    print(run_job(job, look, [(name,) for name in names]))
+```
+
+**Choose.** `sources`, `kinds` and `needs` narrow the choice, and all of them can be left out. `count` takes a share by chance. The same `seed` gives the same scenes again, and a larger share contains the smaller one. `needs` knows these words:
+
+| Word | The scene has |
+|---|---|
+| `cameras` | photos with cameras. Single photos have none, and 701 uCO3D objects have only a splat |
+| `depth`, `splat`, `points`, `up` | depth maps, a finished splat, 3D points, a known up direction |
+| `mask` | masks that show where the object is |
+
+**Open.** `open_training_scene` reads only the small scene file. Everything else is read when you ask for it.
+
+| You write | You get |
+|---|---|
+| `scene.photos` | The photos in the order of their names. The ones in `wrong_photos` never come out |
+| `photo.camera` | Its camera, in the size of the photo. `None` for single photos |
+| `photo.read_picture()` | Red, green and blue as `uint8` |
+| `photo.read_depth()` | `values`, where 0 means no value, and a `camera` in the size of the depth map. `None` when there is no depth. The sky in TartanAir has a very large value |
+| `photo.read_usable_mask()` | True for the pixels that may be used. False where the source hides something, and in the nine BlendedMVS places with a turning object also where there is no depth. A photo without a mask is true everywhere |
+| `photo.read_object_mask()` | True where the object is, or `None` |
+| `scene.splats` | A list, today with at most one splat. `splat.path` is its file |
+| `splat.trained_on` | Our photos that trained the splat. `None` when nobody knows |
+| `splat.fair_photos` | The photos that are fair for judging the splat, because it was not trained on them. Empty when nobody knows. Today only Wanderland has them, and they are as sure as the lists of the source |
+| `scene.read_points()` | The 3D points with `position` and `colour`, or `None` |
+| `scene.recording_cameras` | The cameras of the whole recording by name, also of photos that we do not have. They can have another picture size than our photos |
+| `scene.up`, `units`, `notes`, `defects`, `verdicts`, `licence`, `credit` | What this page says about them |
+
+- **Parts with the verdict `no` stay out**, and `choose_training_scenes` prints how many scenes it left out for that. Name the parts in `accept_wrong`, in both calls, to get them anyway. Parts with `unknown` come out.
+- **The first word is the split that you want**, `"train"` or `"val"`. A scene of another split does not open. The locked scenes open only with `"final table"`. Use it once, for the final table of a finished model.
+- **Many scenes at once need more containers, not more threads.** A container needs 0.06 to 0.08 seconds for each scene that it opens, with 4 threads and also with 32. The first read of a photo or a depth map takes about 0.1 seconds, of all cameras or the 3D points 0.2, and of a splat 0.4. The slowest took 3 seconds.
+- `uv run check-training-scenes` opens every scene of `train` and `val` on Modal and compares it with the list and its scene file. In some scenes of every source it also compares the pixels with OpenCV and carries points from photo to photo. It costs less than 0.05 USD.
 
 ## How we checked the cameras
 

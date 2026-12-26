@@ -97,6 +97,10 @@ class Checkpoint:
             self.save(write)
 
 
+class FailedInputsError(ExceptionGroup):
+    answers: dict[int, Any]
+
+
 def end_container() -> None:
     print("The time that was reserved for this run is over.", flush=True)
     os._exit(1)
@@ -182,7 +186,15 @@ def run_job(job: Job, function: modal.Function, inputs: Iterable[tuple]) -> list
     close_run(ledger, run, closed)
     print(f"{run}: about {closed.usd:.4f} USD, expected were {expected_usd:.4f}")
     if failures:
-        raise ExceptionGroup(
-            f"{len(failures)} of {len(answers)} inputs of {run} failed", failures
+        error = FailedInputsError(
+            f"{len(failures)} of {len(answers)} inputs of {run} failed, and `answers` "
+            "of this error holds the others by their place in the input",
+            failures,
         )
+        error.answers = {
+            place: answer[0]
+            for place, answer in enumerate(answers)
+            if not isinstance(answer, Exception)
+        }
+        raise error
     return [value for value, _ in answers]
