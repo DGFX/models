@@ -2,6 +2,22 @@
 
 Add an entry when you decide something that the next agent would otherwise have to decide again. Newest date first.
 
+## 2026-12-24: splat reader
+
+- **Train on an A10 with our own sparse convolution.** A whole step is only 1.14 to 1.15 times slower than with spconv, and the note sets the limit at 2 times. The last wheels of spconv are from December 2024 and for CUDA 12.6, where PyTorch ends at 2.14. Ours needs only torch. Both use the same weights, so a later change is one argument.
+- **16 bits means fp16 with a loss scaler.** spconv does not know bf16, and on an L4 bf16 was not faster.
+- **Training files hold two axes of a splat and not its quaternion.** One multiplication turns or mirrors an axis with the scene. A quaternion cannot be mirrored that way.
+- **Labels are made once, for the full scene.** A thinned scene and a piece of it keep them. A piece that we damage counts as a new scene, with its own unit and its own ranks.
+- **Scenes lie in ten random tenths, each sorted along a curve, and batches come straight from the volume.** A thinned scene is then a few tenths, and a piece is a few reads. To copy the files to the disk of the container first was slower.
+- **A run starts with 4 scenes, and a new one joins every third step.** With all 160 scenes from the start, opening them took 27 s, and the first 50 steps took 2.0 s each instead of 0.3 s.
+- **The reader works 16 batches in advance.** They take 1.6 GB of memory. With 8 a step waited 0.025 s for its data, with 16 it waits 0.014 s, measured without a GPU at one batch every 0.33 s.
+- **A loss is divided by its running mean, but never by less than 0.01.** A solved head otherwise blows up the 16-bit gradients of all heads.
+- **The direction loss keeps its blur of 0.1 although it reads 10 to 21% low.** With a blur of 0.02 it is within 2%, but only after 400 rounds instead of 20. Every direction error that we report comes from an exact solver.
+- **No surface label where the nearest camera sees the plane from its edge.** Its side is a coin toss there. The real labels need the same care.
+- **The interruption check on the CPU fixes the instruction set.** Modal hands out processors with AVX2 and with AVX512, and they round differently. On a GPU two equal runs differ anyway, so there we compare with a second run.
+- **The Wanderland scene `10T6pHE4lTzb8CxretC33lWF3PLiHGmod` belongs to `train`.** `data/scenes.csv` has it there. We chose settings while looking at it, so it must never move to `val` or `locked`.
+- **Licences of what we added, all only installed on Modal:** `torch` BSD-3-Clause with parts under Apache-2.0, MIT and similar licences, `numpy` BSD-3-Clause. Only for the checks: `scipy` BSD-3-Clause, `spconv` Apache-2.0 with `cumm`, `pccm` and `ccimport` MIT, `torch-scatter` MIT, `timm` Apache-2.0, `addict` MIT, `colorhash` MIT, and the code of LitePT, MIT.
+
 ## 2026-12-24: training scenes
 
 - **One volume, `dgfx-models-training-scenes`, with one layout for all sources.** [docs/training-scenes.md](../docs/training-scenes.md) describes it. It is a Modal volume of version 2, because many containers write to it at the same time.
