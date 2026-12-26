@@ -15,6 +15,7 @@ check-on-modal = "shared.check_on_modal:main"
 check-jobs = "shared.check_jobs:main"
 check-renderer = "shared.check_renderer:main"
 check-fitting = "shared.check_fitting:main"
+check-photo-lift = "shared.check_photo_lift:main"
 check-test-scenes = "shared.check_test_scenes:main"
 copy-test-scenes = "shared.copy_test_scenes:main"
 evaluate = "shared.evaluate:main"
@@ -67,6 +68,7 @@ extend-select = ["ANN"]
 [tool.ty.analysis]
 allowed-unresolved-imports = [
     "PIL.**",
+    "depth_anything_3.**",
     "diffusers.**",
     "fused_ssim.**",
     "geocalib.**",

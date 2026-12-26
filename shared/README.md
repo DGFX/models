@@ -203,6 +203,57 @@ The 15,000 steps are measured on the L40S and calculated for the other two. Read
 
 [InstantGS](https://github.com/jonggul2/InstantGS) is a second engine. On an L4 it trains a scene in 3 to 28 seconds. `fit_with_instantgs` in `shared/instantgs.py` starts it and gives back a normal splat with the drawing setting `antialiased`. It refuses every scene that is not one of the test scenes below. Parts of its code match code that forbids commercial use, so what it makes never trains a model and is never shipped. [context/DECISIONS.md](../context/DECISIONS.md) has the details.
 
+## One photo to a thin splat
+
+`DepthModel` finds the depth of one photo. `lift_photos` turns the photo into a splat of thin discs, one per pixel. `look_from` draws that splat from another camera and paints everything the photo does not show in pure green, which the [fill and repair model](../models/fill_and_repair/README.md) can fill.
+
+```python
+from dataclasses import replace
+
+import numpy as np
+from PIL import Image
+
+from shared.photo_depth import DepthModel
+from shared.photo_lift import lift_photos, look_from
+
+model = DepthModel()
+seen = model(Image.open("room.jpg"))
+splat = lift_photos([seen])
+
+aside = np.eye(4)
+aside[0, 3] = -0.2 * np.median(seen.depth[~seen.sky])
+camera = replace(seen.camera, world_to_camera=aside)
+picture, known = look_from(splat, [seen], camera)
+```
+
+This looks from a camera that stands a little to the right of the photo. It needs an NVIDIA GPU. `photo_image` in `shared/photo_image.py` is `gpu_image` with the code and the weights of Depth Anything 3 in it.
+
+| Part of `seen` | What it holds |
+|---|---|
+| `photo` | the photo, turned upright as its EXIF data say |
+| `camera` | its lens. The camera stands in the origin and looks along z |
+| `depth` | the distance along the viewing axis for every pixel, in metres. It means nothing where `sky` is true |
+| `sky` | true where the photo shows the sky |
+| `focal_from` | where the focal length comes from: `given`, `exif` or `guessed` |
+
+- **Say the focal length if you know it:** `model(photo, focal=1200)`, in pixels of the photo. A cropped photo needs it, because its EXIF data still describe the whole photo. Without EXIF data the model guesses, and on photos 90 degrees wide the guess is 32 to 81% too long.
+- **The depth is an estimate.** After one scale per photo it is 4.1% off, the mean over 28 places of the median error. In 19 of the 20 places with a known size, the true size was 0.9 to 1.4 times ours.
+- **If you know the true camera,** move the photo there with `replace(seen, camera=true_camera, depth=seen.depth * scale)`.
+- **With exact depth,** for example from a training scene, build a `PhotoDepth` yourself. A depth of 0 means that it is not known.
+- **Make a photo smaller if its longer side has more than about 1,024 px.** Every pixel becomes a disc, and the depth networks only see 504 px anyway.
+- **Two photos of one place:** `lift_photos([first, second])`. The second one adds only what the first one leaves unknown. If their exposure differs, bring their colours together first.
+- The columns `photo`, `pixel_x` and `pixel_y` of the splat say which pixel a disc comes from.
+
+`known` is true where the discs cover at least 95% of a pixel and its ray does not pass close behind something in the photo. The unseen side of that thing could be in the way there. With exact depth 2.6% of the known pixels were in truth covered by something nearer, and with this rule it is 1.7%. In return 0.9% of the right pixels turn green. `look_from(splat, [], camera)` leaves the rule out.
+
+The discs are made for the setting `classic`, and they stay closed in `web-viewer` too. Seen from a second true camera, the visible part is 0.5 px off with exact depth (0.6 px in `web-viewer`) and 6.2 px with the depth of `DepthModel`. On a T4, depth, lift and one view together take about 0.5 s for a photo of 768 x 576 px and 0.8 s for one of 1,024 x 768 px.
+
+![Six places: the photo, its lift from the side, the same with the rule, and the true photo from there](photo-lift-check.jpg)
+
+This sheet shows the lift with exact depth. Photos: BlendedMVS, Yao et al., CVPR 2020, and TartanAir-V2, Wang et al., doi.org/10.57967/hf/8938, both CC BY 4.0.
+
+The recipe of one flat disc per pixel follows [splat-repair](https://github.com/NicolasDrum/splat-repair) (Apache-2.0). No code is copied from it. All measurements are in [research/image_to_splat.md](../research/image_to_splat.md#depth-and-lift-measured).
+
 ## Test scenes
 
 All models are measured on the same 15 scenes: nine of Mip-NeRF 360 and six rooms of Eyeful Tower. They are on the Modal volume `dgfx-models-test-scenes`. [data/test-scenes.json](../data/test-scenes.json) describes them: source, licence, photos, photo sizes and the SHA-256 checksum of every file.
@@ -454,6 +505,7 @@ Each command compares our code with something from outside and prints one line p
 | `uv run check-on-modal` | the same two checks, and COLMAP itself reading our files | Modal, less than 0.02 USD |
 | `uv run check-renderer` | answers known by hand, pictures drawn by the official converter and by the web viewer Radix, two real scans | Modal, less than 0.10 USD |
 | `uv run check-fitting` | the loss of gsplat's own trainer, a made-up scene that is known exactly, frozen splats and values bit for bit, a fit that stops and goes on | Modal, less than 0.03 USD |
+| `uv run check-photo-lift` | walls, a floor and a post known by hand, exact depth and true second cameras in twelve places, the time per photo | Modal, less than 0.05 USD |
 | `uv run check-test-scenes` | the committed checksums of all test scenes, the held-out photos that the sources name, a scene damaged on purpose, training code that asks for a test scene | Modal, less than 0.02 USD |
 | `uv run check-evaluation` | torchmetrics as gsplat uses it, scikit-image, answers known by hand, and the whole command on real photos | Modal, less than 0.05 USD |
 | `uv run check-training-scenes` | the list of the training scenes, their scene files, OpenCV, points carried from photo to photo | Modal, less than 0.05 USD |
