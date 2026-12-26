@@ -338,6 +338,102 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,T4,0.0857,0.0690,dgfx-models-check-renderer-1224-101755: the checks of the renderer
 2026-12-24,shared base,T4,0.0571,0.0605,dgfx-models-compare-fast-settings-1224-101759: the fast setting and many cameras at once on two outdoor scenes
 2026-12-24,shared base,T4,0.0429,0.0159,"dgfx-models-compare-order-1224-101827: how much the order of the splats counts, on four large scenes"
+2026-12-24,test app,T4 and CPU,0.10,0.084,Probe: splat-transform finds no Vulkan device on a T4 and is too slow on software Vulkan
+2026-12-24,test app,CPU,0.70,0.5027,Build and prove the test app: sample scene and test runs of the compressor job
+2026-12-24,test app,CPU,0.0064,0.0027,dgfx-models-web-scan-pictures-1224-072102: pictures of two scans from their photo positions
+2026-12-24,test app,CPU,0.0064,0.0011,dgfx-models-web-scan-pictures-1224-072329: pictures of two scans from their photo positions
+2026-12-24,test app,CPU,0.0064,0.0014,dgfx-models-web-scan-pictures-1224-072522: pictures of two scans from their photo positions
+2026-12-24,test app,CPU,0.0064,0.0016,dgfx-models-web-scan-pictures-1224-072653: pictures of two scans from their photo positions
+2026-12-24,test app,CPU,0.0063,0.0008,dgfx-models-web-scan-tools-1224-073954: times and checks of the splat tools on two real scans
+2026-12-24,test app,CPU,0.0226,0.0001,dgfx-models-web-scan-tools-1224-075715: times and checks of the splat tools on two real scans
+2026-12-24,test app,CPU,0.0226,0.0436,dgfx-models-web-scan-tools-1224-075942: times and checks of the splat tools on two real scans
+2026-12-24,test app,CPU,0.0040,0.0060,dgfx-models-web-scan-tools-1224-081016: times and checks of the splat tools on two real scans
+2026-12-24,test app,CPU,0.0191,0.0099,"dgfx-models-web-scan-results-1224-082039: results of the sample runs against their inputs, in numbers and pictures"
+2026-12-24,test app,CPU,0.0024,0.0006,dgfx-models-web-scan-tools-1224-082355: times and checks of the splat tools on two real scans
+2026-12-24,test app,CPU,0.0020,0.0002,dgfx-models-web-scan-tools-1224-082532: times and checks of the splat tools on two real scans
+2026-12-24,test app,CPU,0.0020,0.0002,dgfx-models-web-scan-tools-1224-082608: times and checks of the splat tools on two real scans
+2026-12-24,test app,CPU,0.0064,0.0023,"dgfx-models-web-scan-results-1224-083312: results of the sample runs against their inputs, in numbers and pictures"
+2026-12-24,test app,CPU,0.0093,0.0062,"dgfx-models-app-safety-1224-085224: strangers, a second person, broken and hostile files"
+2026-12-24,test app,CPU,0.0774,0.0547,dgfx-models-app-in-a-browser-1224-085224: both scans from all sides and one full run in a real browser
+2026-12-24,test app,CPU,0.0190,0.0388,dgfx-models-app-big-file-1224-090037: a whole scan of 464 MB as the file of a person
+2026-12-24,test app,CPU,0.0221,0.0222,dgfx-models-app-first-view-1224-090037: first view of the park scan and the automatic view of a whole scan
+2026-12-24,test app,CPU,0.0184,0.0201,dgfx-models-app-side-views-1224-091116: all camera buttons for four first views of the park scan
+2026-12-24,test app,CPU,0.0148,0.0180,"dgfx-models-fix-check-1224-090617: last faults of the test app in a real browser, before and after"
+2026-12-24,test app,CPU,0.0084,0.0052,"dgfx-models-fix-requests-1224-091112: which files the page asks for while a run is going, before and after"
+2026-12-24,test app,CPU,0.0024,0.0001,dgfx-models-first-view-scans-1224-091445: first view: sheet of 49 scans
+2026-12-24,test app,CPU,0.0024,0.0003,dgfx-models-first-view-scans-1224-091514: first view: sheet of 49 scans
+2026-12-24,test app,CPU,0.0071,0.0059,dgfx-models-first-view-scans-1224-091633: first view: copy of 6 scans
+2026-12-24,test app,CPU,0.0022,0.0005,dgfx-models-first-view-numbers-1224-091926: first view: what cameras see in three scans
+2026-12-24,test app,CPU,0.0022,0.0012,dgfx-models-first-view-numbers-1224-092148: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0010,dgfx-models-first-view-numbers-1224-092244: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0012,dgfx-models-first-view-numbers-1224-092349: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0031,dgfx-models-first-view-numbers-1224-092523: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0018,dgfx-models-first-view-numbers-1224-092654: first view: numbers that tell a place from an object
+2026-12-24,test app,CPU,0.0022,0.0031,dgfx-models-first-view-numbers-1224-092838: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0033,dgfx-models-first-view-numbers-1224-093123: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0022,0.0042,dgfx-models-first-view-numbers-1224-093409: first view: try the new view on numbers and small pictures
+2026-12-24,test app,CPU,0.0059,0.0021,dgfx-models-first-view-browser-1224-093652: first view: old and new view in a real browser
+2026-12-24,test app,CPU,0.0150,0.0243,dgfx-models-first-view-browser-1224-093803: first view: old and new view in a real browser
+2026-12-24,test app,CPU,0.0184,0.0164,"dgfx-models-app-safety-1224-095138: strangers, a second person, broken and hostile files"
+2026-12-24,test app,CPU,0.0147,0.0078,"dgfx-models-app-safety-1224-100452: strangers, a second person, broken and hostile files, on the final version"
+2026-12-24,splat reader,T4,0.1000,0.0437,dgfx-models-splat-reader-look: first look at the scene and comparison with LitePT
+2026-12-24,splat reader,T4,0.1000,0.0180,dgfx-models-splat-reader-speed: first speed of the convolution against spconv and of the neighbour search
+2026-12-24,splat reader,T4,0.0365,0.0083,"dgfx-models-splat-reader-tune-1224-071611: faster forms of the convolution, the neighbour table and the neighbour search"
+2026-12-24,splat reader,L4,0.0465,0.0109,"dgfx-models-splat-reader-tune-1224-071613: faster forms of the convolution, the neighbour table and the neighbour search"
+2026-12-24,splat reader,A10,0.0590,0.0081,"dgfx-models-splat-reader-tune-1224-071615: faster forms of the convolution, the neighbour table and the neighbour search"
+2026-12-24,splat reader,CPU,0.0053,0.0025,"dgfx-models-splat-reader-slowly-1224-073847: stem, pooling, voxel to splat and heads against a slow calculation"
+2026-12-24,splat reader,T4,0.0551,0.0353,"dgfx-models-splat-reader-litept-1224-073848: our network with the weights of LitePT, layer by layer"
+2026-12-24,splat reader,CPU,0.0159,0.0014,"dgfx-models-splat-reader-labels-1224-080344: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0159,0.0060,dgfx-models-splat-reader-inputs-1224-080345: the 32 numbers of moved and turned copies
+2026-12-24,splat reader,CPU,0.0159,0.0031,dgfx-models-splat-reader-store-1224-080354: stores one scene with stand-in labels
+2026-12-24,splat reader,CPU,0.0084,0.0010,dgfx-models-splat-reader-transport-1224-080701: rounds of the direction loss against an exact solver
+2026-12-24,splat reader,CPU,0.0084,0.0011,dgfx-models-splat-reader-transport-1224-080832: rounds of the direction loss against an exact solver
+2026-12-24,splat reader,CPU,0.0053,0.0014,"dgfx-models-splat-reader-labels-1224-080950: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0053,0.0033,dgfx-models-splat-reader-inputs-1224-080952: the 32 numbers of moved and turned copies
+2026-12-24,splat reader,CPU,0.0423,0.0096,dgfx-models-splat-reader-made-up-1224-080954: 160 made-up scenes at full size
+2026-12-24,splat reader,T4,0.0551,0.0291,"dgfx-models-splat-reader-litept-1224-080958: our network with the weights of LitePT, layer by layer"
+2026-12-24,splat reader,CPU,0.0053,0.0033,dgfx-models-splat-reader-inputs-1224-081125: the 32 numbers of moved and turned copies
+2026-12-24,splat reader,CPU,0.0159,0.0009,dgfx-models-splat-reader-interruption-cpu-1224-081128: a run that dies and goes on
+2026-12-24,splat reader,CPU,0.0169,0.0101,dgfx-models-splat-reader-reading-1224-081141: seconds per batch from the volume and a copy
+2026-12-24,splat reader,L4,0.0705,0.0609,"dgfx-models-splat-reader-speed-l4-1224-081147: seconds, memory and waiting per step and per file"
+2026-12-24,splat reader,CPU,0.0211,0.0251,dgfx-models-splat-reader-profile-reader-1224-081852: where the time of a batch goes on the CPU
+2026-12-24,splat reader,CPU,0.0053,0.0026,"dgfx-models-splat-reader-labels-1224-081909: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0159,0.0078,dgfx-models-splat-reader-interruption-cpu-1224-081926: a run that dies and goes on
+2026-12-24,splat reader,L4,0.0529,0.0272,dgfx-models-splat-reader-profile-step-1224-081857: where the time of a step goes
+2026-12-24,splat reader,T4,0.0714,0.0936,"dgfx-models-splat-reader-speed-t4-1224-083309: seconds, memory and waiting per step and per file"
+2026-12-24,splat reader,L4,0.0705,0.1223,"dgfx-models-splat-reader-speed-l4-1224-083319: seconds, memory and waiting per step and per file"
+2026-12-24,splat reader,A10,0.0654,0.1323,"dgfx-models-splat-reader-speed-a10-1224-083323: seconds, memory and waiting per step and per file"
+2026-12-24,splat reader,CPU,0.0053,0.0041,dgfx-models-splat-reader-store-1224-083337: stores one scene with stand-in labels
+2026-12-24,splat reader,CPU,0.0053,0.0019,"dgfx-models-splat-reader-labels-1224-083446: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0159,0.0064,dgfx-models-splat-reader-interruption-cpu-1224-083459: a run that dies and goes on
+2026-12-24,splat reader,T4,0.0381,0.0312,dgfx-models-splat-reader-interruption-gpu-1224-083500: a run that dies and goes on
+2026-12-24,splat reader,CPU,0.0053,0.0025,dgfx-models-splat-reader-slowly-1224-083538: our own parts against a slow calculation
+2026-12-24,splat reader,CPU,0.0116,0.0076,dgfx-models-splat-reader-cold-reads-1224-083703: how fast the volume is before anything is cached
+2026-12-24,splat reader,A10,0.0871,0.0900,dgfx-models-splat-reader-waiting-1224-084840: time the GPU waits for data
+2026-12-24,splat reader,A10,0.0303,0.0113,"dgfx-models-splat-reader-tiny-batch-1224-084848: learns stand-in labels by heart, no trained model"
+2026-12-24,splat reader,A10,0.0327,0.0123,"dgfx-models-splat-reader-largest-file-a10-1224-084859: seconds, memory and price per step and per file"
+2026-12-24,splat reader,CPU,0.0159,0.0083,"dgfx-models-splat-reader-look-at-labels-1224-085534: how rough the stand-in labels are, and where the time to open the store goes"
+2026-12-24,splat reader,CPU,0.0095,0.0009,dgfx-models-splat-reader-look-at-signs-1224-090231: why the network does not learn the stand-in surface labels
+2026-12-24,splat reader,CPU,0.0095,0.0035,dgfx-models-splat-reader-look-at-signs-1224-090501: why the network does not learn the stand-in surface labels
+2026-12-24,splat reader,CPU,0.0042,0.0030,dgfx-models-splat-reader-reader-start-1224-090632: whether the reader keeps up from the first step
+2026-12-24,splat reader,CPU,0.0053,0.0035,dgfx-models-splat-reader-store-1224-090632: stores one scene with stand-in labels
+2026-12-24,splat reader,T4,0.0233,0.0179,"dgfx-models-splat-reader-tiny-batch-1224-091052: learns stand-in labels by heart, no trained model"
+2026-12-24,splat reader,CPU,0.0053,0.0018,"dgfx-models-splat-reader-labels-1224-091208: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0159,0.0088,dgfx-models-splat-reader-interruption-cpu-1224-091208: a run that dies and goes on
+2026-12-24,splat reader,CPU,0.0063,0.0065,dgfx-models-splat-reader-look-at-directions-1224-091442: why the direction error of the tiny batch stops at 9 degrees
+2026-12-24,splat reader,CPU,0.0053,0.0019,"dgfx-models-splat-reader-labels-1224-092149: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0053,0.0044,dgfx-models-splat-reader-store-1224-092150: stores one scene with stand-in labels
+2026-12-24,splat reader,CPU,0.0011,0.0006,dgfx-models-splat-reader-look-at-scales-1224-092211: whether 16-bit gradients overflowed in the GPU runs so far
+2026-12-24,splat reader,T4,0.0233,0.0149,"dgfx-models-splat-reader-tiny-batch-1224-092316: learns stand-in labels by heart, no trained model"
+2026-12-24,splat reader,CPU,0.0159,0.0072,dgfx-models-splat-reader-interruption-cpu-1224-092316: a run that dies and goes on
+2026-12-24,splat reader,CPU,0.0040,0.0120,dgfx-models-splat-reader-look-at-balance-1224-093251: whether finished heads hold back the directions
+2026-12-24,splat reader,CPU,0.0048,0.0022,dgfx-models-splat-reader-look-at-rounding-1224-093251: whether another processor type changes the last bits
+2026-12-24,splat reader,CPU,0.0048,0.0069,dgfx-models-splat-reader-look-at-rounding-1224-093349: whether another processor type changes the last bits
+2026-12-24,splat reader,CPU,0.0040,0.0044,dgfx-models-splat-reader-look-at-balance-1224-093846: whether finished heads hold back the directions
+2026-12-24,splat reader,CPU,0.0040,0.0038,dgfx-models-splat-reader-interruption-cpu-1224-094037: a run that dies and goes on
+2026-12-24,splat reader,CPU,0.0063,0.0054,dgfx-models-splat-reader-reader-ahead-1224-095041: how the reader starts with more batches in advance
+2026-12-24,splat reader,CPU,0.0026,0.0000,dgfx-models-splat-reader-scene-1224-100159: downloads the scene of all checks
+2026-12-24,splat reader,A10,0.0415,0.0364,"dgfx-models-splat-reader-one-scene-1224-103022: learns stand-in labels by heart, no trained model"
 2026-12-24,shared base,A10,0.0686,0.0216,dgfx-models-try-instantgs-1224-084110: first fit with InstantGS
 2026-12-24,shared base,CPU,0.0013,0.0004,dgfx-models-measure-scenes-1224-084501: reads the cameras of the test scenes
 2026-12-24,shared base,A10,0.0686,0.0289,dgfx-models-try-instantgs-1224-085321: InstantGS quality preset on bonsai and stump

@@ -1,0 +1,83 @@
+import { open } from "node:fs/promises";
+import { extname } from "node:path";
+import { openSplats, readSplats } from "./table.mjs";
+
+const PLAUSIBLE_SHARE = 0.9;
+const FARTHEST = 1e6;
+const LARGEST_LOG_SIZE = 12;
+const BROKEN = "This file is broken or not a splat file.";
+const COLUMNS = [
+  ...["x", "y", "z", "opacity"],
+  ...["scale_0", "scale_1", "scale_2"],
+  ...["rot_0", "rot_1", "rot_2", "rot_3"],
+];
+
+const FIRST_BYTES = {
+  ".ply": [[0x70, 0x6c, 0x79]],
+  ".sog": [[0x50, 0x4b, 0x03, 0x04]],
+  ".spz": [
+    [0x1f, 0x8b],
+    [0x4e, 0x47, 0x53, 0x50],
+  ],
+};
+
+const [path, mostSplats] = process.argv.slice(2);
+console.log(JSON.stringify(await check()));
+
+async function check() {
+  if (!(await startsLikeItsType())) {
+    return { error: "This file is not what its name says." };
+  }
+  try {
+    const source = await openSplats(path);
+    const announced = source.meta.numGaussians;
+    await source.close();
+    if (announced > Number(mostSplats)) return tooMany(announced);
+
+    const table = await readSplats(path);
+    const splats = table.numRows;
+    if (splats > Number(mostSplats)) return tooMany(splats);
+    if (splats === 0) return { error: "This file holds no splats." };
+    if (COLUMNS.some((name) => !table.getColumnByName(name))) {
+      return { error: "This file holds points or a mesh, not splats." };
+    }
+    return isPlausible(table) ? { splats } : { error: BROKEN };
+  } catch (error) {
+    console.error(error);
+    return { error: BROKEN };
+  }
+}
+
+function tooMany(splats) {
+  const written = (count) => Number(count).toLocaleString("en");
+  return {
+    error: `This file has ${written(splats)} splats. The limit is ${written(mostSplats)}.`,
+  };
+}
+
+async function startsLikeItsType() {
+  const file = await open(path);
+  const { buffer } = await file.read(Buffer.alloc(4), 0, 4, 0);
+  await file.close();
+  const isLike = (bytes) => bytes.every((byte, at) => buffer[at] === byte);
+  const expected = FIRST_BYTES[extname(path)];
+  return expected
+    ? expected.some(isLike)
+    : !Object.values(FIRST_BYTES).flat().some(isLike);
+}
+
+function isPlausible(table) {
+  const column = (name) => table.getColumnByName(name).data;
+  const places = ["x", "y", "z"].map(column);
+  const sizes = ["scale_0", "scale_1", "scale_2"].map(column);
+  let plausible = 0;
+  for (let row = 0; row < table.numRows; row++) {
+    if (
+      places.every((at) => Math.abs(at[row]) <= FARTHEST) &&
+      sizes.every((size) => size[row] <= LARGEST_LOG_SIZE)
+    ) {
+      plausible++;
+    }
+  }
+  return plausible >= PLAUSIBLE_SHARE * table.numRows;
+}
