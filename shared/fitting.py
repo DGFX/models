@@ -356,7 +356,8 @@ class Fit:
         if has_limit:
             sizes = self.trained["scales"].exp() * PUBLISHED_REACH / self.reach
             opacities = self.trained["opacities"].sigmoid()
-            loss = loss + 0.01 * (sizes.mean() + opacities.mean())
+            shown = (info["radii"][0, -len(sizes) :] > 0).all(1)
+            loss = loss + 0.01 * (shown * (sizes.mean(1) + opacities)).mean()
 
         situation = (self.trained, self.optimisers, self.state, self.step, info)
         self.strategy.step_pre_backward(*situation)

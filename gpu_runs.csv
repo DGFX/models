@@ -643,3 +643,4 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-26,shared base,T4,0.0303,0.0240,dgfx-models-evaluate-1226-203221: measures 48 pictures
 2026-12-26,shared base,CPU,0.0428,0.0077,"dgfx-models-check-evaluation-1226-210336: metrics against outside truth, and a stand-in for a model on real photos"
 2026-12-26,shared base,T4,0.0303,0.0185,dgfx-models-evaluate-1226-210624: measures 48 pictures
+2026-12-26,shared base,T4,0.0582,0.0223,dgfx-models-check-fitting-1226-211945: the checks of the fitting routine
