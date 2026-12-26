@@ -168,6 +168,7 @@ write_ply(Path("garden.ply"), fit.splat())
 - The fit draws with the setting of `start`, which is `classic` or `antialiased`, and notes it in the result. For the second one, hand over `start.with_drawing("antialiased")`.
 - The scale of the scene does not matter. The routine takes it from the places of the cameras.
 - If there are no points, start from random places in the scene, as `random_start` in `shared/check_fitting.py` does.
+- A fit with a limit makes splats smaller and fainter in every step, so that useless ones die and come back where they are needed. This is the published rule with one change: it touches only the splats that the photo of the step shows. With all splats, as published, the fit of a building fell apart, because each photo showed only a fifth of them.
 - Input that cannot work ends in a `FitError` with one sentence.
 - Two equal fits do not end in the same splat, because the GPU adds up in another order each time. The same small fit in `uv run check-fitting`, 5,000 splats for a made-up scene, ended between 35 and 40 dB in seven runs.
 - `fit_with_gsplat` in `shared/fit_test_scenes.py` is a whole job on Modal that survives a restart.

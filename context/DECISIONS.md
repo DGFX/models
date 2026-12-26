@@ -2,6 +2,10 @@
 
 Add an entry when you decide something that the next agent would otherwise have to decide again. Newest date first.
 
+## 2026-12-26: fits with a limit of splats
+
+- **Only splats that the photo of a step shows pay for their size and their opacity.** The published rule charges all splats in every step. That works when a photo shows most of them, as around an object. In a building a photo shows about a fifth. The others got only the push towards opacity 0, and they died before their next photo came. Each death also reset the splats that the dead one was moved to, so from about 1,500 steps on the fit fell apart, without an error. A room that started from 250,000 points ended at 16.2 dB. With the new rule it reaches 22.0 dB from a third of these points. An object keeps its 37.6 dB, and a nature scene, where the published rule had held, loses 0.4 dB. The splats that we have already published were made before the change and stay as they are.
+
 ## 2026-12-26: DreamSim in the evaluation
 
 - **`uv run evaluate` measures DreamSim with the package of its authors, not with code of our own.** Then our numbers can stand beside published ones. The check repeats the two distances that their README gives for their example. `PictureMetrics` stays without DreamSim, because the compressor uses it in an image that does not have these packages.
