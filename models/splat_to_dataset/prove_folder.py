@@ -1,8 +1,10 @@
 """Proves that COLMAP and Nerfstudio open our folder and leave its cameras alone."""
 
 import json
+import sqlite3
 import sys
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import modal
@@ -17,7 +19,7 @@ from models.splat_to_dataset.on_modal import (
     own_volume,
     volumes,
 )
-from shared.cameras import read_colmap
+from shared.cameras import Reconstruction, read_colmap, write_colmap
 from shared.checks import Checks
 from shared.modal_jobs import Job, paid, run_job
 from shared.splats import read_ply
@@ -40,12 +42,7 @@ colmap_image = (
 )
 
 with image.imports():
-    import torch
-
-    from models.splat_to_dataset.depth import look_through
-    from models.splat_to_dataset.folder import pictures, write_folder
-    from models.splat_to_dataset.points import points_from_depth
-    from models.splat_to_dataset.timed import timed
+    from models.splat_to_dataset.folder import write_folder
     from shared.camera_picker.picker import pick_cameras
 
 with colmap_image.imports():
@@ -55,39 +52,37 @@ with colmap_image.imports():
 
 @app.function(image=image, volumes=volumes)
 @paid
-def record() -> dict[str, float | str | dict[str, float]]:
+def record() -> str:
     splat = read_ply(SCENES[SCENE] / "splat.ply")
-    torch.cuda.reset_peak_memory_stats()
-    picked, picking = timed({}, lambda: pick_cameras(splat, COUNT, SIZE, FIELD_OF_VIEW))
-    picking_gb = torch.cuda.max_memory_allocated() / 1e9
-    torch.cuda.reset_peak_memory_stats()
-    _, writing = timed(
-        {
-            "drawing the layers": look_through,
-            "turning them into pictures": pictures,
-            "start points": points_from_depth,
-        },
-        lambda: write_folder(FOLDER, splat, picked),
-    )
+    picked = pick_cameras(splat, COUNT, SIZE, FIELD_OF_VIEW)
+    write_folder(FOLDER, splat, picked)
     np.savez(
         TRUTH, poses=np.stack([camera.world_to_camera for camera in picked.cameras])
     )
     own_volume.commit()
-    return {
-        "splats": len(splat),
-        "seconds to pick": picking,
-        "memory to pick in GB": round(picking_gb, 1),
-        "seconds to write": writing,
-        "memory to write in GB": round(torch.cuda.max_memory_allocated() / 1e9, 1),
-        "report": (FOLDER / "report.json").read_text(),
-    }
+    return (FOLDER / "report.json").read_text()
 
 
-def depth_picture(path: Path) -> np.ndarray:
+def read_depth(path: Path) -> np.ndarray:
     picture = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
     if picture is None:
         raise FileNotFoundError(path)
     return picture
+
+
+def cameras_numbered_as_in(database: Path, target: Path) -> "pycolmap.Reconstruction":
+    """Our cameras without points. COLMAP wants the photo numbers of its database."""
+    with sqlite3.connect(database) as opened:
+        numbers = dict(opened.execute("SELECT name, image_id FROM images"))
+    ours = read_colmap(FOLDER / "sparse" / "0")
+    photos = {
+        numbers[photo.name]: replace(photo, features=photo.features[:0])
+        for photo in ours.photos.values()
+    }
+    write_colmap(
+        target, Reconstruction(ours.lenses, photos, ours.points[:0], ours.sightings[:0])
+    )
+    return pycolmap.Reconstruction(target)
 
 
 def depths_at(model: "pycolmap.Reconstruction") -> tuple[np.ndarray, np.ndarray]:
@@ -95,7 +90,7 @@ def depths_at(model: "pycolmap.Reconstruction") -> tuple[np.ndarray, np.ndarray]
     unit = json.loads((FOLDER / "report.json").read_text())["depth_unit"]
     theirs, ours = [], []
     for photo in model.images.values():
-        depth = depth_picture(FOLDER / "depths" / photo.name)
+        depth = read_depth(FOLDER / "depths" / photo.name)
         points = [point for point in photo.points2D if point.has_point3D()]
         for point in points:
             column, row = point.xy.astype(int)
@@ -134,7 +129,11 @@ def open_with_colmap() -> None:
     )
     pycolmap.match_exhaustive(database)
     found = pycolmap.triangulate_points(
-        model, database, FOLDER / "images", target, refine_intrinsics=False
+        cameras_numbered_as_in(database, Path("/tmp/cameras")),
+        database,
+        FOLDER / "images",
+        target,
+        refine_intrinsics=False,
     )
     print(found.summary())
     error = found.compute_mean_reprojection_error()
@@ -229,7 +228,7 @@ def main() -> None:
         )
         [answer] = run_job(job, function, [()])
         if answer:
-            print(json.dumps(answer, indent=1))
+            print(answer)
 
 
 if __name__ == "__main__":

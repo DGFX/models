@@ -71,14 +71,8 @@ with image.imports():
         usual_frame,
         write_sets,
     )
-    from models.splat_to_dataset.timed import timed
-    from shared.camera_picker.choose import exchange, greedy
-    from shared.camera_picker.explore import Explored, explore, usual_distance
-    from shared.camera_picker.panorama import look_around
-    from shared.camera_picker.picker import Picked, choose, coverage_of
-    from shared.camera_picker.places import rings
-    from shared.camera_picker.sight import picture_faults
-    from shared.camera_picker.up import find_up
+    from shared.camera_picker.explore import explore, usual_distance
+    from shared.camera_picker.picker import choose
     from shared.pictures import SheetRow, draw_sheet
     from shared.renderer import SplatTensors, render_colour
 
@@ -90,8 +84,6 @@ class Compared:
     up_off: float
     up_certainty: float
     real_up_off: float
-    seconds: dict[str, float]
-    memory_gb: float
     places: int
     rows: dict[str, dict[str, float]]
     warnings: tuple[str, ...]
@@ -171,25 +163,8 @@ def compare(scene: str) -> tuple[Compared, dict[str, bytes]]:
         real_cameras(folder),
     )
     frame = usual_frame(real)
-    torch.cuda.reset_peak_memory_stats()
-
-    def pick() -> tuple["Explored", Picked]:
-        found = explore(splat, frame, None, None, torch.Generator().manual_seed(0))
-        return found, choose(found, COUNT)
-
-    (found, picked), seconds = timed(
-        {
-            "looking around": look_around,
-            "up": find_up,
-            "judging pictures": picture_faults,
-            "rings": rings,
-            "counting what is seen": coverage_of,
-            "greedy": greedy,
-            "exchange": exchange,
-        },
-        pick,
-    )
-    memory_gb = torch.cuda.max_memory_allocated() / 1e9
+    found = explore(splat, frame, None, None, torch.Generator().manual_seed(0))
+    picked = choose(found, COUNT)
     generator = torch.Generator().manual_seed(1)
     pool = clean_looks(found, POOL, generator)
     distance = usual_distance(found.candidates, found.rays, found.up.direction)
@@ -216,8 +191,6 @@ def compare(scene: str) -> tuple[Compared, dict[str, bytes]]:
         real_up_off=degrees_between(
             -np.mean([camera.world_to_camera[1, :3] for camera in real], axis=0), up
         ),
-        seconds=seconds,
-        memory_gb=memory_gb,
         places=len(found.candidates),
         rows={name: summed_up(measured[name]) for name in sets},
         warnings=picked.warnings,

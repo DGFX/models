@@ -439,3 +439,11 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,splat to dataset,T4,0.0244,0.0229,dgfx-models-splat-dev-1224-103440: whole comparison on one object with timings
 2026-12-24,splat to dataset,T4,0.0852,0.0816,"dgfx-models-prove-cameras-1224-103800: compares ways to place 100 cameras: flamingo, room"
 2026-12-24,splat to dataset,L4,0.0517,0.0600,"dgfx-models-splat-dev-1224-103805: whole comparison on one street with timings, on an L4"
+2026-12-26,splat to dataset,T4,0.0244,0.0104,"dgfx-models-prove-folder-record-1226-190611: proves the data set folder of one scene, part record"
+2026-12-26,splat to dataset,T4,0.0365,0.0236,dgfx-models-first-look-record-1226-190619: records two splats with three sets of cameras
+2026-12-26,splat to dataset,T4,0.0406,0.0517,"dgfx-models-splat-dev-1226-190629: the merged state: tricycle comparison, the hard case for up, memory with 4 million splats, the exchange"
+2026-12-26,splat to dataset,CPU,0.0127,0.0062,"dgfx-models-prove-folder-colmap-1226-191257: proves the data set folder of one scene, part colmap"
+2026-12-26,splat to dataset,L4,0.0620,0.0318,"dgfx-models-prove-folder-nerfstudio-1226-191258: proves the data set folder of one scene, part nerfstudio"
+2026-12-26,splat to dataset,CPU,0.0127,0.0046,"dgfx-models-prove-folder-colmap-1226-191546: proves the data set folder of one scene, part colmap"
+2026-12-26,splat to dataset,L4,0.1452,,"dgfx-models-first-look-fit-1226-191704: the first look at three sets of cameras, part fit: tricycle"
+2026-12-26,splat to dataset,T4,0.0116,0.0023,dgfx-models-prove-depth-1226-191716: measures our depth on splats whose depth is known exactly

@@ -5,10 +5,10 @@ recording. All of them are compared with the given splat at real cameras that no
 the sets contains.
 """
 
-import json
 import sys
 import time
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 
@@ -71,7 +71,7 @@ def poses_of(cameras: Sequence[Camera]) -> list[np.ndarray]:
 
 @app.function(image=image, volumes=volumes)
 @paid
-def record(scene: str) -> dict[str, float]:
+def record(scene: str) -> str:
     """Writes one folder for each set of cameras. The comparison has placed them."""
     torch.set_grad_enabled(False)
     splat = read_ply(SCENES[scene] / "splat.ply")
@@ -83,13 +83,10 @@ def record(scene: str) -> dict[str, float]:
         REAL: with_frame(frame, poses_of(thinned(others, COUNT))),
         RANDOM: placed[RANDOM],
     }
-    seconds = {}
     for name, cameras in sets.items():
-        started = time.monotonic()
         unknown = np.zeros(len(cameras))
         picked = Picked(tuple(cameras), unknown, unknown, true_up(SCENES[scene]), 1, ())
         write_folder(folder_of(scene, name), splat, picked)
-        seconds[name] = round(time.monotonic() - started, 1)
     places = np.stack([camera.position for camera in real])
     np.savez(
         folder_of(scene) / "held_out.npz",
@@ -98,12 +95,10 @@ def record(scene: str) -> dict[str, float]:
         scale=1 / np.abs(places - places.mean(0)).max(),
     )
     own_volume.commit()
-    return seconds
+    return f"{scene}: {len(sets)} recordings, {', '.join(sets)}"
 
 
-@app.function(image=nerfstudio_image, volumes={str(WORK): own_volume})
-@paid
-def fit(scene: str, name: str) -> str:
+def fit_to(scene: str, name: str) -> str:
     folder = folder_of(scene, name)
     scale = float(np.load(folder_of(scene) / "held_out.npz")["scale"])
     started = time.monotonic()
@@ -130,8 +125,17 @@ def fit(scene: str, name: str) -> str:
     fitted = read_ply(exported / "splat.ply")
     size = len(fitted)
     (folder / "fitted.ply").write_bytes((exported / "splat.ply").read_bytes())
-    own_volume.commit()
     return f"{scene}, {name}: {STEPS} steps in {seconds:.0f} s, {size} splats"
+
+
+@app.function(image=nerfstudio_image, volumes={str(WORK): own_volume})
+@paid
+def fit(scene: str) -> str:
+    """Fits a splat to each of the three recordings, all at the same time."""
+    with ThreadPoolExecutor() as pool:
+        lines = list(pool.map(fit_to, [scene] * len(METHODS), METHODS))
+    own_volume.commit()
+    return "\n".join(lines)
 
 
 def enlarged(splat: Splat, by: float) -> Splat:
@@ -151,7 +155,7 @@ def write_photo(path: Path, colour: "torch.Tensor") -> None:
 
 @app.function(image=image, volumes=volumes)
 @paid
-def draw() -> int:
+def draw() -> str:
     torch.set_grad_enabled(False)
     target, views = LOOKED / "evaluation", []
     for scene in CHOSEN:
@@ -186,37 +190,33 @@ def draw() -> int:
     )
     (target / "evaluation.json").write_bytes(write_evaluation(evaluation))
     own_volume.commit()
-    return len(views)
+    return f"{len(views)} views are ready for `uv run evaluate`"
 
 
-def job_of(part: str, note: str, gpu: str, expected: float, most: float) -> Job:
-    return Job(
-        name=f"first-look-{part}",
-        work="splat to dataset",
-        note=note,
-        gpu=gpu,
-        cores=2,
-        memory_gib=12,
-        expected_minutes=expected,
-        max_minutes=most,
-    )
+PARTS = {
+    "record": (record, "T4", 2, 12, 1, 4),
+    "fit": (fit, "L4", 4, 20, 8, 14),
+    "draw": (draw, "T4", 2, 12, 2, 6),
+}
 
 
 def main() -> None:
-    part, *rest = sys.argv[1:]
-    if part == "record":
-        chosen = rest or CHOSEN
-        job = job_of(part, "records two splats with three sets of cameras", "T4", 3, 8)
-        print(json.dumps(run_job(job, record, [(scene,) for scene in chosen])))
-    elif part == "fit":
-        gpu, *chosen = rest
-        for scene in chosen or CHOSEN:
-            job = job_of(part, f"fits three splats, {STEPS} steps each", gpu, 9, 18)
-            inputs = [(scene, name) for name in METHODS]
-            print("\n".join(run_job(job, fit, inputs)))
-    else:
-        job = job_of(part, "draws the fitted splats at held-out cameras", "T4", 2, 6)
-        print(run_job(job, draw, [()]), "views are ready for `uv run evaluate`")
+    part, *chosen = sys.argv[1:]
+    function, gpu, cores, memory_gib, expected, most = PARTS[part]
+    scenes = chosen or CHOSEN
+    inputs = [()] if function is draw else [(scene,) for scene in scenes]
+    job = Job(
+        name=f"first-look-{part}",
+        work="splat to dataset",
+        note=f"the first look at three sets of cameras, part {part}: "
+        f"{', '.join(scenes)}",
+        gpu=gpu,
+        cores=cores,
+        memory_gib=memory_gib,
+        expected_minutes=expected * len(inputs),
+        max_minutes=most * len(inputs),
+    )
+    print("\n".join(map(str, run_job(job, function, inputs))))
 
 
 if __name__ == "__main__":
