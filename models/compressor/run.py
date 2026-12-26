@@ -9,7 +9,7 @@ from models.compressor.image import SCENES, gpu_image, scene_volume
 from shared.modal_jobs import Job, paid, run_job
 
 with gpu_image.imports():
-    from models.compressor.chain import Settings, compress
+    from models.compressor.infer import Settings, compress
 
 app = modal.App(include_source=False)
 

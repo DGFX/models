@@ -18,7 +18,7 @@ with gpu_image.imports():
     from scipy.spatial import cKDTree
     from scipy.spatial.transform import Rotation
 
-    from models.compressor.chain import tensors_of
+    from models.compressor.infer import tensors_of
     from models.compressor.exam import Exam, cameras_of, draw, evenly, grade
     from models.compressor.tool import CUDA_PALETTE, Effort, run, splat_transform
     from shared.converter import read_splat

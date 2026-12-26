@@ -21,7 +21,7 @@ with gpu_image.imports():
     import torch
     from PIL import Image
 
-    from models.compressor.chain import (
+    from models.compressor.infer import (
         CAMERAS,
         Clock,
         Scene,
