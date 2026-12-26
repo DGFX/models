@@ -644,56 +644,54 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-26,shared base,CPU,0.0428,0.0077,"dgfx-models-check-evaluation-1226-210336: metrics against outside truth, and a stand-in for a model on real photos"
 2026-12-26,shared base,T4,0.0303,0.0185,dgfx-models-evaluate-1226-210624: measures 48 pictures
 2026-12-26,shared base,T4,0.0582,0.0223,dgfx-models-check-fitting-1226-211945: the checks of the fitting routine
-2026-12-26,training scenes,T4,0.0413,0.0156,dgfx-models-judge-source-splats-1226-201451: looks for held-out photos of 8 uCO3D and 19 SplatPipe splats
-2026-12-26,training scenes,CPU,0.0055,0.0039,dgfx-models-look-at-sources-1226-201451: brightness of the PPISP photos and the circles of uCO3D
-2026-12-26,training scenes,T4,0.0582,0.0348,dgfx-models-find-held-out-1226-202355: looks for held-out photos of 60 uCO3D splats
-2026-12-26,training scenes,L4,0.0762,0.0221,"dgfx-models-fit-scenes-smoke-1226-204042: a few steps of every kind of our own splats, and one small case that must overfit"
-2026-12-26,training scenes,L40S,0.1001,0.0224,dgfx-models-fits-per-card-l40s-1226-204553: how many small fits one card carries at the same time
-2026-12-26,training scenes,L4,0.0480,0.0217,dgfx-models-fits-per-card-l4-1226-204553: how many small fits one card carries at the same time
-2026-12-26,training scenes,A10,0.0584,0.0195,dgfx-models-fits-per-card-a10-1226-204552: how many small fits one card carries at the same time
-2026-12-26,training scenes,A10,0.4956,0.5353,"dgfx-models-fit-settings-1226-204911: what fewer steps, fewer splats and smaller photos cost in quality on three places"
+2026-12-26,training scenes,T4,0.0413,0.0170,dgfx-models-judge-source-splats-1226-201451: looks for held-out photos of 8 uCO3D and 19 SplatPipe splats
+2026-12-26,training scenes,CPU,0.0055,0.0044,dgfx-models-look-at-sources-1226-201451: brightness of the PPISP photos and the circles of uCO3D
+2026-12-26,training scenes,T4,0.0582,0.0406,dgfx-models-find-held-out-1226-202355: looks for held-out photos of 60 uCO3D splats
+2026-12-26,training scenes,L4,0.0762,0.0263,"dgfx-models-fit-scenes-smoke-1226-204042: a few steps of every kind of our own splats, and one small case that must overfit"
+2026-12-26,training scenes,L40S,0.1001,0.0277,dgfx-models-fits-per-card-l40s-1226-204553: how many small fits one card carries at the same time
+2026-12-26,training scenes,L4,0.0480,0.0269,dgfx-models-fits-per-card-l4-1226-204553: how many small fits one card carries at the same time
+2026-12-26,training scenes,A10,0.0584,0.0228,dgfx-models-fits-per-card-a10-1226-204552: how many small fits one card carries at the same time
+2026-12-26,training scenes,A10,0.4956,0.5695,"dgfx-models-fit-settings-1226-204911: what fewer steps, fewer splats and smaller photos cost in quality on three places"
 2026-12-26,training scenes,T4,0.0635,0.0021,dgfx-models-prove-held-out-1226-205054: compares our PSNR of 60 uCO3D objects with the one of the source
-2026-12-26,training scenes,T4,0.0635,0.0500,dgfx-models-prove-held-out-1226-205115: compares our PSNR of 60 uCO3D objects with the one of the source
-2026-12-26,training scenes,T4,0.0635,0.0426,dgfx-models-prove-held-out-1226-205218: compares our PSNR of 60 uCO3D objects with the one of the source
-2026-12-26,training scenes,T4,0.0582,0.0585,dgfx-models-confirm-held-out-1226-205829: looks at 60 other uCO3D splats whether every tenth photo is held out
-2026-12-26,training scenes,A10,0.1092,0.0930,dgfx-models-fit-scenes-1226-210312: our own splats of 5 training scenes
-2026-12-26,training scenes,CPU,0.0005,0.0000,dgfx-models-uco3d-roles-1226-210352: writes into the scene files of uCO3D which photos did not train the splat
-2026-12-26,training scenes,CPU,0.0063,0.0026,dgfx-models-uco3d-roles-1226-210426: writes into the scene files of uCO3D which photos did not train the splat
-2026-12-26,training scenes,A10,2.1019,2.0815,dgfx-models-fit-scenes-1226-211200: our own splats of 100 training scenes
-2026-12-26,training scenes,CPU,0.0009,0.0004,dgfx-models-scene-list-1226-211318: brings the list of scenes up to date
-2026-12-26,training scenes,T4,0.0136,0.0120,dgfx-models-judge-splats-1226-211419: judges the splats of 10 scenes of uco3d
-2026-12-26,training scenes,CPU,0.0005,0.0000,dgfx-models-look-at-strips-1226-211440: puts the strips of our own splats onto pages
-2026-12-26,training scenes,L4,0.0180,0.0123,dgfx-models-judge-splats-l4-1226-211645: judges the splats of 30 scenes of uco3d on the L4
-2026-12-26,training scenes,A10,0.0230,0.0137,dgfx-models-judge-splats-a10-1226-211645: judges the splats of 30 scenes of uco3d on the A10
-2026-12-26,training scenes,CPU,0.0009,0.0002,dgfx-models-scene-list-1226-211750: brings the list of scenes up to date
-2026-12-26,training scenes,CPU,0.0021,0.0001,dgfx-models-look-at-strips-1226-211847: puts the strips of our own splats onto pages
-2026-12-26,training scenes,A10,0.0776,0.0466,dgfx-models-try-moving-1226-212453: tries the splats with moving things left in
-2026-12-26,training scenes,A10,0.3254,0.2177,dgfx-models-judge-splats-1226-212455: judges the splats of 599 scenes of uco3d
-2026-12-26,training scenes,CPU,0.0009,0.0000,dgfx-models-read-scores-1226-213244: reads the scores of the splats that came with uCO3D
-2026-12-26,training scenes,T4,0.0103,0.0052,dgfx-models-draw-splats-1226-213326: draws 1 pictures of the scenes of uco3d
-2026-12-26,training scenes,T4,0.0103,0.0026,dgfx-models-draw-splats-1226-213404: draws 1 pictures of the scenes of uco3d
-2026-12-26,training scenes,CPU,0.0158,0.0066,dgfx-models-count-dead-splats-1226-213555: counts the dead splats of our own fits and of the 15 references
-2026-12-26,training scenes,CPU,0.0158,0.0106,dgfx-models-count-dead-splats-1226-214309: counts the dead splats of our own fits and of the 15 references
+2026-12-26,training scenes,T4,0.0635,0.0370,dgfx-models-prove-held-out-1226-205115: compares our PSNR of 60 uCO3D objects with the one of the source
+2026-12-26,training scenes,T4,0.0635,0.0486,dgfx-models-prove-held-out-1226-205218: compares our PSNR of 60 uCO3D objects with the one of the source
+2026-12-26,training scenes,T4,0.0582,0.0758,dgfx-models-confirm-held-out-1226-205829: looks at 60 other uCO3D splats whether every tenth photo is held out
+2026-12-26,training scenes,A10,0.1092,0.0951,dgfx-models-fit-scenes-1226-210312: our own splats of 5 training scenes
+2026-12-26,training scenes,CPU,0.0005,0.0005,dgfx-models-uco3d-roles-1226-210352: writes into the scene files of uCO3D which photos did not train the splat
+2026-12-26,training scenes,CPU,0.0063,0.0031,dgfx-models-uco3d-roles-1226-210426: writes into the scene files of uCO3D which photos did not train the splat
+2026-12-26,training scenes,A10,2.1019,2.1202,dgfx-models-fit-scenes-1226-211200: our own splats of 100 training scenes
+2026-12-26,training scenes,CPU,0.0009,0.0013,dgfx-models-scene-list-1226-211318: brings the list of scenes up to date
+2026-12-26,training scenes,T4,0.0136,0.0150,dgfx-models-judge-splats-1226-211419: judges the splats of 10 scenes of uco3d
+2026-12-26,training scenes,CPU,0.0005,0.0001,dgfx-models-look-at-strips-1226-211440: puts the strips of our own splats onto pages
+2026-12-26,training scenes,L4,0.0180,0.0163,dgfx-models-judge-splats-l4-1226-211645: judges the splats of 30 scenes of uco3d on the L4
+2026-12-26,training scenes,A10,0.0230,0.0165,dgfx-models-judge-splats-a10-1226-211645: judges the splats of 30 scenes of uco3d on the A10
+2026-12-26,training scenes,CPU,0.0009,0.0003,dgfx-models-scene-list-1226-211750: brings the list of scenes up to date
+2026-12-26,training scenes,CPU,0.0021,0.0010,dgfx-models-look-at-strips-1226-211847: puts the strips of our own splats onto pages
+2026-12-26,training scenes,A10,0.0776,0.0604,dgfx-models-try-moving-1226-212453: tries the splats with moving things left in
+2026-12-26,training scenes,A10,0.3254,0.2413,dgfx-models-judge-splats-1226-212455: judges the splats of 599 scenes of uco3d
+2026-12-26,training scenes,CPU,0.0009,0.0001,dgfx-models-read-scores-1226-213244: reads the scores of the splats that came with uCO3D
+2026-12-26,training scenes,T4,0.0103,0.0034,dgfx-models-draw-splats-1226-213326: draws 1 pictures of the scenes of uco3d
+2026-12-26,training scenes,T4,0.0103,0.0048,dgfx-models-draw-splats-1226-213404: draws 1 pictures of the scenes of uco3d
+2026-12-26,training scenes,CPU,0.0158,0.0077,dgfx-models-count-dead-splats-1226-213555: counts the dead splats of our own fits and of the 15 references
+2026-12-26,training scenes,CPU,0.0158,0.0133,dgfx-models-count-dead-splats-1226-214309: counts the dead splats of our own fits and of the 15 references
 2026-12-26,training scenes,CPU,0.0009,0.0003,dgfx-models-scene-list-1226-214312: brings the list of scenes up to date
-2026-12-26,training scenes,T4,0.0344,0.0596,dgfx-models-loss-again-1226-214839: whether the loss of our own fits rose again
+2026-12-26,training scenes,T4,0.0344,0.0624,dgfx-models-loss-again-1226-214839: whether the loss of our own fits rose again
 2026-12-26,training scenes,CPU,0.0005,0.0001,dgfx-models-add-rule-1226-215013: writes the rule of the fit into the facts of our own splats
 2026-12-26,training scenes,CPU,0.0009,0.0002,dgfx-models-scene-list-1226-215034: brings the list of scenes up to date
-2026-12-26,training scenes,CPU,0.0021,0.0004,dgfx-models-look-at-strips-1226-215108: puts the strips of our own splats onto pages
-2026-12-26,training scenes,CPU,0.0021,0.0004,dgfx-models-look-at-strips-1226-215108: puts the strips of our own splats onto pages
-2026-12-26,training scenes,T4,0.0275,0.0189,dgfx-models-loss-again-1226-215327: whether the loss of some of our own fits rose again
+2026-12-26,training scenes,CPU,0.0042,0.0015,"dgfx-models-look-at-strips-1226-215108: puts the strips of our own splats onto pages, two jobs at once"
+2026-12-26,training scenes,T4,0.0275,0.0216,dgfx-models-loss-again-1226-215327: whether the loss of some of our own fits rose again
 2026-12-26,training scenes,CPU,0.0005,0.0000,dgfx-models-remove-splats-1226-220111: removes 28 of our own splats
 2026-12-26,training scenes,A10,0.3053,0.2056,dgfx-models-fit-scenes-1226-220141: our own splats of 11 training scenes
 2026-12-26,training scenes,CPU,0.0009,0.0002,dgfx-models-scene-list-1226-220146: brings the list of scenes up to date
 2026-12-26,training scenes,CPU,0.0015,0.0007,dgfx-models-read-new-splats-1226-221242: reads the facts of our newest splats
 2026-12-26,training scenes,CPU,0.0009,0.0002,dgfx-models-scene-list-1226-221244: brings the list of scenes up to date
-2026-12-26,training scenes,CPU,0.0005,0.0001,dgfx-models-look-at-strips-1226-221334: puts the strips of our own splats onto pages
-2026-12-26,training scenes,CPU,0.0005,0.0001,dgfx-models-look-at-strips-1226-221334: puts the strips of our own splats onto pages
+2026-12-26,training scenes,CPU,0.0010,0.0001,"dgfx-models-look-at-strips-1226-221334: puts the strips of our own splats onto pages, two jobs at once"
 2026-12-26,training scenes,T4,0.0137,0.0116,dgfx-models-look-at-moving-1226-221334: draws the photos that lose most to a moving object
-2026-12-26,training scenes,T4,0.0103,0.0052,dgfx-models-draw-splats-1226-221753: draws 1 pictures of the scenes of ppisp
-2026-12-26,training scenes,T4,0.0103,0.0052,dgfx-models-draw-splats-1226-221753: draws 1 pictures of the scenes of uco3d
+2026-12-26,training scenes,T4,0.0206,0.0075,"dgfx-models-draw-splats-1226-221753: draws 1 pictures of the scenes of ppisp, two jobs at once"
 2026-12-26,training scenes,T4,0.0103,0.0056,dgfx-models-draw-splats-1226-221847: draws 1 pictures of the scenes of tartanair
 2026-12-26,training scenes,T4,0.0103,0.0024,dgfx-models-draw-splats-1226-221912: draws 1 pictures of the scenes of blendedmvs
 2026-12-26,training scenes,CPU,0.0127,0.0047,dgfx-models-open-scenes-1226-222014: opens every scene of train and val with the shared reader
 2026-12-26,training scenes,CPU,0.0127,0.0049,"dgfx-models-read-scenes-1226-222143: compares what the shared reader reads with OpenCV, and its speed"
 2026-12-26,training scenes,T4,0.0349,0.0404,dgfx-models-draw-again-1226-222242: draws some splats of the shared reader and compares the PSNR
 2026-12-26,training scenes,T4,0.0103,0.0032,dgfx-models-draw-splats-1226-222412: draws 1 pictures of the scenes of tartanair
+2026-12-26,training scenes,CPU,0.0127,0.0039,dgfx-models-open-scenes-1226-222826: opens every scene of train and val with the shared reader

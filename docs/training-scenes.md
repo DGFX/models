@@ -14,9 +14,10 @@ Our models train on the scenes in [data/scenes.csv](../data/scenes.csv) and on n
 | NVIDIA PPISP | 8 | 6 / 2 / 0 | 2,585 | 0 | 1.1 | 0.01 |
 | Megalith | 3,000 | 2,800 / 100 / 100 | 3,000 | 0 | 1.0 | 0.21 |
 | Work for several sources | | | | | | 0.39 |
-| **Together** | **4,757** | **4,172 / 351 / 234** | **174,543** | **1,589** | **278** | **2.78** |
+| [Our own splats](#our-own-splats) | of 102 of these | 76 / 14 / 12 | | 292 | 15.4 | 3.9 |
+| **Together** | **4,757** | **4,172 / 351 / 234** | **174,543** | **1,881** | **293** | **6.7** |
 
-"Splats" counts the scenes that come with a finished splat. GB is the size on the volume. USD is what Modal billed for the copy, the trials and the checks.
+"Splats" counts the finished splats: at most one that came with a scene, and those that we fitted ourselves. GB is the size on the volume. USD is what Modal billed for the copies, the fits, the trials and the checks.
 
 1,385 scenes show an object, 154 a street, 110 a room, 69 nature and 39 a building. The other 3,000 are single photos.
 
@@ -35,7 +36,7 @@ Every scene has one folder on the volume, `<source>/<scene>/`. A part that the s
 | `points.ply` | The 3D points of the source: `x`, `y`, `z` as float and `red`, `green`, `blue` as uchar |
 | `splat.ply` | The finished splat of the source with every value at full precision. Splats of objects have one more property, `object`: 1 for the object, 0 for the background. In 190 of the uCO3D objects the source does not mark them, and then `notes` says so |
 | `splats/<name>.ply` | A splat that we fitted to the photos ourselves, see [our own splats](#our-own-splats). Every value is a 32 bit float |
-| `splats/<name>.json` | How we made it: the settings, the photos that trained it, and the numbers of each photo that judged it |
+| `splats/<name>.json` | How we made it: the settings, the photos that trained it, and the numbers of each photo that judged it. With the rule `shown pay` also the loss after every 500 steps |
 | `splats/<name>.jpg` | Three of the photos that judged it, the last one is the worst. Below them is what the splat shows |
 
 `<photo>` is the full file name, so the mask of `images/kf_000001.jpg` is `masks/kf_000001.jpg.png`. This is the rule of COLMAP. The names of the PPISP photos start with a folder for each camera, for example `nikon/DSC_3893.jpg`. Photos, cameras, points and splat share one world.
@@ -67,7 +68,7 @@ Each scene has one split, and only the list knows it.
 
 The split belongs to the place. Two scenes of the same place have the same value in the column `place` and the same split. A split never changes. A new scene can join `train` or `val`, but not `locked`.
 
-`pnpm test` checks the list: every scene has a licence we allow, a kind and a split, no place is in two splits, and the locked scenes are still the ones we chose. It also checks [data/splats.csv](../data/splats.csv), the list of our own splats: each has at most a million splats, the good one is there, and nothing in it comes from another split. Two columns are only for this check. `tier` is the group into which Wanderland sorts its scenes, and `photo_roles` says whether we know which photos a splat was made from.
+`pnpm test` checks the list: every scene has a licence we allow, a kind and a split, no place is in two splits, and the locked scenes are still the ones we chose. It also checks [data/splats.csv](../data/splats.csv), the list of our own splats: each has at most a million splats and at most 10 % dead ones, the good one is there and has at least 17 dB, and nothing in it comes from another split. Two columns are only for this check. `tier` is the group into which Wanderland sorts its scenes, and `photo_roles` says whether we know which photos a splat was made from.
 
 ## Use the scenes in training
 
@@ -140,7 +141,7 @@ def main() -> None:
 - **Parts with the verdict `no` stay out**, and `choose_training_scenes` prints how many scenes it left out for that. Name the parts in `accept_wrong`, in both calls, to get them anyway. Parts with `unknown` come out.
 - **The first word is the split that you want**, `"train"` or `"val"`. A scene of another split does not open. The locked scenes open only with `"final table"`. Use it once, for the final table of a finished model.
 - **Many scenes at once need more containers, not more threads.** A container needs 0.06 to 0.08 seconds for each scene that it opens, with 4 threads and also with 32. The first read of a photo or a depth map takes about 0.1 seconds, of all cameras or the 3D points 0.2, and of a splat 0.4. The slowest took 3 seconds.
-- `uv run check-training-scenes` opens every scene of `train` and `val` on Modal and compares it with the list and its scene file. In some scenes of every source it also compares the pixels with OpenCV and carries points from photo to photo. It costs less than 0.05 USD.
+- `uv run check-training-scenes` opens every scene of `train` and `val` on Modal and compares it with the list and its scene file. In some scenes of every source it also compares the pixels with OpenCV and carries points from photo to photo. It draws some of our own splats again and compares their PSNR with the stored one. It costs about 0.06 USD.
 
 ## How we checked the cameras
 
@@ -207,6 +208,7 @@ Each bad splat has one flaw:
 
 - **Moving things cost little on average**, because the ghosts hang in a few spots only. A photo with a ghost in it loses up to 11 dB, and `splats/moving.json` has the PSNR of each photo. The ghosts are easy to see in `CoalMine_P004`, `Hospital_P009` and `RetroOffice_P000`, and faint in `AmericanDiner_P002`, `ShoreCaves_P008` and `58d36897f387231e6c929903`. In `Office_P000` we found none. These splats also show an object of uCO3D, so credit that source too when you show one, as `draw-scenes` does.
 - **A narrow splat is black in many of the held-out photos**, because none of its own photos looked there. Choose the photos in which it shows something when a model has to repair it.
+- **All 12 indoor worlds of TartanAir have a good splat of each of their two camera paths.** Each path is a scene of its own, and its splats know only the photos of that path.
 - **10 scenes are fitted in the `antialiased` mode of gsplat**, because Postshot does this by default and files of users look like that. Column `drawing` of the list and the file itself say so. Drawn as `classic`, their small splats are too bright, so take `splat.drawing` or let `read_ply` find it.
 - **The three pictures of each splat** are in `splats/<name>.jpg`. One sheet for each source shows its best, a typical and its worst place: [BlendedMVS](training-scenes/splats-blendedmvs.jpg), [TartanAir](training-scenes/splats-tartanair.jpg), [PPISP](training-scenes/splats-ppisp.jpg), [uCO3D](training-scenes/splats-uco3d.jpg). For uCO3D these are splats of the source, and the last row shows three of ours. We looked at all splats of `train` and `val`, and not at those of locked scenes.
 
@@ -298,14 +300,17 @@ uv run judge-splats uco3d
 | Wanderland | The photos of the right camera in 14 scenes | In 11 of them they still miss their cameras after our correction. In 3 the source names no right photo in its lists |
 | BlendedMVS | 3 of 113 places | They have only 14 to 16 photos |
 | BlendedMVS | One doll, and 12 photos of two other places | They show pieces of two views on top of each other. In one place a camera is wrong at the source, in the doll and the other place the texture of the 3D model is |
+| BlendedMVS | Our own splats of 60 of the 109 places | In 9 the object turns and the background does not, so no splat fits both. 13 have fewer than 40 photos, and then even the good splat has holes. 36 of `train` were over our limit of money, `uv run fit-scenes` makes them for about 0.5 USD. 2 were [too hard](#splats-that-we-threw-out) |
 | SplatPipe | 5 of 32 captures | They have no cameras |
 | SplatPipe | 2 captures | One is a recording of a screen, the other has broken colours |
 | SplatPipe | 6,759 photos of the captures we took | The source has no camera for them |
 | SplatPipe | 22,079 photos in 11 captures | We take at most 400 of one capture, evenly spread. The cameras of the others are in `sparse/all` |
 | TartanAir | 42 of 74 worlds and all other paths | We wanted 12 indoor worlds with two paths and 20 other worlds with one. Paths in which half of the photos or more are almost black were not chosen |
+| TartanAir | Our own splats of one path | It was [too hard](#splats-that-we-threw-out) |
+| NVIDIA PPISP | Our own splats of the 4 scenes without `_auto` | Their photos differ by 4 to 5 stops of light, on purpose |
 | Megalith | 468 photos that we passed over | 224 are gone, and 244 are another file than the list says |
 
-From NVIDIA PPISP nothing is missing.
+From NVIDIA PPISP every scene and every photo is there.
 
 ## Copy a source again
 
