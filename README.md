@@ -38,7 +38,7 @@ The last three are for Sorcery. Most models share two networks, the splat reader
 | `data/test-scenes.json` | The 15 test scenes that all models are measured on: source, licence, photos and checksums. The scenes are on a Modal volume and are never used for training |
 | `data/scenes.csv` | Every training scene with its source, licence, kind, place and split. Training code accepts only scenes from this list |
 | `data/splats.csv` | Every splat that we fitted to a training scene ourselves, how it was made, and its numbers |
-| `data/*.py` | The commands that copy the training scenes to a Modal volume, check them and keep the list up to date |
+| `data/*.py` | The commands that copy the training scenes to a Modal volume, fit our own splats to them, check them and keep the lists up to date |
 | `docs/training-scenes.md` | What the training scenes look like, how many there are, how to use them and how to add a source |
 | `gpu_runs.csv` | The run log: the expected and the actual cost of every run on Modal |
 | `context/DECISIONS.md` | What was decided and why |

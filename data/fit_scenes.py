@@ -2,6 +2,7 @@
 
 import json
 import logging
+import math
 import time
 from argparse import ArgumentParser
 from collections.abc import Callable, Mapping, Sequence
@@ -20,6 +21,7 @@ import numpy as np
 from data.copying import SCENES, WORK, volume
 from data.judge_splats import image, judge, mean_scores, purpose_of
 from data.scene import spread
+from data.scene_list import MOST_DEAD_SHARE
 from shared.modal_jobs import Job, paid, run_job
 from shared.training_scenes import (
     TURNING_OBJECTS,
@@ -33,6 +35,10 @@ PHOTOS_WITH_START_POINTS = 200
 FITS_AT_ONCE = 2
 # With fewer photos of a place even the good splat has holes.
 FEWEST_PHOTOS = 40
+# Which splats pay for their size and opacity in each step, see context/DECISIONS.md.
+RULE = "shown pay"
+# Below it gsplat calls a splat dead and moves it to another place.
+DEAD_OPACITY = 0.005
 # Objects that the camera went around: three in train, three locked.
 CIRCLES = (
     "uco3d/193-5947-21796",
@@ -56,6 +62,12 @@ ANTIALIASED = (
     "tartanair/JapaneseAlley_P004",
     "tartanair/Restaurant_P007",
 )
+# Even their good splat shows blobs and smears in most views.
+TOO_HARD = (
+    "blendedmvs/5947719bf1b45630bd096665",
+    "blendedmvs/5947b62af1b45630bd0c2a02",
+    "tartanair/SeasonalForestSpring_P002",
+)
 logger = logging.getLogger(__name__)
 
 app = modal.App(image=image)
@@ -75,7 +87,7 @@ with image.imports():
     )
     from data.camera_errors import is_in_frame, lift, project
     from data.scene import encode
-    from shared.fitting import Fit, FitPhoto, splat_from_points
+    from shared.fitting import Fit, FitPhoto, photo_loss, splat_from_points
     from shared.splats import Splat, write_ply
 
 
@@ -303,6 +315,23 @@ def draw_strip(
     return encode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, 90])
 
 
+def train_and_watch(fit: "Fit", photos: "Sequence[FitPhoto]") -> list[float]:
+    """Returns the mean loss of these photos after every 500 steps."""
+    losses = []
+    while fit.step < fit.steps:
+        fit.train(until=fit.step + 500)
+        with torch.no_grad():
+            found = [photo_loss(fit.draw(photo.camera)[0], photo) for photo in photos]
+        losses.append(torch.stack(found).mean().item())
+    return losses
+
+
+def fell_apart(facts: Mapping[str, Any]) -> bool:
+    """Whether the routine broke this splat, and not a flaw of its photos."""
+    dead, losses = facts["dead_splats"], facts["losses"]
+    return dead > MOST_DEAD_SHARE * facts["splats"] or losses[-1] > 1.05 * min(losses)
+
+
 def fit_splat(place: Place, way: str, settings: Settings) -> OwnSplat:
     started = time.monotonic()
     digest = sha256(f"{place.scene.name} {way}".encode()).digest()
@@ -322,7 +351,8 @@ def fit_splat(place: Place, way: str, settings: Settings) -> OwnSplat:
         steps=settings.steps,
         max_splats=settings.max_splats,
     )
-    fit.train()
+    watched = taken.photos[:: math.ceil(len(taken.photos) / 8)]
+    losses = train_and_watch(fit, watched)
     splat = fit.splat()
     fitted = time.monotonic()
 
@@ -336,11 +366,14 @@ def fit_splat(place: Place, way: str, settings: Settings) -> OwnSplat:
     facts = {
         "made": f"{made}, {taken.flaw}" if taken.flaw else made,
         "splats": len(splat),
+        "dead_splats": int((fit.trained["opacities"].sigmoid() < DEAD_OPACITY).sum()),
+        "rule": RULE,
         **asdict(settings),
         "scores": mean_scores(scores),
         "trained_on": [photo.camera.name for photo in taken.photos],
         "fair_photos": scores,
         "strip": shown,
+        "losses": losses,
         "seconds": {
             "start": ready - started,
             "fit": fitted - ready,
@@ -375,7 +408,8 @@ def fit_scene(name: str, ways: Sequence[str]) -> dict[str, dict[str, Any]]:
     facts = {}
     for way in missing:
         own = fit_splat(place, way, choose_settings(name, way))
-        keep(folder, way, own)
+        if not fell_apart(own.facts):
+            keep(folder, way, own)
         facts[way] = own.facts
     return facts
 
@@ -409,7 +443,7 @@ def plan_splats() -> dict[str, list[str]]:
         plan[name] = ["good", "narrow"]
         if rows[name]["kind"] == "room" or rows[name]["split"] != "train":
             plan[name] += ["few", next(flaws)]
-    return plan
+    return {name: ways for name, ways in plan.items() if name not in TOO_HARD}
 
 
 def choose_settings(name: str, way: str) -> Settings:
@@ -476,6 +510,8 @@ def main() -> None:
     for finished, failed in answers:
         for name, splats in finished.items():
             for way, facts in splats.items():
-                print(name, way, facts["made"], facts["scores"], facts["seconds"])
+                verdict = "FELL APART and is not kept" if fell_apart(facts) else "kept"
+                dead = f"{facts['dead_splats']} dead splats"
+                print(name, way, verdict, facts["made"], dead, facts["scores"])
         for name, reason in failed.items():
             print(f"{name} FAILED: {reason}")

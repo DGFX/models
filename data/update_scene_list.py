@@ -70,11 +70,13 @@ def read_splat_rows(name: str) -> list[dict[str, str]]:
                 "scene": scene,
                 "splat": path.stem,
                 "made": facts["made"],
+                "rule": facts["rule"],
                 "drawing": facts["drawing"],
                 "steps": str(facts["steps"]),
                 "splats": str(facts["splats"]),
                 "photos": str(len(facts["trained_on"])),
                 "fair_photos": str(len(facts["fair_photos"])),
+                "dead_splats": str(facts["dead_splats"]),
                 **{name: f"{score:.3f}" for name, score in facts["scores"].items()},
             }
         )

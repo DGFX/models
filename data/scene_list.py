@@ -35,11 +35,13 @@ SPLAT_COLUMNS = (
     "scene",
     "splat",
     "made",
+    "rule",
     "drawing",
     "steps",
     "splats",
     "photos",
     "fair_photos",
+    "dead_splats",
     "psnr",
     "ssim",
     "lpips_alex",
@@ -47,6 +49,9 @@ SPLAT_COLUMNS = (
 )
 MOST_SPLATS = 1_000_000
 MOST_BAD_SPLATS = 8
+MOST_DEAD_SHARE = 0.1
+# With less, blobs and smears cover most views.
+LEAST_GOOD_PSNR = 17
 LICENCES = {
     "blendedmvs": "CC BY 4.0",
     "megalith": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -318,6 +323,12 @@ def check_own_splat(splat: OwnSplat, splits: Mapping[str, str]) -> Iterator[str]
         return
     if int(splat["splats"]) > MOST_SPLATS:
         yield f"it has {splat['splats']} splats, and {MOST_SPLATS} are the limit"
+    if int(splat["dead_splats"]) > MOST_DEAD_SHARE * int(splat["splats"]):
+        yield f"its fit fell apart, because {splat['dead_splats']} splats are dead"
+    if splat["splat"] == "good" and float(splat["psnr"]) < LEAST_GOOD_PSNR:
+        yield f"a good splat needs {LEAST_GOOD_PSNR} dB, and it has {splat['psnr']}"
+    if splat["rule"] not in ("all pay", "shown pay"):
+        yield f"the rule {splat['rule']!r} is not one that we fit with"
     if splat["drawing"] not in ("classic", "antialiased"):
         yield f"the drawing setting {splat['drawing']!r} is not one that we train with"
     for word in splat["made"].split():

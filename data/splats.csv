@@ -1,301 +1,293 @@
-source,scene,splat,made,drawing,steps,splats,photos,fair_photos,psnr,ssim,lpips_alex,lpips_vgg
-blendedmvs,57f8d9bbe73f6760f10e916a,good,from 276 of 301 photos,classic,4000,300000,276,25,20.394,0.741,0.268,0.286
-blendedmvs,57f8d9bbe73f6760f10e916a,narrow,"from 24 of 301 photos, all from a narrow part of the path",classic,1000,150000,24,25,10.022,0.275,0.721,0.622
-blendedmvs,58c4bb4f4a69c55606122be4,good,from 65 of 75 photos,classic,4000,300000,65,10,27.165,0.884,0.107,0.147
-blendedmvs,58c4bb4f4a69c55606122be4,narrow,"from 9 of 75 photos, all from a narrow part of the path",classic,1000,150000,9,10,14.555,0.542,0.487,0.451
-blendedmvs,58cf4771d0f5fb221defe6da,good,from 56 of 64 photos,classic,4000,300000,56,8,17.830,0.685,0.269,0.285
-blendedmvs,58cf4771d0f5fb221defe6da,narrow,"from 8 of 64 photos, all from a narrow part of the path",classic,1000,150000,8,8,8.382,0.237,0.806,0.664
-blendedmvs,58d36897f387231e6c929903,good,from 128 of 147 photos,classic,4000,300000,128,19,26.020,0.843,0.128,0.187
-blendedmvs,58d36897f387231e6c929903,few,"from 7 of 147 photos, spread over the path",classic,2000,150000,7,19,16.281,0.477,0.481,0.481
-blendedmvs,58d36897f387231e6c929903,moving,"from 128 of 147 photos, 60 of them with the object of uco3d/1-81889-70218 in a changing place",classic,4000,300000,128,19,26.233,0.843,0.127,0.187
-blendedmvs,58d36897f387231e6c929903,narrow,"from 19 of 147 photos, all from a narrow part of the path",classic,1000,150000,19,19,15.239,0.459,0.561,0.518
-blendedmvs,58eaf1513353456af3a1682a,good,from 109 of 125 photos,antialiased,4000,300000,109,16,22.843,0.755,0.216,0.262
-blendedmvs,58eaf1513353456af3a1682a,narrow,"from 16 of 125 photos, all from a narrow part of the path",antialiased,1000,150000,16,16,11.273,0.276,0.769,0.655
-blendedmvs,58f7f7299f5b5647873cb110,good,from 269 of 294 photos,classic,4000,300000,269,25,23.835,0.696,0.313,0.348
-blendedmvs,58f7f7299f5b5647873cb110,narrow,"from 24 of 294 photos, all from a narrow part of the path",classic,1000,150000,24,25,11.030,0.264,0.769,0.683
-blendedmvs,59056e6760bb961de55f3501,good,from 183 of 208 photos,antialiased,4000,300000,183,25,25.616,0.823,0.190,0.227
-blendedmvs,59056e6760bb961de55f3501,narrow,"from 24 of 208 photos, all from a narrow part of the path",antialiased,1000,150000,24,25,16.778,0.514,0.633,0.552
-blendedmvs,59338e76772c3e6384afbb15,good,from 232 of 257 photos,classic,4000,300000,232,25,23.325,0.847,0.177,0.217
-blendedmvs,59338e76772c3e6384afbb15,narrow,"from 24 of 257 photos, all from a narrow part of the path",classic,1000,150000,24,25,14.184,0.444,0.592,0.533
-blendedmvs,59350ca084b7f26bf5ce6eb8,good,from 108 of 124 photos,classic,4000,300000,108,16,26.418,0.898,0.097,0.140
-blendedmvs,59350ca084b7f26bf5ce6eb8,narrow,"from 16 of 124 photos, all from a narrow part of the path",classic,1000,150000,16,16,14.469,0.483,0.531,0.492
-blendedmvs,5947719bf1b45630bd096665,good,from 114 of 131 photos,classic,4000,300000,114,17,16.805,0.595,0.461,0.445
-blendedmvs,5947719bf1b45630bd096665,narrow,"from 17 of 131 photos, all from a narrow part of the path",classic,1000,150000,17,17,11.331,0.342,0.755,0.639
-blendedmvs,5947b62af1b45630bd0c2a02,good,from 74 of 85 photos,classic,4000,300000,74,11,14.689,0.633,0.531,0.457
-blendedmvs,5947b62af1b45630bd0c2a02,few,"from 12 of 85 photos, spread over the path",classic,2000,150000,12,11,12.567,0.485,0.693,0.580
-blendedmvs,5947b62af1b45630bd0c2a02,moving,"from 74 of 85 photos, 32 of them with the object of uco3d/71-39527-28589 in a changing place",classic,4000,300000,74,11,14.523,0.618,0.548,0.470
-blendedmvs,5947b62af1b45630bd0c2a02,narrow,"from 11 of 85 photos, all from a narrow part of the path",classic,1000,150000,11,11,12.108,0.482,0.785,0.626
-blendedmvs,59817e4a1bd4b175e7038d19,good,from 79 of 91 photos,classic,4000,300000,79,12,24.576,0.781,0.177,0.227
-blendedmvs,59817e4a1bd4b175e7038d19,cameras,"from 79 of 91 photos, with cameras that are off by about 3 pixels",classic,4000,300000,79,12,20.942,0.470,0.350,0.429
-blendedmvs,59817e4a1bd4b175e7038d19,few,"from 6 of 91 photos, spread over the path",classic,2000,150000,6,12,11.488,0.368,0.600,0.562
-blendedmvs,59817e4a1bd4b175e7038d19,narrow,"from 11 of 91 photos, all from a narrow part of the path",classic,1000,150000,11,12,12.668,0.418,0.589,0.555
-blendedmvs,599aa591d5b41f366fed0d58,good,from 79 of 91 photos,classic,4000,300000,79,12,18.856,0.708,0.317,0.298
-blendedmvs,599aa591d5b41f366fed0d58,narrow,"from 11 of 91 photos, all from a narrow part of the path",classic,1000,150000,11,12,8.566,0.266,0.740,0.612
-blendedmvs,59d2657f82ca7774b1ec081d,good,from 67 of 77 photos,classic,4000,300000,67,10,17.162,0.679,0.354,0.334
-blendedmvs,59d2657f82ca7774b1ec081d,blurred,"from 67 of 77 photos, with a motion blur of 6 to 18 pixels",classic,4000,300000,67,10,15.237,0.375,0.679,0.550
-blendedmvs,59d2657f82ca7774b1ec081d,few,"from 14 of 77 photos, spread over the path",classic,2000,150000,14,10,12.436,0.372,0.690,0.578
-blendedmvs,59d2657f82ca7774b1ec081d,narrow,"from 10 of 77 photos, all from a narrow part of the path",classic,1000,150000,10,10,10.804,0.217,0.842,0.677
-blendedmvs,59ecfd02e225f6492d20fcc9,good,from 80 of 92 photos,classic,4000,300000,80,12,20.987,0.799,0.221,0.254
-blendedmvs,59ecfd02e225f6492d20fcc9,narrow,"from 12 of 92 photos, all from a narrow part of the path",classic,1000,150000,12,12,8.762,0.251,0.753,0.576
-blendedmvs,5a3ca9cb270f0e3f14d0eddb,good,from 56 of 64 photos,classic,4000,300000,56,8,20.361,0.683,0.253,0.304
-blendedmvs,5a3ca9cb270f0e3f14d0eddb,dark,"from 56 of 64 photos, up to 3 stops too dark and full of noise",classic,4000,300000,56,8,15.575,0.619,0.303,0.331
-blendedmvs,5a3ca9cb270f0e3f14d0eddb,few,"from 11 of 64 photos, spread over the path",classic,2000,150000,11,8,16.156,0.507,0.452,0.466
-blendedmvs,5a3ca9cb270f0e3f14d0eddb,narrow,"from 8 of 64 photos, all from a narrow part of the path",classic,1000,150000,8,8,14.031,0.388,0.593,0.546
-blendedmvs,5a3cb4e4270f0e3f14d12f43,good,from 59 of 68 photos,classic,4000,300000,59,9,19.869,0.695,0.230,0.257
-blendedmvs,5a3cb4e4270f0e3f14d12f43,few,"from 9 of 68 photos, spread over the path",classic,2000,150000,9,9,14.420,0.452,0.455,0.470
-blendedmvs,5a3cb4e4270f0e3f14d12f43,moving,"from 59 of 68 photos, 23 of them with the object of uco3d/2-54639-97064 in a changing place",classic,4000,300000,59,9,19.451,0.687,0.241,0.267
-blendedmvs,5a3cb4e4270f0e3f14d12f43,narrow,"from 8 of 68 photos, all from a narrow part of the path",classic,1000,150000,8,9,13.206,0.387,0.567,0.532
-blendedmvs,5a4a38dad38c8a075495b5d2,good,from 152 of 174 photos,classic,4000,300000,152,22,22.406,0.762,0.290,0.294
-blendedmvs,5a4a38dad38c8a075495b5d2,narrow,"from 22 of 174 photos, all from a narrow part of the path",classic,1000,150000,22,22,14.704,0.396,0.737,0.600
-blendedmvs,5a618c72784780334bc1972d,good,from 111 of 127 photos,classic,4000,300000,111,16,20.998,0.690,0.234,0.251
-blendedmvs,5a618c72784780334bc1972d,cameras,"from 111 of 127 photos, with cameras that are off by about 3 pixels",classic,4000,300000,111,16,18.110,0.321,0.393,0.454
-blendedmvs,5a618c72784780334bc1972d,few,"from 14 of 127 photos, spread over the path",classic,2000,150000,14,16,16.514,0.484,0.435,0.438
-blendedmvs,5a618c72784780334bc1972d,narrow,"from 16 of 127 photos, all from a narrow part of the path",classic,1000,150000,16,16,15.224,0.420,0.541,0.495
-blendedmvs,5a6400933d809f1d8200af15,good,from 96 of 110 photos,classic,4000,300000,96,14,19.904,0.750,0.273,0.290
-blendedmvs,5a6400933d809f1d8200af15,blurred,"from 96 of 110 photos, with a motion blur of 6 to 18 pixels",classic,4000,300000,96,14,19.466,0.566,0.509,0.480
-blendedmvs,5a6400933d809f1d8200af15,few,"from 13 of 110 photos, spread over the path",classic,2000,150000,13,14,16.653,0.611,0.407,0.420
-blendedmvs,5a6400933d809f1d8200af15,narrow,"from 14 of 110 photos, all from a narrow part of the path",classic,1000,150000,14,14,11.370,0.393,0.602,0.561
-blendedmvs,5aa515e613d42d091d29d300,good,from 245 of 270 photos,classic,4000,300000,245,25,23.113,0.727,0.264,0.304
-blendedmvs,5aa515e613d42d091d29d300,narrow,"from 24 of 270 photos, all from a narrow part of the path",classic,1000,150000,24,25,13.421,0.278,0.765,0.650
-blendedmvs,5acf8ca0f3d8a750097e4b15,good,from 44 of 51 photos,classic,4000,300000,44,7,20.533,0.733,0.244,0.302
-blendedmvs,5acf8ca0f3d8a750097e4b15,narrow,"from 6 of 51 photos, all from a narrow part of the path",classic,1000,150000,6,7,8.758,0.122,0.884,0.728
-blendedmvs,5af02e904c8216544b4ab5a2,good,from 359 of 384 photos,classic,4000,300000,359,25,24.862,0.687,0.290,0.319
-blendedmvs,5af02e904c8216544b4ab5a2,narrow,"from 24 of 384 photos, all from a narrow part of the path",classic,1000,150000,24,25,10.560,0.121,0.987,0.736
-blendedmvs,5af28cea59bc705737003253,good,from 84 of 96 photos,classic,4000,300000,84,12,24.993,0.788,0.205,0.235
-blendedmvs,5af28cea59bc705737003253,narrow,"from 12 of 96 photos, all from a narrow part of the path",classic,1000,150000,12,12,13.375,0.334,0.722,0.627
-blendedmvs,5afacb69ab00705d0cefdd5b,good,from 404 of 429 photos,classic,4000,300000,404,25,24.767,0.769,0.259,0.294
-blendedmvs,5afacb69ab00705d0cefdd5b,narrow,"from 24 of 429 photos, all from a narrow part of the path",classic,1000,150000,24,25,15.566,0.384,0.678,0.579
-blendedmvs,5b08286b2775267d5b0634ba,good,from 130 of 149 photos,classic,4000,300000,130,19,27.884,0.860,0.137,0.194
-blendedmvs,5b08286b2775267d5b0634ba,narrow,"from 19 of 149 photos, all from a narrow part of the path",classic,1000,150000,19,19,14.694,0.434,0.603,0.552
-blendedmvs,5b271079e0878c3816dacca4,good,from 733 of 758 photos,classic,4000,300000,733,25,22.741,0.597,0.450,0.429
-blendedmvs,5b271079e0878c3816dacca4,cameras,"from 733 of 758 photos, with cameras that are off by about 3 pixels",classic,4000,300000,733,25,20.869,0.347,0.762,0.618
-blendedmvs,5b271079e0878c3816dacca4,few,"from 7 of 758 photos, spread over the path",classic,2000,150000,7,25,12.606,0.155,0.778,0.674
-blendedmvs,5b271079e0878c3816dacca4,narrow,"from 24 of 758 photos, all from a narrow part of the path",classic,1000,150000,24,25,12.532,0.173,0.915,0.721
-blendedmvs,5b4933abf2b5f44e95de482a,good,from 72 of 83 photos,classic,4000,300000,72,11,22.229,0.786,0.346,0.363
-blendedmvs,5b4933abf2b5f44e95de482a,dark,"from 72 of 83 photos, up to 3 stops too dark and full of noise",classic,4000,300000,72,11,11.307,0.666,0.545,0.505
-blendedmvs,5b4933abf2b5f44e95de482a,few,"from 6 of 83 photos, spread over the path",classic,2000,150000,6,11,11.869,0.440,0.739,0.639
-blendedmvs,5b4933abf2b5f44e95de482a,narrow,"from 10 of 83 photos, all from a narrow part of the path",classic,1000,150000,10,11,11.431,0.478,0.684,0.630
-blendedmvs,5b558a928bbfb62204e77ba2,good,from 447 of 472 photos,classic,4000,300000,447,25,20.726,0.763,0.222,0.252
-blendedmvs,5b558a928bbfb62204e77ba2,narrow,"from 24 of 472 photos, all from a narrow part of the path",classic,1000,150000,24,25,8.967,0.226,0.844,0.677
-blendedmvs,5b60fa0c764f146feef84df0,good,from 811 of 836 photos,classic,4000,300000,811,25,23.187,0.661,0.356,0.374
-blendedmvs,5b60fa0c764f146feef84df0,narrow,"from 24 of 836 photos, all from a narrow part of the path",classic,1000,150000,24,25,9.745,0.162,0.994,0.740
-blendedmvs,5b62647143840965efc0dbde,good,from 69 of 79 photos,classic,4000,300000,69,10,29.895,0.848,0.182,0.226
-blendedmvs,5b62647143840965efc0dbde,narrow,"from 10 of 79 photos, all from a narrow part of the path",classic,1000,150000,10,10,17.934,0.528,0.689,0.543
-blendedmvs,5b69cc0cb44b61786eb959bf,good,from 355 of 380 photos,classic,4000,300000,355,25,27.735,0.883,0.118,0.159
-blendedmvs,5b69cc0cb44b61786eb959bf,narrow,"from 24 of 380 photos, all from a narrow part of the path",classic,1000,150000,24,25,14.981,0.408,0.583,0.544
-blendedmvs,5b6e716d67b396324c2d77cb,good,from 65 of 75 photos,classic,4000,300000,65,10,23.629,0.765,0.177,0.233
-blendedmvs,5b6e716d67b396324c2d77cb,narrow,"from 9 of 75 photos, all from a narrow part of the path",classic,1000,150000,9,10,9.549,0.138,0.828,0.727
-blendedmvs,5b6eff8b67b396324c5b2672,good,from 115 of 132 photos,classic,4000,300000,115,17,22.888,0.814,0.170,0.211
-blendedmvs,5b6eff8b67b396324c5b2672,narrow,"from 17 of 132 photos, all from a narrow part of the path",classic,1000,150000,17,17,10.116,0.209,0.808,0.679
-blendedmvs,5b7a3890fc8fcf6781e2593a,good,from 350 of 375 photos,classic,4000,300000,350,25,24.072,0.741,0.260,0.291
-blendedmvs,5b7a3890fc8fcf6781e2593a,blurred,"from 350 of 375 photos, with a motion blur of 6 to 18 pixels",classic,4000,300000,350,25,20.768,0.427,0.722,0.559
-blendedmvs,5b7a3890fc8fcf6781e2593a,few,"from 7 of 375 photos, spread over the path",classic,2000,150000,7,25,13.059,0.227,0.673,0.612
-blendedmvs,5b7a3890fc8fcf6781e2593a,narrow,"from 24 of 375 photos, all from a narrow part of the path",classic,1000,150000,24,25,11.456,0.191,0.878,0.682
-blendedmvs,5b864d850d072a699b32f4ae,good,from 693 of 718 photos,classic,4000,300000,693,25,22.681,0.757,0.215,0.250
-blendedmvs,5b864d850d072a699b32f4ae,narrow,"from 24 of 718 photos, all from a narrow part of the path",classic,1000,150000,24,25,9.747,0.219,0.765,0.672
-blendedmvs,5b950c71608de421b1e7318f,good,from 57 of 66 photos,classic,4000,300000,57,9,24.006,0.869,0.143,0.176
-blendedmvs,5b950c71608de421b1e7318f,few,"from 6 of 66 photos, spread over the path",classic,2000,150000,6,9,14.683,0.523,0.492,0.451
-blendedmvs,5b950c71608de421b1e7318f,moving,"from 57 of 66 photos, 22 of them with the object of uco3d/94-70024-96907 in a changing place",classic,4000,300000,57,9,22.621,0.864,0.158,0.189
-blendedmvs,5b950c71608de421b1e7318f,narrow,"from 8 of 66 photos, all from a narrow part of the path",classic,1000,150000,8,9,14.767,0.548,0.475,0.441
-blendedmvs,5ba19a8a360c7c30c1c169df,good,from 87 of 100 photos,antialiased,4000,300000,87,13,20.201,0.672,0.310,0.344
-blendedmvs,5ba19a8a360c7c30c1c169df,cameras,"from 87 of 100 photos, with cameras that are off by about 3 pixels",antialiased,4000,300000,87,13,17.022,0.237,0.529,0.521
-blendedmvs,5ba19a8a360c7c30c1c169df,few,"from 6 of 100 photos, spread over the path",antialiased,2000,150000,6,13,10.531,0.196,0.751,0.646
-blendedmvs,5ba19a8a360c7c30c1c169df,narrow,"from 13 of 100 photos, all from a narrow part of the path",antialiased,1000,150000,13,13,8.981,0.167,0.875,0.726
-blendedmvs,5ba75d79d76ffa2c86cf2f05,good,from 162 of 186 photos,classic,4000,300000,162,24,21.261,0.654,0.306,0.342
-blendedmvs,5ba75d79d76ffa2c86cf2f05,narrow,"from 24 of 186 photos, all from a narrow part of the path",classic,1000,150000,24,24,11.905,0.301,0.861,0.692
-blendedmvs,5bb7a08aea1cfa39f1a947ab,good,from 60 of 69 photos,classic,4000,300000,60,9,30.838,0.812,0.146,0.222
-blendedmvs,5bb7a08aea1cfa39f1a947ab,narrow,"from 9 of 69 photos, all from a narrow part of the path",classic,1000,150000,9,9,20.890,0.440,0.653,0.596
-blendedmvs,5bbb6eb2ea1cfa39f1af7e0c,good,from 555 of 580 photos,classic,4000,300000,555,25,22.309,0.685,0.326,0.333
-blendedmvs,5bbb6eb2ea1cfa39f1af7e0c,narrow,"from 24 of 580 photos, all from a narrow part of the path",classic,1000,150000,24,25,9.122,0.109,0.860,0.746
-blendedmvs,5be3a5fb8cfdd56947f6b67c,good,from 280 of 305 photos,classic,4000,300000,280,25,21.263,0.752,0.294,0.298
-blendedmvs,5be3a5fb8cfdd56947f6b67c,narrow,"from 24 of 305 photos, all from a narrow part of the path",classic,1000,150000,24,25,9.200,0.230,0.825,0.698
-blendedmvs,5be3ae47f44e235bdbbc9771,good,from 643 of 668 photos,classic,4000,300000,643,25,24.854,0.755,0.275,0.310
-blendedmvs,5be3ae47f44e235bdbbc9771,narrow,"from 24 of 668 photos, all from a narrow part of the path",classic,1000,150000,24,25,15.092,0.425,0.643,0.570
-blendedmvs,5bf03590d4392319481971dc,good,from 114 of 131 photos,antialiased,4000,300000,114,17,21.208,0.733,0.266,0.308
-blendedmvs,5bf03590d4392319481971dc,blurred,"from 114 of 131 photos, with a motion blur of 6 to 18 pixels",antialiased,4000,300000,114,17,18.307,0.494,0.589,0.503
-blendedmvs,5bf03590d4392319481971dc,few,"from 11 of 131 photos, spread over the path",antialiased,2000,150000,11,17,12.132,0.288,0.607,0.588
-blendedmvs,5bf03590d4392319481971dc,narrow,"from 17 of 131 photos, all from a narrow part of the path",antialiased,1000,150000,17,17,12.749,0.350,0.700,0.602
-blendedmvs,5bf17c0fd439231948355385,good,from 158 of 181 photos,classic,4000,300000,158,23,26.281,0.799,0.235,0.291
-blendedmvs,5bf17c0fd439231948355385,dark,"from 158 of 181 photos, up to 3 stops too dark and full of noise",classic,4000,300000,158,23,14.235,0.637,0.322,0.354
-blendedmvs,5bf17c0fd439231948355385,few,"from 6 of 181 photos, spread over the path",classic,2000,150000,6,23,11.648,0.263,0.705,0.654
-blendedmvs,5bf17c0fd439231948355385,narrow,"from 23 of 181 photos, all from a narrow part of the path",classic,1000,150000,23,23,12.999,0.321,0.739,0.644
-blendedmvs,5bf18642c50e6f7f8bdbd492,good,from 67 of 77 photos,classic,4000,300000,67,10,24.899,0.746,0.131,0.208
-blendedmvs,5bf18642c50e6f7f8bdbd492,narrow,"from 10 of 77 photos, all from a narrow part of the path",classic,1000,150000,10,10,13.645,0.280,0.717,0.618
-blendedmvs,5bf26cbbd43923194854b270,good,from 263 of 288 photos,classic,4000,300000,263,25,24.533,0.748,0.261,0.299
-blendedmvs,5bf26cbbd43923194854b270,narrow,"from 24 of 288 photos, all from a narrow part of the path",classic,1000,150000,24,25,15.491,0.315,0.754,0.633
-blendedmvs,5bfc9d5aec61ca1dd69132a2,good,from 221 of 246 photos,classic,4000,300000,221,25,23.129,0.696,0.287,0.319
-blendedmvs,5bfc9d5aec61ca1dd69132a2,narrow,"from 24 of 246 photos, all from a narrow part of the path",classic,1000,150000,24,25,14.974,0.265,0.799,0.653
-blendedmvs,5bfe5ae0fe0ea555e6a969ca,good,from 280 of 305 photos,classic,4000,300000,280,25,24.178,0.759,0.218,0.263
-blendedmvs,5bfe5ae0fe0ea555e6a969ca,narrow,"from 24 of 305 photos, all from a narrow part of the path",classic,1000,150000,24,25,11.996,0.254,0.791,0.655
-blendedmvs,5bff3c5cfe0ea555e6bcbf3a,good,from 187 of 212 photos,classic,4000,300000,187,25,22.667,0.730,0.260,0.286
-blendedmvs,5bff3c5cfe0ea555e6bcbf3a,narrow,"from 24 of 212 photos, all from a narrow part of the path",classic,1000,150000,24,25,13.306,0.258,0.804,0.645
-blendedmvs,5c1f33f1d33e1f2e4aa6dda4,good,from 299 of 324 photos,classic,4000,300000,299,25,23.083,0.751,0.233,0.243
-blendedmvs,5c1f33f1d33e1f2e4aa6dda4,narrow,"from 24 of 324 photos, all from a narrow part of the path",classic,1000,150000,24,25,8.711,0.081,1.043,0.761
-ppisp,huerstholz_auto,good,from 107 of 123 photos,classic,4000,300000,107,16,19.417,0.536,0.544,0.490
-ppisp,huerstholz_auto,narrow,"from 16 of 123 photos, all from a narrow part of the path",classic,1000,150000,16,16,13.829,0.319,0.757,0.641
-ppisp,struktur28_auto,good,from 51 of 59 photos,antialiased,4000,300000,51,8,23.690,0.747,0.365,0.383
-ppisp,struktur28_auto,narrow,"from 7 of 59 photos, all from a narrow part of the path",antialiased,1000,150000,7,8,12.987,0.409,0.707,0.604
-ppisp,toro_auto,good,from 77 of 88 photos,classic,4000,300000,77,11,22.350,0.744,0.366,0.373
-ppisp,toro_auto,cameras,"from 77 of 88 photos, with cameras that are off by about 3 pixels",classic,4000,300000,77,11,20.419,0.604,0.515,0.494
-ppisp,toro_auto,few,"from 15 of 88 photos, spread over the path",classic,2000,150000,15,11,18.456,0.639,0.494,0.462
-ppisp,toro_auto,narrow,"from 11 of 88 photos, all from a narrow part of the path",classic,1000,150000,11,11,12.530,0.406,0.743,0.585
-ppisp,valiant_auto,good,from 70 of 81 photos,classic,4000,300000,70,11,22.685,0.715,0.372,0.357
-ppisp,valiant_auto,narrow,"from 10 of 81 photos, all from a narrow part of the path",classic,1000,150000,10,11,8.100,0.310,0.852,0.671
-tartanair,AbandonedFactory2_P000,good,from 175 of 200 photos,classic,4000,300000,175,25,21.041,0.716,0.303,0.314
-tartanair,AbandonedFactory2_P000,blurred,"from 175 of 200 photos, with a motion blur of 6 to 18 pixels",classic,4000,300000,175,25,18.679,0.570,0.504,0.472
-tartanair,AbandonedFactory2_P000,few,"from 9 of 200 photos, spread over the path",classic,2000,150000,9,25,12.024,0.383,0.567,0.522
-tartanair,AbandonedFactory2_P000,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,13.476,0.440,0.602,0.537
-tartanair,AbandonedFactory2_P001,good,from 175 of 200 photos,classic,4000,300000,175,25,24.488,0.796,0.237,0.262
-tartanair,AbandonedFactory2_P001,dark,"from 175 of 200 photos, up to 3 stops too dark and full of noise",classic,4000,300000,175,25,16.377,0.635,0.294,0.309
-tartanair,AbandonedFactory2_P001,few,"from 15 of 200 photos, spread over the path",classic,2000,150000,15,25,17.326,0.617,0.393,0.401
-tartanair,AbandonedFactory2_P001,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,14.968,0.477,0.571,0.522
-tartanair,AbandonedFactory_P009,good,from 175 of 200 photos,classic,4000,300000,175,25,24.647,0.803,0.218,0.236
-tartanair,AbandonedFactory_P009,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,12.331,0.369,0.703,0.570
-tartanair,AmericanDiner_P002,good,from 175 of 200 photos,antialiased,4000,300000,175,25,18.918,0.732,0.217,0.280
-tartanair,AmericanDiner_P002,few,"from 13 of 200 photos, spread over the path",antialiased,2000,150000,13,25,13.998,0.525,0.383,0.423
-tartanair,AmericanDiner_P002,moving,"from 175 of 200 photos, 74 of them with the object of uco3d/3-47848-36563 in a changing place",antialiased,4000,300000,175,25,18.881,0.729,0.220,0.282
-tartanair,AmericanDiner_P002,narrow,"from 24 of 200 photos, all from a narrow part of the path",antialiased,1000,150000,24,25,8.549,0.304,0.683,0.598
-tartanair,AmericanDiner_P004,good,from 175 of 200 photos,antialiased,4000,300000,175,25,18.656,0.716,0.264,0.306
-tartanair,AmericanDiner_P004,cameras,"from 175 of 200 photos, with cameras that are off by about 3 pixels",antialiased,4000,300000,175,25,16.196,0.526,0.424,0.459
-tartanair,AmericanDiner_P004,few,"from 16 of 200 photos, spread over the path",antialiased,2000,150000,16,25,13.788,0.533,0.422,0.437
-tartanair,AmericanDiner_P004,narrow,"from 24 of 200 photos, all from a narrow part of the path",antialiased,1000,150000,24,25,10.737,0.366,0.650,0.586
-tartanair,AmusementPark_P004,good,from 175 of 200 photos,classic,4000,300000,175,25,19.794,0.567,0.395,0.401
-tartanair,AmusementPark_P004,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,8.448,0.168,0.868,0.718
-tartanair,AncientTowns_P002,good,from 175 of 200 photos,classic,4000,300000,175,25,22.016,0.712,0.302,0.323
-tartanair,AncientTowns_P002,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,9.752,0.274,0.809,0.681
-tartanair,Apocalyptic_P001,good,from 175 of 200 photos,classic,4000,300000,175,25,22.547,0.731,0.211,0.259
-tartanair,Apocalyptic_P001,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,9.019,0.247,0.806,0.716
-tartanair,ArchVizTinyHouseDay_P000,good,from 101 of 116 photos,classic,4000,300000,101,15,30.176,0.912,0.123,0.188
-tartanair,ArchVizTinyHouseDay_P000,blurred,"from 101 of 116 photos, with a motion blur of 6 to 18 pixels",classic,4000,300000,101,15,25.998,0.823,0.377,0.392
-tartanair,ArchVizTinyHouseDay_P000,few,"from 7 of 116 photos, spread over the path",classic,2000,150000,7,15,15.294,0.668,0.426,0.413
-tartanair,ArchVizTinyHouseDay_P000,narrow,"from 15 of 116 photos, all from a narrow part of the path",classic,1000,150000,15,15,10.859,0.266,0.777,0.549
-tartanair,ArchVizTinyHouseDay_P001,good,from 105 of 120 photos,classic,4000,300000,105,15,27.807,0.859,0.189,0.259
-tartanair,ArchVizTinyHouseDay_P001,dark,"from 105 of 120 photos, up to 3 stops too dark and full of noise",classic,4000,300000,105,15,14.392,0.713,0.301,0.348
-tartanair,ArchVizTinyHouseDay_P001,few,"from 6 of 120 photos, spread over the path",classic,2000,150000,6,15,14.927,0.522,0.513,0.472
-tartanair,ArchVizTinyHouseDay_P001,narrow,"from 15 of 120 photos, all from a narrow part of the path",classic,1000,150000,15,15,10.080,0.243,0.852,0.622
-tartanair,CastleFortress_P005,good,from 175 of 200 photos,classic,4000,300000,175,25,22.665,0.667,0.344,0.377
-tartanair,CastleFortress_P005,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,10.518,0.174,0.845,0.685
-tartanair,CoalMine_P004,good,from 175 of 200 photos,classic,4000,300000,175,25,27.846,0.849,0.194,0.237
-tartanair,CoalMine_P004,few,"from 14 of 200 photos, spread over the path",classic,2000,150000,14,25,20.981,0.688,0.333,0.365
-tartanair,CoalMine_P004,moving,"from 175 of 200 photos, 68 of them with the object of uco3d/56-78615-59189 in a changing place",classic,4000,300000,175,25,27.815,0.846,0.195,0.238
-tartanair,CoalMine_P004,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,16.062,0.458,0.610,0.553
-tartanair,CoalMine_P005,good,from 175 of 200 photos,classic,4000,300000,175,25,22.488,0.713,0.340,0.347
-tartanair,CoalMine_P005,cameras,"from 175 of 200 photos, with cameras that are off by about 3 pixels",classic,4000,300000,175,25,19.472,0.572,0.467,0.466
-tartanair,CoalMine_P005,few,"from 16 of 200 photos, spread over the path",classic,2000,150000,16,25,16.319,0.467,0.543,0.508
-tartanair,CoalMine_P005,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,12.330,0.369,0.739,0.580
-tartanair,CountryHouse_P000,good,from 175 of 200 photos,classic,4000,300000,175,25,31.926,0.865,0.158,0.219
-tartanair,CountryHouse_P000,cameras,"from 175 of 200 photos, with cameras that are off by about 3 pixels",classic,4000,300000,175,25,26.651,0.715,0.334,0.410
-tartanair,CountryHouse_P000,few,"from 10 of 200 photos, spread over the path",classic,2000,150000,10,25,20.922,0.656,0.364,0.400
-tartanair,CountryHouse_P000,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,18.923,0.548,0.638,0.528
-tartanair,CountryHouse_P001,good,from 175 of 200 photos,classic,4000,300000,175,25,30.792,0.854,0.164,0.224
-tartanair,CountryHouse_P001,blurred,"from 175 of 200 photos, with a motion blur of 6 to 18 pixels",classic,4000,300000,175,25,26.330,0.687,0.429,0.445
-tartanair,CountryHouse_P001,few,"from 11 of 200 photos, spread over the path",classic,2000,150000,11,25,18.344,0.558,0.472,0.474
-tartanair,CountryHouse_P001,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,13.739,0.306,0.797,0.647
-tartanair,Downtown_P007,good,from 175 of 200 photos,classic,4000,300000,175,25,19.320,0.585,0.378,0.405
-tartanair,Downtown_P007,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,9.536,0.202,0.777,0.668
-tartanair,Fantasy_P003,good,from 175 of 200 photos,classic,4000,300000,175,25,24.212,0.806,0.208,0.232
-tartanair,Fantasy_P003,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,10.243,0.361,0.656,0.538
-tartanair,ForestEnv_P010,good,from 175 of 200 photos,classic,4000,300000,175,25,17.195,0.462,0.366,0.428
-tartanair,ForestEnv_P010,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,12.312,0.285,0.641,0.606
-tartanair,Hospital_P004,good,from 175 of 200 photos,classic,4000,300000,175,25,20.337,0.707,0.520,0.436
-tartanair,Hospital_P004,dark,"from 175 of 200 photos, up to 3 stops too dark and full of noise",classic,4000,300000,175,25,13.998,0.626,0.600,0.487
-tartanair,Hospital_P004,few,"from 13 of 200 photos, spread over the path",classic,2000,150000,13,25,9.714,0.289,0.776,0.571
-tartanair,Hospital_P004,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,11.050,0.333,0.826,0.568
-tartanair,Hospital_P009,good,from 175 of 200 photos,antialiased,4000,300000,175,25,21.753,0.723,0.439,0.406
-tartanair,Hospital_P009,few,"from 15 of 200 photos, spread over the path",antialiased,2000,150000,15,25,11.382,0.371,0.720,0.573
-tartanair,Hospital_P009,moving,"from 175 of 200 photos, 59 of them with the object of uco3d/4-84382-25806 in a changing place",antialiased,4000,300000,175,25,21.494,0.719,0.443,0.408
-tartanair,Hospital_P009,narrow,"from 24 of 200 photos, all from a narrow part of the path",antialiased,1000,150000,24,25,10.306,0.278,0.835,0.593
-tartanair,House_P002,good,from 175 of 200 photos,classic,4000,300000,175,25,29.472,0.856,0.308,0.328
-tartanair,House_P002,blurred,"from 175 of 200 photos, with a motion blur of 6 to 18 pixels",classic,4000,300000,175,25,27.280,0.801,0.430,0.408
-tartanair,House_P002,few,"from 8 of 200 photos, spread over the path",classic,2000,150000,8,25,13.527,0.415,0.675,0.536
-tartanair,House_P002,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,12.609,0.330,0.764,0.553
-tartanair,House_P007,good,from 175 of 200 photos,classic,4000,300000,175,25,29.594,0.846,0.298,0.346
-tartanair,House_P007,dark,"from 175 of 200 photos, up to 3 stops too dark and full of noise",classic,4000,300000,175,25,21.030,0.720,0.359,0.381
-tartanair,House_P007,few,"from 12 of 200 photos, spread over the path",classic,2000,150000,12,25,17.879,0.529,0.557,0.487
-tartanair,House_P007,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,16.338,0.251,0.696,0.533
-tartanair,IndustrialHangar_P005,good,from 175 of 200 photos,classic,4000,300000,175,25,21.795,0.723,0.364,0.360
-tartanair,IndustrialHangar_P005,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,9.290,0.332,0.734,0.561
-tartanair,JapaneseAlley_P004,good,from 175 of 200 photos,antialiased,4000,300000,175,25,23.467,0.720,0.329,0.350
-tartanair,JapaneseAlley_P004,narrow,"from 24 of 200 photos, all from a narrow part of the path",antialiased,1000,150000,24,25,10.495,0.257,0.814,0.641
-tartanair,JapaneseCity_P006,good,from 175 of 200 photos,classic,4000,300000,175,25,21.317,0.685,0.282,0.325
-tartanair,JapaneseCity_P006,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,11.864,0.335,0.685,0.608
-tartanair,ModernCityDowntown_P003,good,from 175 of 200 photos,classic,4000,300000,175,25,21.756,0.715,0.329,0.335
-tartanair,ModernCityDowntown_P003,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,12.149,0.409,0.668,0.566
-tartanair,ModularNeighborhoodIntExt_P008,good,from 175 of 200 photos,classic,4000,300000,175,25,18.933,0.620,0.351,0.393
-tartanair,ModularNeighborhoodIntExt_P008,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,10.566,0.245,0.777,0.678
-tartanair,NordicHarbor_P001,good,from 175 of 200 photos,classic,4000,300000,175,25,17.577,0.571,0.433,0.441
-tartanair,NordicHarbor_P001,cameras,"from 175 of 200 photos, with cameras that are off by about 3 pixels",classic,4000,300000,175,25,15.201,0.399,0.536,0.544
-tartanair,NordicHarbor_P001,few,"from 16 of 200 photos, spread over the path",classic,2000,150000,16,25,9.581,0.266,0.714,0.644
-tartanair,NordicHarbor_P001,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,6.613,0.148,0.876,0.699
-tartanair,Office_P000,good,from 175 of 200 photos,classic,4000,300000,175,25,22.426,0.764,0.363,0.353
-tartanair,Office_P000,few,"from 8 of 200 photos, spread over the path",classic,2000,150000,8,25,7.889,0.311,0.705,0.561
-tartanair,Office_P000,moving,"from 175 of 200 photos, 63 of them with the object of uco3d/52-66220-12830 in a changing place",classic,4000,300000,175,25,22.378,0.762,0.368,0.357
-tartanair,Office_P000,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,6.994,0.291,0.791,0.583
-tartanair,Office_P005,good,from 175 of 200 photos,classic,4000,300000,175,25,20.270,0.757,0.386,0.363
-tartanair,Office_P005,cameras,"from 175 of 200 photos, with cameras that are off by about 3 pixels",classic,4000,300000,175,25,18.517,0.707,0.482,0.432
-tartanair,Office_P005,few,"from 12 of 200 photos, spread over the path",classic,2000,150000,12,25,8.111,0.379,0.721,0.558
-tartanair,Office_P005,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,7.606,0.323,0.797,0.583
-tartanair,OldBrickHouseDay_P002,good,from 175 of 200 photos,classic,4000,300000,175,25,21.310,0.679,0.356,0.376
-tartanair,OldBrickHouseDay_P002,blurred,"from 175 of 200 photos, with a motion blur of 6 to 18 pixels",classic,4000,300000,175,25,20.096,0.592,0.524,0.478
-tartanair,OldBrickHouseDay_P002,few,"from 12 of 200 photos, spread over the path",classic,2000,150000,12,25,8.577,0.287,0.759,0.659
-tartanair,OldBrickHouseDay_P002,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,7.854,0.254,0.853,0.693
-tartanair,OldBrickHouseDay_P003,good,from 175 of 200 photos,classic,4000,300000,175,25,19.715,0.579,0.372,0.381
-tartanair,OldBrickHouseDay_P003,dark,"from 175 of 200 photos, up to 3 stops too dark and full of noise",classic,4000,300000,175,25,12.092,0.491,0.445,0.432
-tartanair,OldBrickHouseDay_P003,few,"from 16 of 200 photos, spread over the path",classic,2000,150000,16,25,13.268,0.384,0.559,0.535
-tartanair,OldBrickHouseDay_P003,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,7.423,0.159,0.861,0.699
-tartanair,OldTownWinter_P001,good,from 175 of 200 photos,classic,4000,300000,175,25,18.483,0.649,0.359,0.366
-tartanair,OldTownWinter_P001,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,8.522,0.242,0.811,0.644
-tartanair,Restaurant_P004,good,from 175 of 200 photos,classic,4000,300000,175,25,24.948,0.746,0.302,0.333
-tartanair,Restaurant_P004,blurred,"from 175 of 200 photos, with a motion blur of 6 to 18 pixels",classic,4000,300000,175,25,23.092,0.594,0.576,0.518
-tartanair,Restaurant_P004,few,"from 8 of 200 photos, spread over the path",classic,2000,150000,8,25,15.534,0.389,0.615,0.571
-tartanair,Restaurant_P004,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,14.775,0.364,0.712,0.616
-tartanair,Restaurant_P007,good,from 175 of 200 photos,antialiased,4000,300000,175,25,26.284,0.764,0.267,0.305
-tartanair,Restaurant_P007,dark,"from 175 of 200 photos, up to 3 stops too dark and full of noise",antialiased,4000,300000,175,25,17.688,0.623,0.332,0.360
-tartanair,Restaurant_P007,few,"from 16 of 200 photos, spread over the path",antialiased,2000,150000,16,25,19.685,0.571,0.493,0.475
-tartanair,Restaurant_P007,narrow,"from 24 of 200 photos, all from a narrow part of the path",antialiased,1000,150000,24,25,15.708,0.409,0.703,0.605
-tartanair,RetroOffice_P000,good,from 112 of 129 photos,classic,4000,300000,112,17,30.681,0.737,0.318,0.361
-tartanair,RetroOffice_P000,few,"from 10 of 129 photos, spread over the path",classic,2000,150000,10,17,25.046,0.640,0.394,0.416
-tartanair,RetroOffice_P000,moving,"from 112 of 129 photos, 43 of them with the object of uco3d/166-55284-46462 in a changing place",classic,4000,300000,112,17,30.578,0.735,0.311,0.357
-tartanair,RetroOffice_P000,narrow,"from 16 of 129 photos, all from a narrow part of the path",classic,1000,150000,16,17,19.560,0.508,0.593,0.539
-tartanair,RetroOffice_P003,good,from 160 of 183 photos,classic,4000,300000,160,23,29.315,0.782,0.255,0.304
-tartanair,RetroOffice_P003,cameras,"from 160 of 183 photos, with cameras that are off by about 3 pixels",classic,4000,300000,160,23,23.890,0.604,0.383,0.453
-tartanair,RetroOffice_P003,few,"from 8 of 183 photos, spread over the path",classic,2000,150000,8,23,22.458,0.654,0.316,0.375
-tartanair,RetroOffice_P003,narrow,"from 24 of 183 photos, all from a narrow part of the path",classic,1000,150000,24,23,17.518,0.544,0.483,0.488
-tartanair,SeasonalForestSpring_P002,good,from 175 of 200 photos,classic,4000,300000,175,25,15.930,0.404,0.529,0.537
-tartanair,SeasonalForestSpring_P002,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,10.626,0.248,0.821,0.714
-tartanair,ShoreCaves_P008,good,from 175 of 200 photos,classic,4000,300000,175,25,26.282,0.847,0.173,0.194
-tartanair,ShoreCaves_P008,few,"from 15 of 200 photos, spread over the path",classic,2000,150000,15,25,15.986,0.617,0.391,0.386
-tartanair,ShoreCaves_P008,moving,"from 175 of 200 photos, 60 of them with the object of uco3d/203-37285-42264 in a changing place",classic,4000,300000,175,25,26.236,0.846,0.175,0.196
-tartanair,ShoreCaves_P008,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,11.291,0.414,0.621,0.520
-tartanair,Supermarket_P004,good,from 175 of 200 photos,classic,4000,300000,175,25,20.624,0.722,0.315,0.357
-tartanair,Supermarket_P004,blurred,"from 175 of 200 photos, with a motion blur of 6 to 18 pixels",classic,4000,300000,175,25,18.733,0.593,0.511,0.485
-tartanair,Supermarket_P004,few,"from 15 of 200 photos, spread over the path",classic,2000,150000,15,25,10.521,0.351,0.638,0.595
-tartanair,Supermarket_P004,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,7.965,0.228,0.825,0.682
-tartanair,Supermarket_P005,good,from 175 of 200 photos,classic,4000,300000,175,25,21.873,0.775,0.231,0.290
-tartanair,Supermarket_P005,dark,"from 175 of 200 photos, up to 3 stops too dark and full of noise",classic,4000,300000,175,25,12.649,0.646,0.299,0.358
-tartanair,Supermarket_P005,few,"from 15 of 200 photos, spread over the path",classic,2000,150000,15,25,11.574,0.429,0.546,0.534
-tartanair,Supermarket_P005,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,10.107,0.331,0.775,0.658
-tartanair,TerrainBlending_P001,good,from 175 of 200 photos,classic,4000,300000,175,25,27.747,0.906,0.221,0.253
-tartanair,TerrainBlending_P001,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,11.556,0.658,0.691,0.523
-tartanair,UrbanConstruction_P003,good,from 175 of 200 photos,classic,4000,300000,175,25,24.971,0.785,0.235,0.269
-tartanair,UrbanConstruction_P003,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,14.061,0.440,0.619,0.548
-tartanair,VictorianStreet_P005,good,from 175 of 200 photos,classic,4000,300000,175,25,27.007,0.864,0.137,0.192
-tartanair,VictorianStreet_P005,narrow,"from 24 of 200 photos, all from a narrow part of the path",classic,1000,150000,24,25,13.216,0.470,0.537,0.500
-uco3d,193-5947-21796,good,from 122 of 140 photos,classic,4000,300000,122,18,28.780,0.919,0.212,0.244
-uco3d,193-5947-21796,back,"from 42 of 140 photos, all from the back third of the circle",classic,2000,150000,42,18,17.575,0.686,0.514,0.441
-uco3d,193-5947-21796,front,"from 41 of 140 photos, all from the front third of the circle",classic,2000,150000,41,18,16.782,0.616,0.517,0.437
-uco3d,40-61012-65840,good,from 131 of 150 photos,classic,4000,300000,131,19,25.021,0.878,0.188,0.246
-uco3d,40-61012-65840,back,"from 43 of 150 photos, all from the back third of the circle",classic,2000,150000,43,19,16.864,0.689,0.495,0.454
-uco3d,40-61012-65840,front,"from 44 of 150 photos, all from the front third of the circle",classic,2000,150000,44,19,17.461,0.679,0.478,0.446
-uco3d,410-51171-46013,good,from 127 of 146 photos,classic,4000,300000,127,19,20.160,0.682,0.442,0.438
-uco3d,410-51171-46013,back,"from 42 of 146 photos, all from the back third of the circle",classic,2000,150000,42,19,13.835,0.527,0.650,0.574
-uco3d,410-51171-46013,front,"from 44 of 146 photos, all from the front third of the circle",classic,2000,150000,44,19,14.576,0.569,0.576,0.527
-uco3d,54-82948-21343,good,from 131 of 150 photos,classic,4000,300000,131,19,28.298,0.890,0.165,0.211
-uco3d,54-82948-21343,back,"from 31 of 150 photos, all from the back third of the circle",classic,2000,150000,31,19,17.022,0.589,0.474,0.447
-uco3d,54-82948-21343,front,"from 44 of 150 photos, all from the front third of the circle",classic,2000,150000,44,19,19.687,0.663,0.408,0.404
-uco3d,597-89874-34075,good,from 131 of 150 photos,classic,4000,300000,131,19,27.747,0.904,0.174,0.219
-uco3d,597-89874-34075,back,"from 48 of 150 photos, all from the back third of the circle",classic,2000,150000,48,19,17.095,0.708,0.516,0.471
-uco3d,597-89874-34075,front,"from 45 of 150 photos, all from the front third of the circle",classic,2000,150000,45,19,18.525,0.769,0.465,0.423
-uco3d,94-70024-96907,good,from 131 of 150 photos,classic,4000,300000,131,19,28.698,0.925,0.148,0.196
-uco3d,94-70024-96907,back,"from 46 of 150 photos, all from the back third of the circle",classic,2000,150000,46,19,17.601,0.681,0.438,0.388
-uco3d,94-70024-96907,front,"from 39 of 150 photos, all from the front third of the circle",classic,2000,150000,39,19,16.552,0.688,0.462,0.418
+source,scene,splat,made,rule,drawing,steps,splats,photos,fair_photos,dead_splats,psnr,ssim,lpips_alex,lpips_vgg
+blendedmvs,57f8d9bbe73f6760f10e916a,good,from 276 of 301 photos,all pay,classic,4000,300000,276,25,6494,20.394,0.741,0.268,0.286
+blendedmvs,57f8d9bbe73f6760f10e916a,narrow,"from 24 of 301 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,322,10.022,0.275,0.721,0.622
+blendedmvs,58c4bb4f4a69c55606122be4,good,from 65 of 75 photos,all pay,classic,4000,300000,65,10,768,27.165,0.884,0.107,0.147
+blendedmvs,58c4bb4f4a69c55606122be4,narrow,"from 9 of 75 photos, all from a narrow part of the path",all pay,classic,1000,150000,9,10,425,14.555,0.542,0.487,0.451
+blendedmvs,58cf4771d0f5fb221defe6da,good,from 56 of 64 photos,all pay,classic,4000,300000,56,8,3664,17.830,0.685,0.269,0.285
+blendedmvs,58cf4771d0f5fb221defe6da,narrow,"from 8 of 64 photos, all from a narrow part of the path",all pay,classic,1000,150000,8,8,935,8.382,0.237,0.806,0.664
+blendedmvs,58d36897f387231e6c929903,good,from 128 of 147 photos,shown pay,classic,4000,300000,128,19,964,26.036,0.843,0.124,0.183
+blendedmvs,58d36897f387231e6c929903,few,"from 7 of 147 photos, spread over the path",all pay,classic,2000,150000,7,19,511,16.281,0.477,0.481,0.481
+blendedmvs,58d36897f387231e6c929903,moving,"from 128 of 147 photos, 44 of them with the object of uco3d/1-81889-70218 moving through",shown pay,classic,4000,300000,128,19,1059,26.026,0.839,0.129,0.188
+blendedmvs,58d36897f387231e6c929903,narrow,"from 19 of 147 photos, all from a narrow part of the path",all pay,classic,1000,150000,19,19,186,15.239,0.459,0.561,0.518
+blendedmvs,58eaf1513353456af3a1682a,good,from 109 of 125 photos,all pay,antialiased,4000,300000,109,16,6277,22.843,0.755,0.216,0.262
+blendedmvs,58eaf1513353456af3a1682a,narrow,"from 16 of 125 photos, all from a narrow part of the path",all pay,antialiased,1000,150000,16,16,788,11.273,0.276,0.769,0.655
+blendedmvs,58f7f7299f5b5647873cb110,good,from 269 of 294 photos,all pay,classic,4000,300000,269,25,6276,23.835,0.696,0.313,0.348
+blendedmvs,58f7f7299f5b5647873cb110,narrow,"from 24 of 294 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,951,11.030,0.264,0.769,0.683
+blendedmvs,59056e6760bb961de55f3501,good,from 183 of 208 photos,all pay,antialiased,4000,300000,183,25,8691,25.616,0.823,0.190,0.227
+blendedmvs,59056e6760bb961de55f3501,narrow,"from 24 of 208 photos, all from a narrow part of the path",all pay,antialiased,1000,150000,24,25,424,16.778,0.514,0.633,0.552
+blendedmvs,59338e76772c3e6384afbb15,good,from 232 of 257 photos,all pay,classic,4000,300000,232,25,7319,23.325,0.847,0.177,0.217
+blendedmvs,59338e76772c3e6384afbb15,narrow,"from 24 of 257 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,772,14.184,0.444,0.592,0.533
+blendedmvs,59350ca084b7f26bf5ce6eb8,good,from 108 of 124 photos,all pay,classic,4000,300000,108,16,3644,26.418,0.898,0.097,0.140
+blendedmvs,59350ca084b7f26bf5ce6eb8,narrow,"from 16 of 124 photos, all from a narrow part of the path",all pay,classic,1000,150000,16,16,417,14.469,0.483,0.531,0.492
+blendedmvs,59817e4a1bd4b175e7038d19,good,from 79 of 91 photos,all pay,classic,4000,300000,79,12,1523,24.576,0.781,0.177,0.227
+blendedmvs,59817e4a1bd4b175e7038d19,cameras,"from 79 of 91 photos, with cameras that are off by about 3 pixels",all pay,classic,4000,300000,79,12,1585,20.942,0.470,0.350,0.429
+blendedmvs,59817e4a1bd4b175e7038d19,few,"from 6 of 91 photos, spread over the path",all pay,classic,2000,150000,6,12,823,11.488,0.368,0.600,0.562
+blendedmvs,59817e4a1bd4b175e7038d19,narrow,"from 11 of 91 photos, all from a narrow part of the path",all pay,classic,1000,150000,11,12,446,12.668,0.418,0.589,0.555
+blendedmvs,599aa591d5b41f366fed0d58,good,from 79 of 91 photos,all pay,classic,4000,300000,79,12,6811,18.856,0.708,0.317,0.298
+blendedmvs,599aa591d5b41f366fed0d58,narrow,"from 11 of 91 photos, all from a narrow part of the path",all pay,classic,1000,150000,11,12,1396,8.566,0.266,0.740,0.612
+blendedmvs,59d2657f82ca7774b1ec081d,good,from 67 of 77 photos,all pay,classic,4000,300000,67,10,3741,17.162,0.679,0.354,0.334
+blendedmvs,59d2657f82ca7774b1ec081d,blurred,"from 67 of 77 photos, with a motion blur of 6 to 18 pixels",all pay,classic,4000,300000,67,10,2654,15.237,0.375,0.679,0.550
+blendedmvs,59d2657f82ca7774b1ec081d,few,"from 14 of 77 photos, spread over the path",all pay,classic,2000,150000,14,10,1220,12.436,0.372,0.690,0.578
+blendedmvs,59d2657f82ca7774b1ec081d,narrow,"from 10 of 77 photos, all from a narrow part of the path",all pay,classic,1000,150000,10,10,1513,10.804,0.217,0.842,0.677
+blendedmvs,59ecfd02e225f6492d20fcc9,good,from 80 of 92 photos,all pay,classic,4000,300000,80,12,12120,20.987,0.799,0.221,0.254
+blendedmvs,59ecfd02e225f6492d20fcc9,narrow,"from 12 of 92 photos, all from a narrow part of the path",all pay,classic,1000,150000,12,12,3527,8.762,0.251,0.753,0.576
+blendedmvs,5a3ca9cb270f0e3f14d0eddb,good,from 56 of 64 photos,all pay,classic,4000,300000,56,8,6151,20.361,0.683,0.253,0.304
+blendedmvs,5a3ca9cb270f0e3f14d0eddb,dark,"from 56 of 64 photos, up to 3 stops too dark and full of noise",all pay,classic,4000,300000,56,8,4545,15.575,0.619,0.303,0.331
+blendedmvs,5a3ca9cb270f0e3f14d0eddb,few,"from 11 of 64 photos, spread over the path",all pay,classic,2000,150000,11,8,1290,16.156,0.507,0.452,0.466
+blendedmvs,5a3ca9cb270f0e3f14d0eddb,narrow,"from 8 of 64 photos, all from a narrow part of the path",all pay,classic,1000,150000,8,8,1794,14.031,0.388,0.593,0.546
+blendedmvs,5a3cb4e4270f0e3f14d12f43,good,from 59 of 68 photos,all pay,classic,4000,300000,59,9,3391,19.869,0.695,0.230,0.257
+blendedmvs,5a3cb4e4270f0e3f14d12f43,few,"from 9 of 68 photos, spread over the path",all pay,classic,2000,150000,9,9,861,14.420,0.452,0.455,0.470
+blendedmvs,5a3cb4e4270f0e3f14d12f43,moving,"from 59 of 68 photos, 23 of them with the object of uco3d/2-54639-97064 in a changing place",all pay,classic,4000,300000,59,9,3313,19.451,0.687,0.241,0.267
+blendedmvs,5a3cb4e4270f0e3f14d12f43,narrow,"from 8 of 68 photos, all from a narrow part of the path",all pay,classic,1000,150000,8,9,1011,13.206,0.387,0.567,0.532
+blendedmvs,5a4a38dad38c8a075495b5d2,good,from 152 of 174 photos,all pay,classic,4000,300000,152,22,3083,22.406,0.762,0.290,0.294
+blendedmvs,5a4a38dad38c8a075495b5d2,narrow,"from 22 of 174 photos, all from a narrow part of the path",all pay,classic,1000,150000,22,22,2033,14.704,0.396,0.737,0.600
+blendedmvs,5a618c72784780334bc1972d,good,from 111 of 127 photos,all pay,classic,4000,300000,111,16,4202,20.998,0.690,0.234,0.251
+blendedmvs,5a618c72784780334bc1972d,cameras,"from 111 of 127 photos, with cameras that are off by about 3 pixels",all pay,classic,4000,300000,111,16,2912,18.110,0.321,0.393,0.454
+blendedmvs,5a618c72784780334bc1972d,few,"from 14 of 127 photos, spread over the path",all pay,classic,2000,150000,14,16,1189,16.514,0.484,0.435,0.438
+blendedmvs,5a618c72784780334bc1972d,narrow,"from 16 of 127 photos, all from a narrow part of the path",all pay,classic,1000,150000,16,16,1013,15.224,0.420,0.541,0.495
+blendedmvs,5a6400933d809f1d8200af15,good,from 96 of 110 photos,all pay,classic,4000,300000,96,14,4019,19.904,0.750,0.273,0.290
+blendedmvs,5a6400933d809f1d8200af15,blurred,"from 96 of 110 photos, with a motion blur of 6 to 18 pixels",all pay,classic,4000,300000,96,14,9904,19.466,0.566,0.509,0.480
+blendedmvs,5a6400933d809f1d8200af15,few,"from 13 of 110 photos, spread over the path",all pay,classic,2000,150000,13,14,594,16.653,0.611,0.407,0.420
+blendedmvs,5a6400933d809f1d8200af15,narrow,"from 14 of 110 photos, all from a narrow part of the path",all pay,classic,1000,150000,14,14,740,11.370,0.393,0.602,0.561
+blendedmvs,5aa515e613d42d091d29d300,good,from 245 of 270 photos,all pay,classic,4000,300000,245,25,5718,23.113,0.727,0.264,0.304
+blendedmvs,5aa515e613d42d091d29d300,narrow,"from 24 of 270 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1121,13.421,0.278,0.765,0.650
+blendedmvs,5acf8ca0f3d8a750097e4b15,good,from 44 of 51 photos,all pay,classic,4000,300000,44,7,1266,20.533,0.733,0.244,0.302
+blendedmvs,5acf8ca0f3d8a750097e4b15,narrow,"from 6 of 51 photos, all from a narrow part of the path",all pay,classic,1000,150000,6,7,483,8.758,0.122,0.884,0.728
+blendedmvs,5af02e904c8216544b4ab5a2,good,from 359 of 384 photos,all pay,classic,4000,300000,359,25,8282,24.862,0.687,0.290,0.319
+blendedmvs,5af02e904c8216544b4ab5a2,narrow,"from 24 of 384 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,528,10.560,0.121,0.987,0.736
+blendedmvs,5af28cea59bc705737003253,good,from 84 of 96 photos,all pay,classic,4000,300000,84,12,3486,24.993,0.788,0.205,0.235
+blendedmvs,5af28cea59bc705737003253,narrow,"from 12 of 96 photos, all from a narrow part of the path",all pay,classic,1000,150000,12,12,1253,13.375,0.334,0.722,0.627
+blendedmvs,5afacb69ab00705d0cefdd5b,good,from 404 of 429 photos,all pay,classic,4000,300000,404,25,15182,24.767,0.769,0.259,0.294
+blendedmvs,5afacb69ab00705d0cefdd5b,narrow,"from 24 of 429 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,373,15.566,0.384,0.678,0.579
+blendedmvs,5b08286b2775267d5b0634ba,good,from 130 of 149 photos,all pay,classic,4000,300000,130,19,2960,27.884,0.860,0.137,0.194
+blendedmvs,5b08286b2775267d5b0634ba,narrow,"from 19 of 149 photos, all from a narrow part of the path",all pay,classic,1000,150000,19,19,376,14.694,0.434,0.603,0.552
+blendedmvs,5b271079e0878c3816dacca4,good,from 733 of 758 photos,all pay,classic,4000,300000,733,25,12715,22.741,0.597,0.450,0.429
+blendedmvs,5b271079e0878c3816dacca4,cameras,"from 733 of 758 photos, with cameras that are off by about 3 pixels",all pay,classic,4000,300000,733,25,12011,20.869,0.347,0.762,0.618
+blendedmvs,5b271079e0878c3816dacca4,few,"from 7 of 758 photos, spread over the path",all pay,classic,2000,150000,7,25,483,12.606,0.155,0.778,0.674
+blendedmvs,5b271079e0878c3816dacca4,narrow,"from 24 of 758 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1044,12.532,0.173,0.915,0.721
+blendedmvs,5b4933abf2b5f44e95de482a,good,from 72 of 83 photos,all pay,classic,4000,300000,72,11,4875,22.229,0.786,0.346,0.363
+blendedmvs,5b4933abf2b5f44e95de482a,dark,"from 72 of 83 photos, up to 3 stops too dark and full of noise",all pay,classic,4000,300000,72,11,7763,11.307,0.666,0.545,0.505
+blendedmvs,5b4933abf2b5f44e95de482a,few,"from 6 of 83 photos, spread over the path",all pay,classic,2000,150000,6,11,1041,11.869,0.440,0.739,0.639
+blendedmvs,5b4933abf2b5f44e95de482a,narrow,"from 10 of 83 photos, all from a narrow part of the path",all pay,classic,1000,150000,10,11,2290,11.431,0.478,0.684,0.630
+blendedmvs,5b558a928bbfb62204e77ba2,good,from 447 of 472 photos,all pay,classic,4000,300000,447,25,3236,20.726,0.763,0.222,0.252
+blendedmvs,5b558a928bbfb62204e77ba2,narrow,"from 24 of 472 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,452,8.967,0.226,0.844,0.677
+blendedmvs,5b60fa0c764f146feef84df0,good,from 811 of 836 photos,all pay,classic,4000,300000,811,25,9860,23.187,0.661,0.356,0.374
+blendedmvs,5b60fa0c764f146feef84df0,narrow,"from 24 of 836 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,853,9.745,0.162,0.994,0.740
+blendedmvs,5b62647143840965efc0dbde,good,from 69 of 79 photos,all pay,classic,4000,300000,69,10,2722,29.895,0.848,0.182,0.226
+blendedmvs,5b62647143840965efc0dbde,narrow,"from 10 of 79 photos, all from a narrow part of the path",all pay,classic,1000,150000,10,10,795,17.934,0.528,0.689,0.543
+blendedmvs,5b69cc0cb44b61786eb959bf,good,from 355 of 380 photos,all pay,classic,4000,300000,355,25,7896,27.735,0.883,0.118,0.159
+blendedmvs,5b69cc0cb44b61786eb959bf,narrow,"from 24 of 380 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1471,14.981,0.408,0.583,0.544
+blendedmvs,5b6e716d67b396324c2d77cb,good,from 65 of 75 photos,all pay,classic,4000,300000,65,10,1684,23.629,0.765,0.177,0.233
+blendedmvs,5b6e716d67b396324c2d77cb,narrow,"from 9 of 75 photos, all from a narrow part of the path",all pay,classic,1000,150000,9,10,696,9.549,0.138,0.828,0.727
+blendedmvs,5b6eff8b67b396324c5b2672,good,from 115 of 132 photos,all pay,classic,4000,300000,115,17,3836,22.888,0.814,0.170,0.211
+blendedmvs,5b6eff8b67b396324c5b2672,narrow,"from 17 of 132 photos, all from a narrow part of the path",all pay,classic,1000,150000,17,17,351,10.116,0.209,0.808,0.679
+blendedmvs,5b7a3890fc8fcf6781e2593a,good,from 350 of 375 photos,all pay,classic,4000,300000,350,25,7394,24.072,0.741,0.260,0.291
+blendedmvs,5b7a3890fc8fcf6781e2593a,blurred,"from 350 of 375 photos, with a motion blur of 6 to 18 pixels",all pay,classic,4000,300000,350,25,11657,20.768,0.427,0.722,0.559
+blendedmvs,5b7a3890fc8fcf6781e2593a,few,"from 7 of 375 photos, spread over the path",all pay,classic,2000,150000,7,25,564,13.059,0.227,0.673,0.612
+blendedmvs,5b7a3890fc8fcf6781e2593a,narrow,"from 24 of 375 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,460,11.456,0.191,0.878,0.682
+blendedmvs,5b864d850d072a699b32f4ae,good,from 693 of 718 photos,all pay,classic,4000,300000,693,25,3049,22.681,0.757,0.215,0.250
+blendedmvs,5b864d850d072a699b32f4ae,narrow,"from 24 of 718 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1187,9.747,0.219,0.765,0.672
+blendedmvs,5b950c71608de421b1e7318f,good,from 57 of 66 photos,all pay,classic,4000,300000,57,9,3772,24.006,0.869,0.143,0.176
+blendedmvs,5b950c71608de421b1e7318f,few,"from 6 of 66 photos, spread over the path",all pay,classic,2000,150000,6,9,552,14.683,0.523,0.492,0.451
+blendedmvs,5b950c71608de421b1e7318f,moving,"from 57 of 66 photos, 22 of them with the object of uco3d/94-70024-96907 in a changing place",all pay,classic,4000,300000,57,9,3984,22.621,0.864,0.158,0.189
+blendedmvs,5b950c71608de421b1e7318f,narrow,"from 8 of 66 photos, all from a narrow part of the path",all pay,classic,1000,150000,8,9,630,14.767,0.548,0.475,0.441
+blendedmvs,5ba19a8a360c7c30c1c169df,good,from 87 of 100 photos,all pay,antialiased,4000,300000,87,13,5619,20.201,0.672,0.310,0.344
+blendedmvs,5ba19a8a360c7c30c1c169df,cameras,"from 87 of 100 photos, with cameras that are off by about 3 pixels",all pay,antialiased,4000,300000,87,13,5822,17.022,0.237,0.529,0.521
+blendedmvs,5ba19a8a360c7c30c1c169df,few,"from 6 of 100 photos, spread over the path",all pay,antialiased,2000,150000,6,13,687,10.531,0.196,0.751,0.646
+blendedmvs,5ba19a8a360c7c30c1c169df,narrow,"from 13 of 100 photos, all from a narrow part of the path",all pay,antialiased,1000,150000,13,13,614,8.981,0.167,0.875,0.726
+blendedmvs,5ba75d79d76ffa2c86cf2f05,good,from 162 of 186 photos,all pay,classic,4000,300000,162,24,4113,21.261,0.654,0.306,0.342
+blendedmvs,5ba75d79d76ffa2c86cf2f05,narrow,"from 24 of 186 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,24,364,11.905,0.301,0.861,0.692
+blendedmvs,5bb7a08aea1cfa39f1a947ab,good,from 60 of 69 photos,all pay,classic,4000,300000,60,9,1087,30.838,0.812,0.146,0.222
+blendedmvs,5bb7a08aea1cfa39f1a947ab,narrow,"from 9 of 69 photos, all from a narrow part of the path",all pay,classic,1000,150000,9,9,469,20.890,0.440,0.653,0.596
+blendedmvs,5bbb6eb2ea1cfa39f1af7e0c,good,from 555 of 580 photos,all pay,classic,4000,300000,555,25,4564,22.309,0.685,0.326,0.333
+blendedmvs,5bbb6eb2ea1cfa39f1af7e0c,narrow,"from 24 of 580 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,685,9.122,0.109,0.860,0.746
+blendedmvs,5be3a5fb8cfdd56947f6b67c,good,from 280 of 305 photos,all pay,classic,4000,300000,280,25,6390,21.263,0.752,0.294,0.298
+blendedmvs,5be3a5fb8cfdd56947f6b67c,narrow,"from 24 of 305 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1638,9.200,0.230,0.825,0.698
+blendedmvs,5be3ae47f44e235bdbbc9771,good,from 643 of 668 photos,all pay,classic,4000,300000,643,25,12722,24.854,0.755,0.275,0.310
+blendedmvs,5be3ae47f44e235bdbbc9771,narrow,"from 24 of 668 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,972,15.092,0.425,0.643,0.570
+blendedmvs,5bf03590d4392319481971dc,good,from 114 of 131 photos,all pay,antialiased,4000,300000,114,17,8095,21.208,0.733,0.266,0.308
+blendedmvs,5bf03590d4392319481971dc,blurred,"from 114 of 131 photos, with a motion blur of 6 to 18 pixels",all pay,antialiased,4000,300000,114,17,15905,18.307,0.494,0.589,0.503
+blendedmvs,5bf03590d4392319481971dc,few,"from 11 of 131 photos, spread over the path",all pay,antialiased,2000,150000,11,17,793,12.132,0.288,0.607,0.588
+blendedmvs,5bf03590d4392319481971dc,narrow,"from 17 of 131 photos, all from a narrow part of the path",all pay,antialiased,1000,150000,17,17,1410,12.749,0.350,0.700,0.602
+blendedmvs,5bf17c0fd439231948355385,good,from 158 of 181 photos,all pay,classic,4000,300000,158,23,5445,26.281,0.799,0.235,0.291
+blendedmvs,5bf17c0fd439231948355385,dark,"from 158 of 181 photos, up to 3 stops too dark and full of noise",all pay,classic,4000,300000,158,23,8674,14.235,0.637,0.322,0.354
+blendedmvs,5bf17c0fd439231948355385,few,"from 6 of 181 photos, spread over the path",all pay,classic,2000,150000,6,23,187,11.648,0.263,0.705,0.654
+blendedmvs,5bf17c0fd439231948355385,narrow,"from 23 of 181 photos, all from a narrow part of the path",all pay,classic,1000,150000,23,23,347,12.999,0.321,0.739,0.644
+blendedmvs,5bf18642c50e6f7f8bdbd492,good,from 67 of 77 photos,all pay,classic,4000,300000,67,10,1365,24.899,0.746,0.131,0.208
+blendedmvs,5bf18642c50e6f7f8bdbd492,narrow,"from 10 of 77 photos, all from a narrow part of the path",all pay,classic,1000,150000,10,10,692,13.645,0.280,0.717,0.618
+blendedmvs,5bf26cbbd43923194854b270,good,from 263 of 288 photos,all pay,classic,4000,300000,263,25,7939,24.533,0.748,0.261,0.299
+blendedmvs,5bf26cbbd43923194854b270,narrow,"from 24 of 288 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1428,15.491,0.315,0.754,0.633
+blendedmvs,5bfc9d5aec61ca1dd69132a2,good,from 221 of 246 photos,all pay,classic,4000,300000,221,25,7708,23.129,0.696,0.287,0.319
+blendedmvs,5bfc9d5aec61ca1dd69132a2,narrow,"from 24 of 246 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1157,14.974,0.265,0.799,0.653
+blendedmvs,5bfe5ae0fe0ea555e6a969ca,good,from 280 of 305 photos,all pay,classic,4000,300000,280,25,6369,24.178,0.759,0.218,0.263
+blendedmvs,5bfe5ae0fe0ea555e6a969ca,narrow,"from 24 of 305 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,869,11.996,0.254,0.791,0.655
+blendedmvs,5bff3c5cfe0ea555e6bcbf3a,good,from 187 of 212 photos,all pay,classic,4000,300000,187,25,5900,22.667,0.730,0.260,0.286
+blendedmvs,5bff3c5cfe0ea555e6bcbf3a,narrow,"from 24 of 212 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,967,13.306,0.258,0.804,0.645
+blendedmvs,5c1f33f1d33e1f2e4aa6dda4,good,from 299 of 324 photos,all pay,classic,4000,300000,299,25,3288,23.083,0.751,0.233,0.243
+blendedmvs,5c1f33f1d33e1f2e4aa6dda4,narrow,"from 24 of 324 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,443,8.711,0.081,1.043,0.761
+ppisp,huerstholz_auto,good,from 107 of 123 photos,all pay,classic,4000,300000,107,16,5019,19.417,0.536,0.544,0.490
+ppisp,huerstholz_auto,narrow,"from 16 of 123 photos, all from a narrow part of the path",all pay,classic,1000,150000,16,16,818,13.829,0.319,0.757,0.641
+ppisp,struktur28_auto,good,from 51 of 59 photos,all pay,antialiased,4000,300000,51,8,5875,23.690,0.747,0.365,0.383
+ppisp,struktur28_auto,narrow,"from 7 of 59 photos, all from a narrow part of the path",all pay,antialiased,1000,150000,7,8,1406,12.987,0.409,0.707,0.604
+ppisp,toro_auto,good,from 77 of 88 photos,all pay,classic,4000,300000,77,11,7137,22.350,0.744,0.366,0.373
+ppisp,toro_auto,cameras,"from 77 of 88 photos, with cameras that are off by about 3 pixels",all pay,classic,4000,300000,77,11,10367,20.419,0.604,0.515,0.494
+ppisp,toro_auto,few,"from 15 of 88 photos, spread over the path",all pay,classic,2000,150000,15,11,2094,18.456,0.639,0.494,0.462
+ppisp,toro_auto,narrow,"from 11 of 88 photos, all from a narrow part of the path",all pay,classic,1000,150000,11,11,3256,12.530,0.406,0.743,0.585
+ppisp,valiant_auto,good,from 70 of 81 photos,all pay,classic,4000,300000,70,11,5143,22.685,0.715,0.372,0.357
+ppisp,valiant_auto,narrow,"from 10 of 81 photos, all from a narrow part of the path",all pay,classic,1000,150000,10,11,1650,8.100,0.310,0.852,0.671
+tartanair,AbandonedFactory2_P000,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,13270,21.041,0.716,0.303,0.314
+tartanair,AbandonedFactory2_P000,blurred,"from 175 of 200 photos, with a motion blur of 6 to 18 pixels",all pay,classic,4000,300000,175,25,21487,18.679,0.570,0.504,0.472
+tartanair,AbandonedFactory2_P000,few,"from 9 of 200 photos, spread over the path",all pay,classic,2000,150000,9,25,1183,12.024,0.383,0.567,0.522
+tartanair,AbandonedFactory2_P000,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1930,13.476,0.440,0.602,0.537
+tartanair,AbandonedFactory2_P001,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,10269,24.488,0.796,0.237,0.262
+tartanair,AbandonedFactory2_P001,dark,"from 175 of 200 photos, up to 3 stops too dark and full of noise",all pay,classic,4000,300000,175,25,13318,16.377,0.635,0.294,0.309
+tartanair,AbandonedFactory2_P001,few,"from 15 of 200 photos, spread over the path",all pay,classic,2000,150000,15,25,1090,17.326,0.617,0.393,0.401
+tartanair,AbandonedFactory2_P001,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1740,14.968,0.477,0.571,0.522
+tartanair,AbandonedFactory_P009,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,3764,24.647,0.803,0.218,0.236
+tartanair,AbandonedFactory_P009,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,5621,12.331,0.369,0.703,0.570
+tartanair,AmericanDiner_P002,good,from 175 of 200 photos,shown pay,antialiased,4000,300000,175,25,2037,18.861,0.730,0.214,0.278
+tartanair,AmericanDiner_P002,few,"from 13 of 200 photos, spread over the path",all pay,antialiased,2000,150000,13,25,626,13.998,0.525,0.383,0.423
+tartanair,AmericanDiner_P002,moving,"from 175 of 200 photos, 61 of them with the object of uco3d/3-47848-36563 moving through",shown pay,antialiased,4000,300000,175,25,2853,18.824,0.724,0.219,0.283
+tartanair,AmericanDiner_P002,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,antialiased,1000,150000,24,25,659,8.549,0.304,0.683,0.598
+tartanair,AmericanDiner_P004,good,from 175 of 200 photos,all pay,antialiased,4000,300000,175,25,17717,18.656,0.716,0.264,0.306
+tartanair,AmericanDiner_P004,cameras,"from 175 of 200 photos, with cameras that are off by about 3 pixels",all pay,antialiased,4000,300000,175,25,19550,16.196,0.526,0.424,0.459
+tartanair,AmericanDiner_P004,few,"from 16 of 200 photos, spread over the path",all pay,antialiased,2000,150000,16,25,1016,13.788,0.533,0.422,0.437
+tartanair,AmericanDiner_P004,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,antialiased,1000,150000,24,25,1025,10.737,0.366,0.650,0.586
+tartanair,AmusementPark_P004,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,1346,19.794,0.567,0.395,0.401
+tartanair,AmusementPark_P004,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,4565,8.448,0.168,0.868,0.718
+tartanair,AncientTowns_P002,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,3091,22.016,0.712,0.302,0.323
+tartanair,AncientTowns_P002,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,176,9.752,0.274,0.809,0.681
+tartanair,Apocalyptic_P001,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,6923,22.547,0.731,0.211,0.259
+tartanair,Apocalyptic_P001,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,3590,9.019,0.247,0.806,0.716
+tartanair,ArchVizTinyHouseDay_P000,good,from 101 of 116 photos,all pay,classic,4000,300000,101,15,15192,30.176,0.912,0.123,0.188
+tartanair,ArchVizTinyHouseDay_P000,blurred,"from 101 of 116 photos, with a motion blur of 6 to 18 pixels",shown pay,classic,4000,300000,101,15,12969,26.016,0.824,0.364,0.387
+tartanair,ArchVizTinyHouseDay_P000,few,"from 7 of 116 photos, spread over the path",all pay,classic,2000,150000,7,15,1554,15.294,0.668,0.426,0.413
+tartanair,ArchVizTinyHouseDay_P000,narrow,"from 15 of 116 photos, all from a narrow part of the path",all pay,classic,1000,150000,15,15,341,10.859,0.266,0.777,0.549
+tartanair,ArchVizTinyHouseDay_P001,good,from 105 of 120 photos,all pay,classic,4000,300000,105,15,6720,27.807,0.859,0.189,0.259
+tartanair,ArchVizTinyHouseDay_P001,dark,"from 105 of 120 photos, up to 3 stops too dark and full of noise",all pay,classic,4000,300000,105,15,9821,14.392,0.713,0.301,0.348
+tartanair,ArchVizTinyHouseDay_P001,few,"from 6 of 120 photos, spread over the path",all pay,classic,2000,150000,6,15,873,14.927,0.522,0.513,0.472
+tartanair,ArchVizTinyHouseDay_P001,narrow,"from 15 of 120 photos, all from a narrow part of the path",all pay,classic,1000,150000,15,15,696,10.080,0.243,0.852,0.622
+tartanair,CastleFortress_P005,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,3761,22.665,0.667,0.344,0.377
+tartanair,CastleFortress_P005,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,687,10.518,0.174,0.845,0.685
+tartanair,CoalMine_P004,good,from 175 of 200 photos,shown pay,classic,4000,300000,175,25,2141,28.089,0.852,0.181,0.226
+tartanair,CoalMine_P004,few,"from 14 of 200 photos, spread over the path",all pay,classic,2000,150000,14,25,764,20.981,0.688,0.333,0.365
+tartanair,CoalMine_P004,moving,"from 175 of 200 photos, 65 of them with the object of uco3d/56-78615-59189 moving through",shown pay,classic,4000,300000,175,25,4332,26.648,0.838,0.195,0.237
+tartanair,CoalMine_P004,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1406,16.062,0.458,0.610,0.553
+tartanair,CoalMine_P005,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,6229,22.488,0.713,0.340,0.347
+tartanair,CoalMine_P005,cameras,"from 175 of 200 photos, with cameras that are off by about 3 pixels",all pay,classic,4000,300000,175,25,6058,19.472,0.572,0.467,0.466
+tartanair,CoalMine_P005,few,"from 16 of 200 photos, spread over the path",all pay,classic,2000,150000,16,25,811,16.319,0.467,0.543,0.508
+tartanair,CoalMine_P005,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,200,12.330,0.369,0.739,0.580
+tartanair,CountryHouse_P000,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,8044,31.926,0.865,0.158,0.219
+tartanair,CountryHouse_P000,cameras,"from 175 of 200 photos, with cameras that are off by about 3 pixels",all pay,classic,4000,300000,175,25,9275,26.651,0.715,0.334,0.410
+tartanair,CountryHouse_P000,few,"from 10 of 200 photos, spread over the path",all pay,classic,2000,150000,10,25,378,20.922,0.656,0.364,0.400
+tartanair,CountryHouse_P000,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,615,18.923,0.548,0.638,0.528
+tartanair,CountryHouse_P001,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,3385,30.792,0.854,0.164,0.224
+tartanair,CountryHouse_P001,blurred,"from 175 of 200 photos, with a motion blur of 6 to 18 pixels",all pay,classic,4000,300000,175,25,7231,26.330,0.687,0.429,0.445
+tartanair,CountryHouse_P001,few,"from 11 of 200 photos, spread over the path",all pay,classic,2000,150000,11,25,273,18.344,0.558,0.472,0.474
+tartanair,CountryHouse_P001,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,492,13.739,0.306,0.797,0.647
+tartanair,Downtown_P007,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,2596,19.320,0.585,0.378,0.405
+tartanair,Downtown_P007,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1261,9.536,0.202,0.777,0.668
+tartanair,Fantasy_P003,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,8491,24.212,0.806,0.208,0.232
+tartanair,Fantasy_P003,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,2103,10.243,0.361,0.656,0.538
+tartanair,ForestEnv_P010,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,4340,17.195,0.462,0.366,0.428
+tartanair,ForestEnv_P010,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,5691,12.312,0.285,0.641,0.606
+tartanair,Hospital_P004,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,4834,20.337,0.707,0.520,0.436
+tartanair,Hospital_P004,dark,"from 175 of 200 photos, up to 3 stops too dark and full of noise",all pay,classic,4000,300000,175,25,6210,13.998,0.626,0.600,0.487
+tartanair,Hospital_P004,few,"from 13 of 200 photos, spread over the path",all pay,classic,2000,150000,13,25,401,9.714,0.289,0.776,0.571
+tartanair,Hospital_P004,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,250,11.050,0.333,0.826,0.568
+tartanair,Hospital_P009,good,from 175 of 200 photos,shown pay,antialiased,4000,300000,175,25,153,21.532,0.714,0.439,0.410
+tartanair,Hospital_P009,few,"from 15 of 200 photos, spread over the path",all pay,antialiased,2000,150000,15,25,408,11.382,0.371,0.720,0.573
+tartanair,Hospital_P009,moving,"from 175 of 200 photos, 44 of them with the object of uco3d/4-84382-25806 moving through",shown pay,antialiased,4000,300000,175,25,150,21.129,0.712,0.451,0.416
+tartanair,Hospital_P009,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,antialiased,1000,150000,24,25,161,10.306,0.278,0.835,0.593
+tartanair,House_P002,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,11193,29.472,0.856,0.308,0.328
+tartanair,House_P002,blurred,"from 175 of 200 photos, with a motion blur of 6 to 18 pixels",all pay,classic,4000,300000,175,25,14147,27.280,0.801,0.430,0.408
+tartanair,House_P002,few,"from 8 of 200 photos, spread over the path",all pay,classic,2000,150000,8,25,709,13.527,0.415,0.675,0.536
+tartanair,House_P002,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,251,12.609,0.330,0.764,0.553
+tartanair,House_P007,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,13815,29.594,0.846,0.298,0.346
+tartanair,House_P007,dark,"from 175 of 200 photos, up to 3 stops too dark and full of noise",all pay,classic,4000,300000,175,25,13996,21.030,0.720,0.359,0.381
+tartanair,House_P007,few,"from 12 of 200 photos, spread over the path",all pay,classic,2000,150000,12,25,732,17.879,0.529,0.557,0.487
+tartanair,House_P007,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1626,16.338,0.251,0.696,0.533
+tartanair,IndustrialHangar_P005,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,19796,21.795,0.723,0.364,0.360
+tartanair,IndustrialHangar_P005,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,4007,9.290,0.332,0.734,0.561
+tartanair,JapaneseAlley_P004,good,from 175 of 200 photos,all pay,antialiased,4000,300000,175,25,7037,23.467,0.720,0.329,0.350
+tartanair,JapaneseAlley_P004,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,antialiased,1000,150000,24,25,1879,10.495,0.257,0.814,0.641
+tartanair,JapaneseCity_P006,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,7343,21.317,0.685,0.282,0.325
+tartanair,JapaneseCity_P006,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1297,11.864,0.335,0.685,0.608
+tartanair,ModernCityDowntown_P003,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,12404,21.756,0.715,0.329,0.335
+tartanair,ModernCityDowntown_P003,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,3448,12.149,0.409,0.668,0.566
+tartanair,ModularNeighborhoodIntExt_P008,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,4694,18.933,0.620,0.351,0.393
+tartanair,ModularNeighborhoodIntExt_P008,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1097,10.566,0.245,0.777,0.678
+tartanair,NordicHarbor_P001,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,2834,17.577,0.571,0.433,0.441
+tartanair,NordicHarbor_P001,cameras,"from 175 of 200 photos, with cameras that are off by about 3 pixels",all pay,classic,4000,300000,175,25,2385,15.201,0.399,0.536,0.544
+tartanair,NordicHarbor_P001,few,"from 16 of 200 photos, spread over the path",all pay,classic,2000,150000,16,25,697,9.581,0.266,0.714,0.644
+tartanair,NordicHarbor_P001,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,534,6.613,0.148,0.876,0.699
+tartanair,Office_P000,good,from 175 of 200 photos,shown pay,classic,4000,300000,175,25,623,22.753,0.761,0.356,0.353
+tartanair,Office_P000,few,"from 8 of 200 photos, spread over the path",all pay,classic,2000,150000,8,25,1978,7.889,0.311,0.705,0.561
+tartanair,Office_P000,moving,"from 175 of 200 photos, 51 of them with the object of uco3d/52-66220-12830 moving through",shown pay,classic,4000,300000,175,25,1248,22.576,0.757,0.362,0.357
+tartanair,Office_P000,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,742,6.994,0.291,0.791,0.583
+tartanair,Office_P005,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,3690,20.270,0.757,0.386,0.363
+tartanair,Office_P005,cameras,"from 175 of 200 photos, with cameras that are off by about 3 pixels",all pay,classic,4000,300000,175,25,3810,18.517,0.707,0.482,0.432
+tartanair,Office_P005,few,"from 12 of 200 photos, spread over the path",all pay,classic,2000,150000,12,25,1166,8.111,0.379,0.721,0.558
+tartanair,Office_P005,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1555,7.606,0.323,0.797,0.583
+tartanair,OldBrickHouseDay_P002,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,1190,21.310,0.679,0.356,0.376
+tartanair,OldBrickHouseDay_P002,blurred,"from 175 of 200 photos, with a motion blur of 6 to 18 pixels",all pay,classic,4000,300000,175,25,2868,20.096,0.592,0.524,0.478
+tartanair,OldBrickHouseDay_P002,few,"from 12 of 200 photos, spread over the path",all pay,classic,2000,150000,12,25,402,8.577,0.287,0.759,0.659
+tartanair,OldBrickHouseDay_P002,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,252,7.854,0.254,0.853,0.693
+tartanair,OldBrickHouseDay_P003,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,2150,19.715,0.579,0.372,0.381
+tartanair,OldBrickHouseDay_P003,dark,"from 175 of 200 photos, up to 3 stops too dark and full of noise",all pay,classic,4000,300000,175,25,3388,12.092,0.491,0.445,0.432
+tartanair,OldBrickHouseDay_P003,few,"from 16 of 200 photos, spread over the path",all pay,classic,2000,150000,16,25,2783,13.268,0.384,0.559,0.535
+tartanair,OldBrickHouseDay_P003,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1976,7.423,0.159,0.861,0.699
+tartanair,OldTownWinter_P001,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,4307,18.483,0.649,0.359,0.366
+tartanair,OldTownWinter_P001,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,275,8.522,0.242,0.811,0.644
+tartanair,Restaurant_P004,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,5484,24.948,0.746,0.302,0.333
+tartanair,Restaurant_P004,blurred,"from 175 of 200 photos, with a motion blur of 6 to 18 pixels",all pay,classic,4000,300000,175,25,12172,23.092,0.594,0.576,0.518
+tartanair,Restaurant_P004,few,"from 8 of 200 photos, spread over the path",all pay,classic,2000,150000,8,25,528,15.534,0.389,0.615,0.571
+tartanair,Restaurant_P004,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1236,14.775,0.364,0.712,0.616
+tartanair,Restaurant_P007,good,from 175 of 200 photos,all pay,antialiased,4000,300000,175,25,7815,26.284,0.764,0.267,0.305
+tartanair,Restaurant_P007,dark,"from 175 of 200 photos, up to 3 stops too dark and full of noise",all pay,antialiased,4000,300000,175,25,6151,17.688,0.623,0.332,0.360
+tartanair,Restaurant_P007,few,"from 16 of 200 photos, spread over the path",all pay,antialiased,2000,150000,16,25,378,19.685,0.571,0.493,0.475
+tartanair,Restaurant_P007,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,antialiased,1000,150000,24,25,406,15.708,0.409,0.703,0.605
+tartanair,RetroOffice_P000,good,from 112 of 129 photos,shown pay,classic,4000,300000,112,17,4150,30.686,0.735,0.292,0.346
+tartanair,RetroOffice_P000,few,"from 10 of 129 photos, spread over the path",all pay,classic,2000,150000,10,17,380,25.046,0.640,0.394,0.416
+tartanair,RetroOffice_P000,moving,"from 112 of 129 photos, 50 of them with the object of uco3d/166-55284-46462 moving through",shown pay,classic,4000,300000,112,17,4878,29.548,0.720,0.297,0.349
+tartanair,RetroOffice_P000,narrow,"from 16 of 129 photos, all from a narrow part of the path",all pay,classic,1000,150000,16,17,1929,19.560,0.508,0.593,0.539
+tartanair,RetroOffice_P003,good,from 160 of 183 photos,all pay,classic,4000,300000,160,23,6186,29.315,0.782,0.255,0.304
+tartanair,RetroOffice_P003,cameras,"from 160 of 183 photos, with cameras that are off by about 3 pixels",all pay,classic,4000,300000,160,23,8086,23.890,0.604,0.383,0.453
+tartanair,RetroOffice_P003,few,"from 8 of 183 photos, spread over the path",all pay,classic,2000,150000,8,23,453,22.458,0.654,0.316,0.375
+tartanair,RetroOffice_P003,narrow,"from 24 of 183 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,23,1610,17.518,0.544,0.483,0.488
+tartanair,ShoreCaves_P008,good,from 175 of 200 photos,shown pay,classic,4000,300000,175,25,892,26.359,0.848,0.165,0.188
+tartanair,ShoreCaves_P008,few,"from 15 of 200 photos, spread over the path",all pay,classic,2000,150000,15,25,2325,15.986,0.617,0.391,0.386
+tartanair,ShoreCaves_P008,moving,"from 175 of 200 photos, 74 of them with the object of uco3d/203-37285-42264 moving through",shown pay,classic,4000,300000,175,25,1143,26.194,0.842,0.174,0.195
+tartanair,ShoreCaves_P008,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,1907,11.291,0.414,0.621,0.520
+tartanair,Supermarket_P004,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,1699,20.624,0.722,0.315,0.357
+tartanair,Supermarket_P004,blurred,"from 175 of 200 photos, with a motion blur of 6 to 18 pixels",all pay,classic,4000,300000,175,25,2511,18.733,0.593,0.511,0.485
+tartanair,Supermarket_P004,few,"from 15 of 200 photos, spread over the path",all pay,classic,2000,150000,15,25,314,10.521,0.351,0.638,0.595
+tartanair,Supermarket_P004,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,524,7.965,0.228,0.825,0.682
+tartanair,Supermarket_P005,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,2481,21.873,0.775,0.231,0.290
+tartanair,Supermarket_P005,dark,"from 175 of 200 photos, up to 3 stops too dark and full of noise",all pay,classic,4000,300000,175,25,5130,12.649,0.646,0.299,0.358
+tartanair,Supermarket_P005,few,"from 15 of 200 photos, spread over the path",all pay,classic,2000,150000,15,25,381,11.574,0.429,0.546,0.534
+tartanair,Supermarket_P005,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,575,10.107,0.331,0.775,0.658
+tartanair,TerrainBlending_P001,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,15901,27.747,0.906,0.221,0.253
+tartanair,TerrainBlending_P001,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,4360,11.556,0.658,0.691,0.523
+tartanair,UrbanConstruction_P003,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,6167,24.971,0.785,0.235,0.269
+tartanair,UrbanConstruction_P003,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,3839,14.061,0.440,0.619,0.548
+tartanair,VictorianStreet_P005,good,from 175 of 200 photos,all pay,classic,4000,300000,175,25,11890,27.007,0.864,0.137,0.192
+tartanair,VictorianStreet_P005,narrow,"from 24 of 200 photos, all from a narrow part of the path",all pay,classic,1000,150000,24,25,4952,13.216,0.470,0.537,0.500
+uco3d,193-5947-21796,good,from 122 of 140 photos,all pay,classic,4000,300000,122,18,23752,28.780,0.919,0.212,0.244
+uco3d,193-5947-21796,back,"from 42 of 140 photos, all from the back third of the circle",all pay,classic,2000,150000,42,18,9257,17.575,0.686,0.514,0.441
+uco3d,193-5947-21796,front,"from 41 of 140 photos, all from the front third of the circle",all pay,classic,2000,150000,41,18,10968,16.782,0.616,0.517,0.437
+uco3d,40-61012-65840,good,from 131 of 150 photos,shown pay,classic,4000,300000,131,19,12171,24.406,0.862,0.201,0.258
+uco3d,40-61012-65840,back,"from 43 of 150 photos, all from the back third of the circle",all pay,classic,2000,150000,43,19,10983,16.864,0.689,0.495,0.454
+uco3d,40-61012-65840,front,"from 44 of 150 photos, all from the front third of the circle",all pay,classic,2000,150000,44,19,11046,17.461,0.679,0.478,0.446
+uco3d,54-82948-21343,good,from 131 of 150 photos,all pay,classic,4000,300000,131,19,25402,28.298,0.890,0.165,0.211
+uco3d,54-82948-21343,back,"from 31 of 150 photos, all from the back third of the circle",all pay,classic,2000,150000,31,19,8597,17.022,0.589,0.474,0.447
+uco3d,54-82948-21343,front,"from 44 of 150 photos, all from the front third of the circle",all pay,classic,2000,150000,44,19,9279,19.687,0.663,0.408,0.404
+uco3d,597-89874-34075,good,from 131 of 150 photos,all pay,classic,4000,300000,131,19,27796,27.747,0.904,0.174,0.219
+uco3d,597-89874-34075,back,"from 48 of 150 photos, all from the back third of the circle",all pay,classic,2000,150000,48,19,10194,17.095,0.708,0.516,0.471
+uco3d,597-89874-34075,front,"from 45 of 150 photos, all from the front third of the circle",all pay,classic,2000,150000,45,19,11307,18.525,0.769,0.465,0.423
+uco3d,614-63972-96131,good,from 131 of 150 photos,shown pay,classic,4000,300000,131,19,2691,25.182,0.885,0.296,0.312
+uco3d,614-63972-96131,back,"from 40 of 150 photos, all from the back third of the circle",shown pay,classic,2000,150000,40,19,8470,16.449,0.722,0.588,0.477
+uco3d,614-63972-96131,front,"from 51 of 150 photos, all from the front third of the circle",shown pay,classic,2000,150000,51,19,8917,18.358,0.769,0.554,0.451
+uco3d,94-70024-96907,good,from 131 of 150 photos,shown pay,classic,4000,300000,131,19,10328,27.927,0.916,0.172,0.218
+uco3d,94-70024-96907,back,"from 46 of 150 photos, all from the back third of the circle",all pay,classic,2000,150000,46,19,11337,17.601,0.681,0.438,0.388
+uco3d,94-70024-96907,front,"from 39 of 150 photos, all from the front third of the circle",all pay,classic,2000,150000,39,19,9678,16.552,0.688,0.462,0.418
