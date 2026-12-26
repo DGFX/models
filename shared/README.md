@@ -199,6 +199,10 @@ A fit of `bonsai` with 1 million splats, 255 photos of 1559 x 1039:
 
 The 15,000 steps are measured on the L40S and calculated for the other two. Reading the photos and preparing the start take another 0.5 to 1 minute. So all three cards cost the same, and the L40S is the fastest. The fit takes less than 2 GB of its memory. Without a limit, 30,000 steps cost 0.27 USD for `bonsai` and 0.63 USD for `stump`.
 
+### InstantGS, only for test scenes
+
+[InstantGS](https://github.com/jonggul2/InstantGS) is a second engine. On an L4 it trains a scene in 3 to 28 seconds. `fit_with_instantgs` in `shared/instantgs.py` starts it and gives back a normal splat with the drawing setting `antialiased`. It refuses every scene that is not one of the test scenes below. Parts of its code match code that forbids commercial use, so what it makes never trains a model and is never shipped. [context/DECISIONS.md](../context/DECISIONS.md) has the details.
+
 ## Test scenes
 
 All models are measured on the same 15 scenes: nine of Mip-NeRF 360 and six rooms of Eyeful Tower. They are on the Modal volume `dgfx-models-test-scenes`. [data/test-scenes.json](../data/test-scenes.json) describes them: source, licence, photos, photo sizes and the SHA-256 checksum of every file.
@@ -256,7 +260,52 @@ A scene folder on the volume, for example `mipnerf360/garden/`:
 |---|---|
 | `images/` | the photos to fit and the held-out photos, byte for byte as the authors publish them |
 | `sparse/0/` | the cameras as a COLMAP model in the size of the photos, and the 3D points. The list of photos that see a point is left out |
-| `splat.ply`, `reference.ply` | our two splats, once they exist |
+| `splat.ply`, `reference.ply` | our two splats, described below |
+
+### The two splats of each scene
+
+- `splat.ply` is made with InstantGS, with the quality settings of its authors but with whole splats. It is an `antialiased` file. InstantGS decides the number of splats itself. In four rooms (`seating_area`, `office_view2`, `lounge_room` and `workshop2`) these are fewer than in `reference.ply`.
+- `reference.ply` is made with our routine: 15,000 steps, at most 1 million splats. It is a `classic` file.
+
+In each cell the first number belongs to `splat.ply` and the second one to `reference.ply`. They are measured on the held-out photos, each with the drawing setting of its file: all of them in Mip-NeRF 360, and every third one in the rooms. `splat.ply` was made on an L4 and `reference.ply` on an L40S.
+
+| Scene | PSNR | SSIM | LPIPS alex | LPIPS vgg | Splats | Minutes | USD |
+|---|---|---|---|---|---|---|---|
+| `mipnerf360/bicycle` | 25.92 / 24.95 | 0.792 / 0.749 | 0.156 / 0.224 | 0.189 / 0.245 | 5,147,428 / 1,000,000 | 0.9 / 3.1 | 0.016 / 0.113 |
+| `mipnerf360/garden` | 28.18 / 26.60 | 0.874 / 0.838 | 0.078 / 0.123 | 0.104 / 0.153 | 4,343,717 / 1,000,000 | 0.8 / 2.7 | 0.015 / 0.099 |
+| `mipnerf360/stump` | 27.46 / 26.23 | 0.809 / 0.762 | 0.132 / 0.199 | 0.183 / 0.245 | 4,434,141 / 1,000,000 | 0.8 / 3.0 | 0.015 / 0.110 |
+| `mipnerf360/flowers` | 22.66 / 21.51 | 0.654 / 0.594 | 0.267 / 0.363 | 0.284 / 0.360 | 5,005,009 / 1,000,000 | 1.0 / 3.3 | 0.018 / 0.122 |
+| `mipnerf360/treehill` | 23.66 / 22.91 | 0.668 / 0.640 | 0.281 / 0.388 | 0.286 / 0.350 | 5,303,712 / 1,000,000 | 0.7 / 2.8 | 0.014 / 0.102 |
+| `mipnerf360/bonsai` | 32.95 / 31.74 | 0.945 / 0.943 | 0.118 / 0.126 | 0.192 / 0.200 | 1,276,484 / 1,000,000 | 0.8 / 4.0 | 0.016 / 0.144 |
+| `mipnerf360/counter` | 29.69 / 28.86 | 0.911 / 0.911 | 0.145 / 0.150 | 0.191 / 0.193 | 1,355,003 / 1,000,000 | 0.8 / 3.7 | 0.015 / 0.134 |
+| `mipnerf360/kitchen` | 32.27 / 30.83 | 0.931 / 0.926 | 0.090 / 0.101 | 0.121 / 0.131 | 1,413,668 / 1,000,000 | 0.8 / 4.4 | 0.016 / 0.158 |
+| `mipnerf360/room` | 32.46 / 31.60 | 0.926 / 0.925 | 0.151 / 0.153 | 0.204 / 0.206 | 1,507,505 / 1,000,000 | 0.6 / 3.1 | 0.012 / 0.113 |
+| `eyefultower/apartment` | 25.62 / 25.94 | 0.857 / 0.857 | 0.316 / 0.309 | 0.296 / 0.292 | 1,094,808 / 1,000,000 | 0.8 / 2.8 | 0.016 / 0.102 |
+| `eyefultower/seating_area` | 33.22 / 32.07 | 0.945 / 0.944 | 0.135 / 0.120 | 0.184 / 0.164 | 905,237 / 1,000,000 | 0.7 / 4.0 | 0.012 / 0.147 |
+| `eyefultower/office_view2` | 23.31 / 23.77 | 0.817 / 0.827 | 0.308 / 0.268 | 0.294 / 0.268 | 825,315 / 1,000,000 | 0.6 / 3.5 | 0.011 / 0.126 |
+| `eyefultower/riverview` | 25.99 / 22.68 | 0.848 / 0.838 | 0.262 / 0.267 | 0.274 / 0.260 | 1,188,274 / 1,000,000 | 1.0 / 3.7 | 0.019 / 0.136 |
+| `eyefultower/lounge_room` | 36.74 / 34.68 | 0.971 / 0.975 | 0.069 / 0.050 | 0.120 / 0.090 | 254,106 / 1,000,000 | 0.2 / 2.8 | 0.003 / 0.100 |
+| `eyefultower/workshop2` | 29.64 / 29.46 | 0.922 / 0.936 | 0.112 / 0.075 | 0.149 / 0.102 | 545,983 / 1,000,000 | 0.2 / 2.3 | 0.004 / 0.085 |
+
+On the seven scenes for which InstantGS has published numbers, `splat.ply` has a mean of 29.85 dB, and the authors have 29.63 dB. `reference.ply` has 28.69 dB there. gsplat publishes 29.18 dB for the same limit of 1 million splats, but with 30,000 steps, twice as many as ours. We did not fit with a limit and 30,000 steps, so the routine with a limit is not compared with its published number.
+
+This sheet shows the worst view of three scenes: `splat.ply` under "Ours", `reference.ply` under "Baseline" and the photo under "Truth". We looked at such sheets of all 15 scenes. The faults sit in far trees, at the edges of the picture, behind windows, and on smooth tables and doors seen from close by. `reference.ply` has more of them. In `riverview` the landscape outside the windows is blurred, more so in `reference.ply`, which is 3.3 dB below `splat.ply` there.
+
+![The worst held-out views of riverview, garden and stump, drawn from both splats, beside the photo](test-scenes-check.jpg)
+
+To make them again:
+
+```sh
+uv run fit-test-scenes fit large
+uv run fit-test-scenes fit reference
+uv run fit-test-scenes compare outputs/test-scenes large reference
+uv run fit-test-scenes publish
+uv run check-test-scenes --record-splats
+```
+
+Names of scenes behind `large`, `reference` or `publish`, or behind `--scenes` for `compare`, choose some of them. `fit published` fits the way gsplat publishes it, and `compare` then also checks the result against the numbers of the authors. The picture sheets of `compare` show flowers and treehill too, so never commit those.
+
+### Copy and check
 
 `uv run copy-test-scenes` copies the scenes that have no checksums in the list yet. With names behind it, it copies those scenes again and complains if the result differs from the list. After you put splats on the volume, `uv run check-test-scenes --record-splats` writes their checksums into the list. Name the scenes to record only some of them.
 

@@ -32,8 +32,8 @@
       },
       "points": 54275,
       "splats": {
-        "splat.ply": null,
-        "reference.ply": null
+        "splat.ply": "d728d486134a19706944fb07c0901f95504ed99938af90468d59f967a96333e3",
+        "reference.ply": "a32e9d49c7b96fb8faac76457d7bf060091aed9109e4df57f654303723606473"
       },
       "cameras": {
         "cameras.bin": "ff459805ca74edb87051e0ed525caffba0f4764a8ea535fe8c2c051971189043",
@@ -248,8 +248,8 @@
       },
       "points": 138766,
       "splats": {
-        "splat.ply": null,
-        "reference.ply": null
+        "splat.ply": "9bd99e08f8d9fd1c045487f17e045399b6b72cfb2052cd189d637b67c5403605",
+        "reference.ply": "48dd67b5cdc41b53f8ce0856b4a8c4d626ce38b54da7c9e0f7e8a42fec292000"
       },
       "cameras": {
         "cameras.bin": "bb75fac4e0c1521b23960a591d21750ea596b5519575ccc3abd9ade3dc3d4205",
@@ -455,8 +455,8 @@
       },
       "points": 32049,
       "splats": {
-        "splat.ply": null,
-        "reference.ply": null
+        "splat.ply": "274afe43c51570ae149dc6f4241040c4876761d3c72adee91cd22731c1ea68d8",
+        "reference.ply": "86cf4bfb1539282710a75b2d630b3e0d2795aae0148c786fc2f80e5ee74f0d94"
       },
       "cameras": {
         "cameras.bin": "773ba489434caa5745b3b02bd88f76174cb1521b1094f1d28566eb443656693e",
@@ -603,8 +603,8 @@
       },
       "points": 38347,
       "splats": {
-        "splat.ply": null,
-        "reference.ply": null
+        "splat.ply": "b9b3f9081d8d108856437affd1eaa3adaba3c6ff7e940f0e3d119b4a6cfd1fa6",
+        "reference.ply": "d93c811b2d09cf22d30e00249f0b728b24ad1b32d18d4da84fccd67176e81ef1"
       },
       "cameras": {
         "cameras.bin": "9002c4598723fa3d5a1c37fee33487348c49e291485dd3ae8c696156b8162976",
@@ -799,8 +799,8 @@
       },
       "points": 52363,
       "splats": {
-        "splat.ply": null,
-        "reference.ply": null
+        "splat.ply": "b4da0515cbcb351fc8ccd4afd4ed7aa694c969b3776ae05e1c079392a8e1f9f5",
+        "reference.ply": "fc14e68fd810dc46e3daf0b159296a0b9b0da970154fe664eb0c825f342739cf"
       },
       "cameras": {
         "cameras.bin": "bcb5da3e04621c2ac9c68658ddf065e8dfaa5371c39432dd6df55d901073c9f1",
@@ -962,8 +962,8 @@
       },
       "points": 206613,
       "splats": {
-        "splat.ply": null,
-        "reference.ply": null
+        "splat.ply": "3aabf89e98676d64aa12af2aba953c244e0a303055c4bab827fffb023812baf8",
+        "reference.ply": "ce123365f6675afa4548d6f85b3a83d590a216a150c89580d229ba91d53482ec"
       },
       "cameras": {
         "cameras.bin": "58bad1d00a4d0da8b49ef173af51452589bed7e0b2f747e626b9b645a31517bf",
@@ -1276,8 +1276,8 @@
       },
       "points": 155767,
       "splats": {
-        "splat.ply": null,
-        "reference.ply": null
+        "splat.ply": "ecab8ab82dd07edce2ee4f0d5661dd13a2a25a2ac7c0e79112c0fe1bc8208cfc",
+        "reference.ply": "8ac250a33f5b2ddf60f755cf8e7ed014b95e15ad823ba66ae68f4d9b2a24c2bc"
       },
       "cameras": {
         "cameras.bin": "c01748f33737cf29227360b07ad7bea39b3546f1e268fd495f1084f71e7d4a1d",
@@ -1538,8 +1538,8 @@
       },
       "points": 241367,
       "splats": {
-        "splat.ply": null,
-        "reference.ply": null
+        "splat.ply": "872b1b85a0e29a4b9066955550e131dec5266738880da3c72ea2d9effad813cb",
+        "reference.ply": "4ae0fdc99808e6276409cf87082b0b5d268847517873f4621a65074bf7ec29c5"
       },
       "cameras": {
         "cameras.bin": "412adbeade596726c95d352554f4404ca613b5c094499bb4de8efec3a2319b1c",
@@ -1839,8 +1839,8 @@
       },
       "points": 112627,
       "splats": {
-        "splat.ply": null,
-        "reference.ply": null
+        "splat.ply": "e4392051dac4ce893d3b3ec7d8b6b927099118a78793c0aef6506f0da15bb4e8",
+        "reference.ply": "b02640a84a7f8ec7b69f930800864c981c686a77b91e29324dff6d9e1ff2ebd1"
       },
       "cameras": {
         "cameras.bin": "d045d7d21a17f6d8db5d4947a3dffd6a3527bdf0d5a9010fe75adee1859a7907",
@@ -2192,8 +2192,8 @@
       },
       "points": 1543105,
       "splats": {
-        "splat.ply": null,
-        "reference.ply": null
+        "splat.ply": "6f8a0ede3842770334101077df4508b472a0305810b4b550af15208da5687c83",
+        "reference.ply": "8a03cb47e87568baeb63b762ce9135d0d8962a493850f60b1e318d7f5441ec58"
       },
       "cameras": {
         "cameras.bin": "c49c8faa157abb0d21381b21d44d8edc69ea8c8236ff9cc49a5522be8e60bebf",
@@ -2902,8 +2902,8 @@
       },
       "points": 568663,
       "splats": {
-        "splat.ply": null,
-        "reference.ply": null
+        "splat.ply": "fe7d97e2e3851fcafaedb157282d0d403177f6bff3942a1e10f75e6ac059d079",
+        "reference.ply": "b5be923adc30facd7d1c1cd369a8231991d45f76e0c225295f22f9ed643e1b6c"
       },
       "cameras": {
         "cameras.bin": "7496e404932d6c60300d2d196aa7cd538e2f2d8921a093a62c999ad2f3039cea",
@@ -3612,8 +3612,8 @@
       },
       "points": 967950,
       "splats": {
-        "splat.ply": null,
-        "reference.ply": null
+        "splat.ply": "9474e8403998d48daf534c69ccf8d16f02b7029d8739b7b4ea9346ee7aa52a03",
+        "reference.ply": "b0107327971fae2cafb0cc98b5242edb45d2ca64f4a748a20aafb1ab7e25232c"
       },
       "cameras": {
         "cameras.bin": "eb1bbc22003def1e41222ddd314af8a07e105c516507d2a44815cf2745e9da8a",
@@ -4220,8 +4220,8 @@
       },
       "points": 784473,
       "splats": {
-        "splat.ply": null,
-        "reference.ply": null
+        "splat.ply": "b826090424a7dfa4a758809d8353169ddc565cac6a9e68a421bc89e40ab6919e",
+        "reference.ply": "659d994770fe504daf8e93ad68bd981bd20dbc29220cdfb4c23d80badbf97b42"
       },
       "cameras": {
         "cameras.bin": "f63c80eecbab49f652340f7b67574c5b7b6348c54d5f64d920a57f934da17c02",
@@ -4798,8 +4798,8 @@
       },
       "points": 107301,
       "splats": {
-        "splat.ply": null,
-        "reference.ply": null
+        "splat.ply": "879c5cf075a6ed18e97fb7849bffc5481e29e8c1c9253204c18a31c5b274a1f0",
+        "reference.ply": "de73cd34fb52e6222e7d5177a08f4997701e7a8aa3cb7d0b33372002808c971d"
       },
       "cameras": {
         "cameras.bin": "0ccd5382ae69a596455af38cdfa18997d8546cf2507a1e2a27f3cdfcb09a6757",
@@ -5333,8 +5333,8 @@
       },
       "points": 256712,
       "splats": {
-        "splat.ply": null,
-        "reference.ply": null
+        "splat.ply": "4dd4049304eecf09e79804f7ccee321554574b9005871476f01bafa6e8778adf",
+        "reference.ply": "3a57c143b665aa57e35e41ae70204d7b655277f403386013f53fd939222668e3"
       },
       "cameras": {
         "cameras.bin": "36c1e9e8414b75a58a7248dd3352b21184cce50ce305014cb974dc7a7fffe74b",
