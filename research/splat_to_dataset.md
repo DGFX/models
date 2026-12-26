@@ -230,6 +230,15 @@ All of this was measured on 2026-12-24 and 2026-12-26 with the picker without th
 | Room, `wanderland/1lQJRxrfJTHDpuCwvBFzrvhI6zw-2BNw2` | 2,049,847 | 566 | 0.3 | 31% | 1.1 |
 | Street with floaters, `wanderland/1XW46xzfgH7yT7f00X1t6Yqs74LMnEOa9` | 2,039,513 | 804 | 0.4 | 90% | 2.2 |
 
+**The 17 scenes that set the limits.** None of the seven places could ever become a `locked` scene, because their source marks them with `nvs_missing_test_trajectory` or `bad_mask`.
+
+| Source | Scenes |
+|---|---|
+| uCO3D, all `val` | bench `8005-13917-64313`, bun `1-96184-18107`, fighter jet `39-56068-88978`, ginger `357-13400-37576`, handcart `2-57707-33689`, shampoo `381-32447-85491`, shaver `1-36587-8417`, shield `31-31143-81652`, thermos bottle `10-39690-10153`, tricycle `74-1379-27044` |
+| Wanderland, `val` | `1Jqb3TruNkoib76iUGNxdSAFT_M_dHZlZ`, `1X-FTet-MHC1ORsj3PgB3hIT5WNYNHasx`, `1Y3LTDhnIjot2H1ya5htGrUi5kzSk6Mvh` |
+| Wanderland, `train` | `11RJ4JOdXaDyGqkcyILY-RlltY3pnbPwO`, `1JchhI35-7G_50NBwiqziTcMeebhEPqkU` |
+| Wanderland, not on our list | `1SgXNp5ImRjkyo83kXPT6lju6aJJ-79Em`, `1oamAvfZtpNHRRCTajLMU5PD04GY77Xlr` |
+
 What the columns of the next table mean:
 
 - **Pairs:** the part of all pairs of surface and viewing direction that are seen, out of all that a clean place or a real camera can see. **Pairs of the real cameras** counts only those that the real cameras see. **Surface** asks only whether a surface is seen at all.

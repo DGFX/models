@@ -129,7 +129,7 @@ Papers this builds on:
 | uCO3D | CC BY 4.0 | the comparison | tricycle (it also set limits), flamingo |
 | Wanderland | Apache-2.0 | the comparison | room, street with floaters |
 
-The flamingo, the room and the street were drawn by lot and set no limit. We used the splats and the cameras, not the photos. The 15 test scenes and all `locked` scenes stayed closed.
+[The note](../../research/splat_to_dataset.md#58-first-results) names every scene. The flamingo, the room and the street were drawn by lot and set no limit. We used the splats and the cameras, not the photos. The 15 test scenes and all `locked` scenes stayed closed.
 
 ## Training
 
