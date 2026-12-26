@@ -319,25 +319,27 @@ A scene folder on the volume, for example `mipnerf360/garden/`:
 - `splat.ply` is made with InstantGS, with the quality settings of its authors but with whole splats. It is an `antialiased` file. InstantGS decides the number of splats itself. In four rooms (`seating_area`, `office_view2`, `lounge_room` and `workshop2`) these are fewer than in `reference.ply`.
 - `reference.ply` is made with our routine: 15,000 steps, at most 1 million splats. It is a `classic` file.
 
-In each cell the first number belongs to `splat.ply` and the second one to `reference.ply`. They are measured on the held-out photos, each with the drawing setting of its file: all of them in Mip-NeRF 360, and every third one in the rooms. `splat.ply` was made on an L4 and `reference.ply` on an L40S.
+In each cell the first number belongs to `splat.ply` and the second one to `reference.ply`. They are measured on the held-out photos, each with the drawing setting of its file: all of them in Mip-NeRF 360, and every third one in the rooms. `splat.ply` was made on an L4 and `reference.ply` on an L40S. The last column is about `reference.ply` alone: the share of its splats that are dead, which means an opacity under 0.005.
 
-| Scene | PSNR | SSIM | LPIPS alex | LPIPS vgg | Splats | Minutes | USD |
-|---|---|---|---|---|---|---|---|
-| `mipnerf360/bicycle` | 25.92 / 24.95 | 0.792 / 0.749 | 0.156 / 0.224 | 0.189 / 0.245 | 5,147,428 / 1,000,000 | 0.9 / 3.1 | 0.016 / 0.113 |
-| `mipnerf360/garden` | 28.18 / 26.60 | 0.874 / 0.838 | 0.078 / 0.123 | 0.104 / 0.153 | 4,343,717 / 1,000,000 | 0.8 / 2.7 | 0.015 / 0.099 |
-| `mipnerf360/stump` | 27.46 / 26.23 | 0.809 / 0.762 | 0.132 / 0.199 | 0.183 / 0.245 | 4,434,141 / 1,000,000 | 0.8 / 3.0 | 0.015 / 0.110 |
-| `mipnerf360/flowers` | 22.66 / 21.51 | 0.654 / 0.594 | 0.267 / 0.363 | 0.284 / 0.360 | 5,005,009 / 1,000,000 | 1.0 / 3.3 | 0.018 / 0.122 |
-| `mipnerf360/treehill` | 23.66 / 22.91 | 0.668 / 0.640 | 0.281 / 0.388 | 0.286 / 0.350 | 5,303,712 / 1,000,000 | 0.7 / 2.8 | 0.014 / 0.102 |
-| `mipnerf360/bonsai` | 32.95 / 31.74 | 0.945 / 0.943 | 0.118 / 0.126 | 0.192 / 0.200 | 1,276,484 / 1,000,000 | 0.8 / 4.0 | 0.016 / 0.144 |
-| `mipnerf360/counter` | 29.69 / 28.86 | 0.911 / 0.911 | 0.145 / 0.150 | 0.191 / 0.193 | 1,355,003 / 1,000,000 | 0.8 / 3.7 | 0.015 / 0.134 |
-| `mipnerf360/kitchen` | 32.27 / 30.83 | 0.931 / 0.926 | 0.090 / 0.101 | 0.121 / 0.131 | 1,413,668 / 1,000,000 | 0.8 / 4.4 | 0.016 / 0.158 |
-| `mipnerf360/room` | 32.46 / 31.60 | 0.926 / 0.925 | 0.151 / 0.153 | 0.204 / 0.206 | 1,507,505 / 1,000,000 | 0.6 / 3.1 | 0.012 / 0.113 |
-| `eyefultower/apartment` | 25.62 / 25.94 | 0.857 / 0.857 | 0.316 / 0.309 | 0.296 / 0.292 | 1,094,808 / 1,000,000 | 0.8 / 2.8 | 0.016 / 0.102 |
-| `eyefultower/seating_area` | 33.22 / 32.07 | 0.945 / 0.944 | 0.135 / 0.120 | 0.184 / 0.164 | 905,237 / 1,000,000 | 0.7 / 4.0 | 0.012 / 0.147 |
-| `eyefultower/office_view2` | 23.31 / 23.77 | 0.817 / 0.827 | 0.308 / 0.268 | 0.294 / 0.268 | 825,315 / 1,000,000 | 0.6 / 3.5 | 0.011 / 0.126 |
-| `eyefultower/riverview` | 25.99 / 22.68 | 0.848 / 0.838 | 0.262 / 0.267 | 0.274 / 0.260 | 1,188,274 / 1,000,000 | 1.0 / 3.7 | 0.019 / 0.136 |
-| `eyefultower/lounge_room` | 36.74 / 34.68 | 0.971 / 0.975 | 0.069 / 0.050 | 0.120 / 0.090 | 254,106 / 1,000,000 | 0.2 / 2.8 | 0.003 / 0.100 |
-| `eyefultower/workshop2` | 29.64 / 29.46 | 0.922 / 0.936 | 0.112 / 0.075 | 0.149 / 0.102 | 545,983 / 1,000,000 | 0.2 / 2.3 | 0.004 / 0.085 |
+| Scene | PSNR | SSIM | LPIPS alex | LPIPS vgg | Splats | Minutes | USD | Dead |
+|---|---|---|---|---|---|---|---|---|
+| `mipnerf360/bicycle` | 25.92 / 24.95 | 0.792 / 0.749 | 0.156 / 0.224 | 0.189 / 0.245 | 5,147,428 / 1,000,000 | 0.9 / 3.1 | 0.016 / 0.113 | 1.8% |
+| `mipnerf360/garden` | 28.18 / 26.60 | 0.874 / 0.838 | 0.078 / 0.123 | 0.104 / 0.153 | 4,343,717 / 1,000,000 | 0.8 / 2.7 | 0.015 / 0.099 | 0.3% |
+| `mipnerf360/stump` | 27.46 / 26.23 | 0.809 / 0.762 | 0.132 / 0.199 | 0.183 / 0.245 | 4,434,141 / 1,000,000 | 0.8 / 3.0 | 0.015 / 0.110 | 1.0% |
+| `mipnerf360/flowers` | 22.66 / 21.51 | 0.654 / 0.594 | 0.267 / 0.363 | 0.284 / 0.360 | 5,005,009 / 1,000,000 | 1.0 / 3.3 | 0.018 / 0.122 | 1.4% |
+| `mipnerf360/treehill` | 23.66 / 22.91 | 0.668 / 0.640 | 0.281 / 0.388 | 0.286 / 0.350 | 5,303,712 / 1,000,000 | 0.7 / 2.8 | 0.014 / 0.102 | 1.7% |
+| `mipnerf360/bonsai` | 32.95 / 31.74 | 0.945 / 0.943 | 0.118 / 0.126 | 0.192 / 0.200 | 1,276,484 / 1,000,000 | 0.8 / 4.0 | 0.016 / 0.144 | 4.6% |
+| `mipnerf360/counter` | 29.69 / 28.86 | 0.911 / 0.911 | 0.145 / 0.150 | 0.191 / 0.193 | 1,355,003 / 1,000,000 | 0.8 / 3.7 | 0.015 / 0.134 | 3.0% |
+| `mipnerf360/kitchen` | 32.27 / 30.83 | 0.931 / 0.926 | 0.090 / 0.101 | 0.121 / 0.131 | 1,413,668 / 1,000,000 | 0.8 / 4.4 | 0.016 / 0.158 | 1.3% |
+| `mipnerf360/room` | 32.46 / 31.60 | 0.926 / 0.925 | 0.151 / 0.153 | 0.204 / 0.206 | 1,507,505 / 1,000,000 | 0.6 / 3.1 | 0.012 / 0.113 | 4.8% |
+| `eyefultower/apartment` | 25.62 / 25.94 | 0.857 / 0.857 | 0.316 / 0.309 | 0.296 / 0.292 | 1,094,808 / 1,000,000 | 0.8 / 2.8 | 0.016 / 0.102 | 17.5% |
+| `eyefultower/seating_area` | 33.22 / 32.07 | 0.945 / 0.944 | 0.135 / 0.120 | 0.184 / 0.164 | 905,237 / 1,000,000 | 0.7 / 4.0 | 0.012 / 0.147 | 3.9% |
+| `eyefultower/office_view2` | 23.31 / 23.77 | 0.817 / 0.827 | 0.308 / 0.268 | 0.294 / 0.268 | 825,315 / 1,000,000 | 0.6 / 3.5 | 0.011 / 0.126 | 4.9% |
+| `eyefultower/riverview` | 25.99 / 22.68 | 0.848 / 0.838 | 0.262 / 0.267 | 0.274 / 0.260 | 1,188,274 / 1,000,000 | 1.0 / 3.7 | 0.019 / 0.136 | 4.4% |
+| `eyefultower/lounge_room` | 36.74 / 34.68 | 0.971 / 0.975 | 0.069 / 0.050 | 0.120 / 0.090 | 254,106 / 1,000,000 | 0.2 / 2.8 | 0.003 / 0.100 | 25.0% |
+| `eyefultower/workshop2` | 29.64 / 29.46 | 0.922 / 0.936 | 0.112 / 0.075 | 0.149 / 0.102 | 545,983 / 1,000,000 | 0.2 / 2.3 | 0.004 / 0.085 | 5.6% |
+
+All 15 files `reference.ply` are older than [today's rule](../context/DECISIONS.md) for fits with a limit of splats. `lounge_room` (25.0%) and `apartment` (17.5%) were made with the old rule and are weak references.
 
 On the seven scenes for which InstantGS has published numbers, `splat.ply` has a mean of 29.85 dB, and the authors have 29.63 dB. `reference.ply` has 28.69 dB there. gsplat publishes 29.18 dB for the same limit of 1 million splats, but with 30,000 steps, twice as many as ours. We did not fit with a limit and 30,000 steps, so the routine with a limit is not compared with its published number.
 
