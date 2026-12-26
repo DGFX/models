@@ -531,6 +531,13 @@ def save_left_out(name: str, pictures: Sequence[NDArray], photo_count: int) -> N
     (folder / f"{name}.jpg").write_bytes(encode(".jpg", np.vstack(rows)))
 
 
+def get_roles(cameras: Sequence[Camera]) -> dict[str, Literal["train", "val"]]:
+    """The source does not say which photos trained its splats, but every tenth one
+    did not. docs/training-scenes.md says how we know."""
+    names = sorted(camera.name for camera in cameras)
+    return {name: "train" if place % 10 else "val" for place, name in enumerate(names)}
+
+
 def write_object(name: str, writer: SceneWriter) -> SceneFacts:
     (scene,) = select("SELECT * FROM objects WHERE sequence_name = ?", name)
     frames = select(
@@ -612,7 +619,7 @@ def write_object(name: str, writer: SceneWriter) -> SceneFacts:
         up=(up_x, up_y, up_z) if agree_with(upright[:, 1], cameras) else None,
         notes=notes,
         mask_white="object" if scene["has_photos"] else None,
-        roles=dict.fromkeys(writer.cameras, "unknown"),
+        roles=get_roles(cameras),
         captions=[scene["_caption_text"], scene["_short_caption_text"]],
         scores={
             score: scene[f"_reconstruction_quality_{column}"]

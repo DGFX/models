@@ -1,7 +1,7 @@
 import csv
 import json
-from collections import Counter
-from collections.abc import Collection
+from collections import Counter, defaultdict
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from functools import cache, cached_property
 from hashlib import sha256
@@ -17,6 +17,7 @@ from shared.locked_scenes import LockedSceneError, refuse_test_scenes
 from shared.splats import read_ply_header
 
 TRAINING_LIST = TEST_LIST.with_name("scenes.csv")
+OWN_SPLATS = TEST_LIST.with_name("splats.csv")
 SPLITS = {"train": "train", "val": "val", "final table": "locked"}
 TURNING_OBJECTS = (
     "5a7d3db14989e929563eb153",
@@ -32,6 +33,7 @@ TURNING_OBJECTS = (
 
 Purpose = Literal["train", "val", "final table"]
 Part = Literal["cameras", "depth", "splat", "points", "mask", "up"]
+Need = Literal[Part, "own splats"]
 
 scene_volume = modal.Volume.from_name("dgfx-models-training-scenes").with_mount_options(
     read_only=True
@@ -78,9 +80,15 @@ class ScenePhoto:
 
 @dataclass(frozen=True, eq=False)
 class FinishedSplat:
+    name: str
     path: Path
+    made: str
+    drawing: str
+    count: int
+    training_cameras: list[str] | None
     trained_on: list[ScenePhoto] | None
     fair_photos: list[ScenePhoto]
+    scores: Mapping[str, float]
 
 
 @dataclass(frozen=True)
@@ -98,6 +106,9 @@ class TrainingScene:
     wrong_photos: list[str]
     roles: dict[str, str]
     mask_white: Literal["object", "keep"] | None
+    splat_count: int
+    splat_scores: Mapping[str, float]
+    own_splat_names: list[str]
 
     @cached_property
     def photos(self) -> list[ScenePhoto]:
@@ -125,6 +136,8 @@ class TrainingScene:
 
     @cached_property
     def splats(self) -> list[FinishedSplat]:
+        """The splat that came with the scene, or nothing."""
+
         def used_for(role: str) -> list[ScenePhoto]:
             return [
                 photo for photo in self.photos if self.roles.get(photo.name) == role
@@ -132,8 +145,42 @@ class TrainingScene:
 
         if "splat" not in self.parts:
             return []
-        path = self.folder / "splat.ply"
-        return [FinishedSplat(path, used_for("train") or None, used_for("val"))]
+        trained_it = [name for name, role in self.roles.items() if role == "train"]
+        return [
+            FinishedSplat(
+                name="source",
+                path=self.folder / "splat.ply",
+                made="came with the scene",
+                drawing="classic",
+                count=self.splat_count,
+                training_cameras=trained_it or None,
+                trained_on=used_for("train") or None,
+                fair_photos=used_for("val"),
+                scores=self.splat_scores,
+            )
+        ]
+
+    @cached_property
+    def own_splats(self) -> list[FinishedSplat]:
+        """The splats that we fitted to the photos of the scene, the good one first."""
+        photos = {photo.name: photo for photo in self.photos}
+
+        def read(name: str) -> FinishedSplat:
+            path = self.folder / "splats" / f"{name}.ply"
+            facts = json.loads(path.with_suffix(".json").read_bytes())
+            return FinishedSplat(
+                name=name,
+                path=path,
+                made=facts["made"],
+                drawing=facts["drawing"],
+                count=facts["splats"],
+                training_cameras=facts["trained_on"],
+                trained_on=[photos[photo] for photo in facts["trained_on"]],
+                fair_photos=[photos[photo] for photo in facts["fair_photos"]],
+                scores=facts["scores"],
+            )
+
+        return [read(name) for name in self.own_splat_names]
 
     @cached_property
     def recording_cameras(self) -> dict[str, Camera]:
@@ -166,7 +213,7 @@ def read_pixels(path: Path, mode: str) -> np.ndarray:
 
 
 def with_scene_lists(image: modal.Image) -> modal.Image:
-    for path in (TRAINING_LIST, TEST_LIST):
+    for path in (TRAINING_LIST, OWN_SPLATS, TEST_LIST):
         image = image.add_local_file(path, f"/root/data/{path.name}")
     return image
 
@@ -175,6 +222,15 @@ def with_scene_lists(image: modal.Image) -> modal.Image:
 def read_training_list() -> dict[str, dict[str, str]]:
     with TRAINING_LIST.open(newline="") as table:
         return {f"{row['source']}/{row['scene']}": row for row in csv.DictReader(table)}
+
+
+@cache
+def read_own_splat_names() -> Mapping[str, list[str]]:
+    names = defaultdict[str, list[str]](list)
+    with OWN_SPLATS.open(newline="") as table:
+        for row in csv.DictReader(table):
+            names[f"{row['source']}/{row['scene']}"].append(row["splat"])
+    return names
 
 
 def refuse_unknown(asked: Collection[str], known: Collection[str]) -> None:
@@ -188,7 +244,7 @@ def choose_training_scenes(
     *,
     sources: Collection[str] | None = None,
     kinds: Collection[str] | None = None,
-    needs: Collection[Part] = (),
+    needs: Collection[Need] = (),
     accept_wrong: Collection[Part] = (),
     count: int | None = None,
     seed: int = 0,
@@ -197,17 +253,20 @@ def choose_training_scenes(
     refuse_unknown([purpose], SPLITS)
     refuse_unknown(sources or (), {row["source"] for row in rows.values()})
     refuse_unknown(kinds or (), {row["kind"] for row in rows.values()})
-    refuse_unknown([*needs, *accept_wrong], get_args(Part))
+    refuse_unknown(needs, get_args(Need))
+    refuse_unknown(accept_wrong, get_args(Part))
+    needed_parts = set(needs) - {"own splats"}
     complete = [
         name
         for name, row in rows.items()
         if row["split"] == SPLITS[purpose]
         and (sources is None or row["source"] in sources)
         and (kinds is None or row["kind"] in kinds)
-        and all(row[f"{part}_fit"] for part in needs)
+        and all(row[f"{part}_fit"] for part in needed_parts)
         and ("cameras" not in needs or row["photos"] != "0")
+        and ("own splats" not in needs or name in read_own_splat_names())
     ]
-    must_fit = set(needs) - set(accept_wrong)
+    must_fit = needed_parts - set(accept_wrong)
     right = [
         name
         for name in complete
@@ -271,4 +330,7 @@ def open_training_scene(
         wrong_photos=(facts["camera_check"] or {}).get("wrong_photos", []),
         roles=facts["roles"],
         mask_white=facts["mask_white"],
+        splat_count=int(row["splats"]),
+        splat_scores=facts.get("splat_scores", {}),
+        own_splat_names=read_own_splat_names().get(name, []),
     )

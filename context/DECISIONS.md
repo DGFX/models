@@ -2,6 +2,20 @@
 
 Add an entry when you decide something that the next agent would otherwise have to decide again. Newest date first.
 
+## 2026-12-26: our own splats of the training scenes
+
+- **They are in a list of their own, `data/splats.csv`, and come from `scene.own_splats`.** `scene.splats` stays what it was, so code that reads scenes today gets the same splats as before. What we measure on the splat of a source goes into `splat_scores` of its `scene.json`.
+- **A good splat takes 4,000 steps, at most 300,000 splats and start points from the depth maps of up to 200 photos.** On three places this costs a tenth of 15,000 steps with a million splats and is 1.3 dB behind it on average. Half the steps lose another 1.7 dB. Photos of half the size save nothing and lose up to 2.9 dB. [The table](../docs/training-scenes.md#our-own-splats) has every setting we tried.
+- **Two fits share an A10.** More fits at once do not make the card faster, they only fill the time in which photos are read and judged. L4, A10 and L40S cost the same per step, within a few percent.
+- **A bad splat has one flaw, and the list says which.** Wrong cameras, blur, darkness and moving things keep the settings of the good splat, so nothing else differs. Splats from few photos also get fewer steps and start points, because a short capture gives little of everything.
+- **A good splat needs 17 dB on the photos that did not train it.** We set the limit by eye on the weakest places of `train` and `val`. Three places fell below it and are out with all their splats.
+- **A fit that the routine broke is not kept, and the list says which rule made each splat.** The rule changed while our fits existed (see "fits with a limit of splats"). Of the 300 fits two had more than 10% dead splats, and one ended 5% above its best loss. We made these three again. `fit-scenes` now refuses a fit with one of these signs.
+- **The other 272 splats keep the old rule.** On 7 sound places the new one changed the good splat by -0.2 to +0.3 dB, +0.06 on average. The two objects of uCO3D that we made again even lost 0.6 and 0.8 dB, in one fit each. To make all good splats again would cost about 1.2 USD, for nothing that we can measure.
+- **uCO3D held out every tenth camera, from the first one on.** The source does not say so. We measured it: on 60 objects the splats are worse on these photos than on any other regular choice, and on 60 other objects they are 0.64 dB worse again, in 90% of the objects. So these photos judge its splats, and the others count as trained on.
+- **The splats of SplatPipe get no numbers,** because nobody knows which photos trained them.
+- **Not every place got a splat.** From PPISP only the four `_auto` scenes, because the others mix photos over 4 to 5 stops of light. From BlendedMVS only places with 40 photos or more, because with fewer even the good splat has holes. Another 36 places of its `train` split wait only for money. No splat joins the two paths of a TartanAir world: each path is a scene, with a good splat of its own.
+- **Nobody looks at the splats of locked scenes.** They have the same settings as all others and are judged by their numbers alone.
+
 ## 2026-12-26: fits with a limit of splats
 
 - **Only splats that the photo of a step shows pay for their size and their opacity.** The published rule charges all splats in every step. That works when a photo shows most of them, as around an object. In a building a photo shows about a fifth. The others got only the push towards opacity 0, and they died before their next photo came. Each death also reset the splats that the dead one was moved to, so from about 1,500 steps on the fit fell apart, without an error. A room that started from 250,000 points ended at 16.2 dB. With the new rule it reaches 22.0 dB from a third of these points. An object keeps its 37.6 dB, and a nature scene, where the published rule had held, loses 0.4 dB. The splats that we have already published were made before the change and stay as they are.
