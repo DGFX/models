@@ -23,6 +23,7 @@ from data.download import RemoteFile, RemoteZip
 from data.scene import SceneFacts, SceneWriter
 from shared.cameras import Camera
 from shared.modal_jobs import Job, paid, run_job
+from shared.training_scenes import TURNING_OBJECTS
 
 RELEASE = "https://github.com/YoYo000/BlendedMVS/releases/download/v1.0.0/BlendedMVS"
 # Every photo of this doll shows lines of other views, 47 of 107 on the doll itself.
@@ -33,19 +34,6 @@ DOUBLE_EXPOSURES = {
     "5be3a5fb8cfdd56947f6b67c": (172, 185, 209, 220, 264, 276),
     "5bf03590d4392319481971dc": (24, 61, 118, 121, 124, 133),
 }
-# Found by comparing the backgrounds of photos whose cameras look in other directions.
-# In all of them the depth maps cover the object, but hardly anything behind it.
-TURNING_OBJECTS = (
-    "5a7d3db14989e929563eb153",
-    "5a8aa0fab18050187cbe060e",
-    "5a969eea91dfc339a9a3ad2c",
-    "5ab8b8e029f5351f7f2ccf59",
-    "5ae2e9c5fe405c5076abc6b2",
-    "5b21e18c58e2823a67a10dd8",
-    "5bcf979a6d5f586b95c258cd",
-    "5beb6e66abd34c35e18e66b9",
-    "5c189f2326173c3a09ed7ef3",
-)
 MACHINE = Machine(cores=1, memory_gib=1, max_containers=10)
 
 app = modal.App(image=image, volumes={str(SCENES): volume})
@@ -87,6 +75,9 @@ def notes_of(place: str) -> list[str]:
     if place in DOUBLE_EXPOSURES:
         photos = ", ".join(f"{number:08d}.jpg" for number in DOUBLE_EXPOSURES[place])
         notes.append(f"left out, because they show two views at once: {photos}")
+    # Found by comparing the backgrounds of photos whose cameras look in other
+    # directions. In all of them the depth maps cover the object, but hardly anything
+    # behind it.
     if place in TURNING_OBJECTS:
         notes.append(
             "the object turns and the background does not, so the cameras are right"
