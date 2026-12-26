@@ -36,6 +36,7 @@ with gpu_image.imports():
         Scene,
         corrected,
         draft,
+        flag_all_but,
         look_around,
         targets_of,
         tensors_of,
@@ -234,9 +235,7 @@ def compare_scene(scene: str, is_closer: bool) -> list[Row]:
     folder = SCENES / scene
     source = folder / "3dgs.ply"
     given = tensors_of(read_splat(source))
-    is_flagged = torch.ones(len(given.positions), dtype=torch.bool)
-    is_flagged[torch.from_numpy(np.load(folder / "kept-rows.npy").astype(int))] = False
-    is_flagged = is_flagged.cuda()
+    is_flagged = flag_all_but(np.load(folder / "kept-rows.npy"), len(given.positions))
     bench = Bench(scene, open_exam(folder, given, VIEWS))
     pictures = bench.exam.renders[BROWSER]
     bench.save_pictures(INPUT, pictures)
@@ -244,6 +243,7 @@ def compare_scene(scene: str, is_closer: bool) -> list[Row]:
 
     ready = Clock()
     around = look_around(given, is_flagged, ready)
+    around = replace(around, wanted=tensors_of(read_splat(folder / "wanted.ply")))
     looking = Clock(dict(ready.seconds))
     targets = targets_of(around, STEPS, looking)
     seen = draw(around.wanted, evenly(around.cameras, 32), DRAWING)

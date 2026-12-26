@@ -14,7 +14,7 @@ with tools_image.imports():
     import numpy as np
 
     from models.compressor.tool import rows_without_floaters
-    from shared.splats import Splat, read_ply, write_ply
+    from shared.splats import read_ply
 
 SOURCE = (
     "https://huggingface.co/datasets/ai4ce/wanderland/resolve/"
@@ -76,7 +76,6 @@ def fetch_scene(scene: str) -> dict[str, Any]:
     kept = rows_without_floaters(splat)
     seconds = time.monotonic() - started
     np.save(folder / "kept-rows.npy", kept)
-    write_ply(folder / "without-floaters.ply", Splat(splat.table[kept], splat.notes))
     return {
         "scene": scene,
         "splats": len(splat),

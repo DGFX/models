@@ -55,6 +55,7 @@ class Clock:
 @dataclass(frozen=True)
 class Scene:
     wanted: SplatTensors
+    is_wanted: Tensor
     cameras: list[Camera]
 
 
@@ -76,9 +77,9 @@ def tensors_of(splat: Splat) -> SplatTensors:
     return replace(splats, opacities=splats.opacities.clamp(max=1), harmonics=harmonics)
 
 
-def flag_floaters(splat: Splat) -> Tensor:
-    is_flagged = np.ones(len(splat), dtype=bool)
-    is_flagged[rows_without_floaters(splat)] = False
+def flag_all_but(kept: np.ndarray, count: int) -> Tensor:
+    is_flagged = np.ones(count, dtype=bool)
+    is_flagged[kept] = False
     return torch.from_numpy(is_flagged).cuda()
 
 
@@ -95,8 +96,9 @@ def look_around(
         cameras = cameras or pick_cameras(trusted, room, CAMERAS + CHECKS, random)
     with clock.step("check floaters"):
         is_needed = needed_floaters(given, is_flagged, evenly(cameras, GLANCES))
-        wanted = given.pick(~is_flagged | is_needed)
-    return Scene(wanted, cameras)
+        is_wanted = ~is_flagged | is_needed
+        wanted = given.pick(is_wanted)
+    return Scene(wanted, is_wanted, cameras)
 
 
 def thin(
@@ -166,7 +168,7 @@ def compress(source: Path, folder: Path, settings: Settings) -> Report:
         is_flagged = torch.zeros(len(table), dtype=torch.bool, device="cuda")
     if settings.is_dropping_floaters:
         with clock.step("find floaters"):
-            is_flagged = flag_floaters(table)
+            is_flagged = flag_all_but(rows_without_floaters(table), len(table))
     scene = look_around(given, is_flagged, clock)
     cameras = list(scene.cameras)
     checks = cameras[:: CAMERAS // CHECKS + 1]

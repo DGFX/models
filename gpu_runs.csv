@@ -529,3 +529,8 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,compressor,L4,0.1283,0.1577,dgfx-models-compressor-compare-1224-095317: our files against the public tool on 1SgX
 2026-12-24,compressor,L4,0.2202,0.2144,"dgfx-models-compressor-compare-1224-101533: our files against the public tool on 1160, 1sGq, 10T6"
 2026-12-26,compressor,L4,0.0259,0.0226,dgfx-models-compressor-spare-unseen-1226-190819: merges 1sGq so that places no camera of ours saw count more
+2026-12-26,compressor,L4,0.0374,0.0111,"dgfx-models-compressor-wanted-1226-200150: writes the splats that both sides start from, 4 scenes"
+2026-12-26,compressor,CPU,0.0209,0.0167,dgfx-models-compressor-tool-thins-1226-200410: the public tool thins 4 scenes from the same start as ours to 500000
+2026-12-26,compressor,CPU,0.0011,0.0002,"dgfx-models-compressor-same-files-1226-200706: compares the start files and the thinned files with the earlier ones, byte for byte"
+2026-12-26,compressor,L4,0.0615,0.0593,"dgfx-models-compressor-fair-start-1226-200712: judges the public tool again from the same start as ours, 4 scenes, 1 sizes"
+2026-12-26,compressor,L4,0.0205,0.0167,"dgfx-models-compressor-fair-start-1226-201117: judges the public tool again from the same start as ours, 1 scenes, 1 sizes"
