@@ -494,6 +494,19 @@ evaluation = Evaluation(
 - A mean goes first over the views of a scene and then over the scenes. It counts only views where every method delivered, so that a method cannot gain by failing on hard views.
 - A broken, missing or wrongly sized picture of a method is a failure of that method, and the run goes on. A problem with the truth, the input, the mask or `evaluation.json` ends the run in one sentence.
 
+### Measure inside your own job
+
+A test with hundreds of fits need not write its pictures to a volume first. `with_picture_metrics` adds the same networks to your image:
+
+```python
+from shared.evaluate import with_picture_metrics
+from shared.gpu_image import gpu_image
+
+image = with_picture_metrics(gpu_image).add_local_python_source("shared")
+```
+
+`PictureMetrics("cuda").compare(picture, truth)` from `shared/picture_metrics.py` then returns PSNR, SSIM and both LPIPS of one picture, as the command does. It takes NumPy arrays with 8 bits per colour. The table of a model card still comes from the command, or is compared with it.
+
 ## Checks
 
 Each command compares our code with something from outside and prints one line per statement.

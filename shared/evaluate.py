@@ -32,17 +32,11 @@ WEIGHT_FILES = {
     for folder in ("lpips/weights/v0.1", "torchmetrics/functional/image/lpips_models")
     for network, checksum in LPIPS_WEIGHTS.items()
 }
-packages = (
-    modal.Image.debian_slim(python_version="3.13")
-    .uv_pip_install(
-        "torch==2.16.0",
-        "torchvision==0.29.2",
-        "torchmetrics==1.9.0",
-        "lpips==0.1.4",
-        "pillow==13.0.0",
-        "numpy==2.5.5",
-    )
-    .run_commands(
+
+
+def with_picture_metrics(image: modal.Image) -> modal.Image:
+    """Adds what `PictureMetrics` needs to an image that has PyTorch."""
+    return image.uv_pip_install("torchmetrics==1.9.0", "lpips==0.1.4").run_commands(
         *(
             f"echo '{checksum}  {path}' | sha256sum --check"
             for path, checksum in WEIGHT_FILES.items()
@@ -51,6 +45,15 @@ packages = (
         "[torch.save(torch.load(path, 'cpu', weights_only=False), path) "
         f'for path in {list(WEIGHT_FILES)}]"',
         "python -c \"import lpips; [lpips.LPIPS(net=n) for n in ('alex', 'vgg')]\"",
+    )
+
+
+packages = with_picture_metrics(
+    modal.Image.debian_slim(python_version="3.13").uv_pip_install(
+        "torch==2.16.0",
+        "torchvision==0.29.2",
+        "pillow==13.0.0",
+        "numpy==2.5.5",
     )
 )
 image = packages.add_local_python_source("shared")
