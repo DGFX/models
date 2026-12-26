@@ -17,6 +17,16 @@ Add an entry when you decide something that the next agent would otherwise have 
 - **Scenes that set a limit do not prove it.** The limits come from 10 objects of uCO3D and 7 places of Wanderland. In the comparison only the tricycle is one of them. The other scenes were drawn by lot from `val`.
 - **Licences of what we added, all only installed on Modal:** GeoCalib Apache-2.0 with weights under CC BY 4.0, Kornia Apache-2.0, SciPy BSD-3-Clause, OpenCV Apache-2.0, Pillow MIT-CMU, pycolmap BSD-3-Clause, Nerfstudio Apache-2.0.
 
+## 2026-12-26: opening the training scenes
+
+- **All models open training scenes with `shared/training_scenes.py`.** It takes only names from the list and knows our files, so a change of the files changes one place. It needs only NumPy and Pillow, because the image for the GPU has no OpenCV.
+- **A purpose opens one split and no other.** `train` opens nothing from `val`, and the locked scenes need the word `final table`. A mistake then stops the run instead of making a result look too good.
+- **A part with the verdict `no` stays away when a scene is chosen and also when it is opened.** Otherwise a model that needs the photos of a scene could take its wrong 3D points without noticing.
+- **A share is chosen by the hash of the seed and the name, not by a random generator.** A larger share contains the smaller one, and a new scene in the list changes a share by one scene at most.
+- **A photo without a mask counts as usable everywhere.** In six SplatPipe scenes only some of the photos have a mask, and the notes of these scenes say so.
+- **The nine BlendedMVS places with a turning object are named in the code.** Their scene files say it only in a sentence, and no program should search for words in a sentence. The check compares the two.
+- **`run_job` still fails when one input fails, but the error now carries the good answers.** They are paid. Returning them without an error would hide the failure.
+
 ## 2026-12-24: fitting
 
 - **gsplat makes every splat that trains a model or ships. InstantGS only makes splats of the 15 locked test scenes.** InstantGS costs less than a tenth of a gsplat fit made the published way and came out 0.9 dB better on both scenes we compared. Its licence is Apache-2.0, but parts of it match the code of the Inria group, which forbids commercial use: 58 of the 1,225 lines of its Python shell, 40 of the 10,550 lines of its core, and the layout of the buffers in its rasterizer. Our models are meant for a product that is sold. A splat of a test scene only measures, and the Inria licence allows evaluation. So `fit_with_instantgs` refuses every other scene. We start its shell as it is and copied nothing from it.

@@ -26,7 +26,7 @@ The last three are for Sorcery. Most models share two networks, the splat reader
 
 | Path | What it holds |
 |---|---|
-| `shared/` | The Python package that all models share. It reads and writes splats and cameras, opens the test scenes, runs jobs on Modal within a cost limit, draws splats, fits them to photos, finds out [where to stand with a camera](docs/camera-picker.md) to record a splat, and measures the pictures of a model. `app_jobs.py` is for a run that the web app starts: its steps, its progress and its locked commands. [shared/README.md](shared/README.md) shows how to use it |
+| `shared/` | The Python package that all models share. It reads and writes splats and cameras, opens the test scenes and the training scenes, runs jobs on Modal within a cost limit, draws splats, fits them to photos, finds out [where to stand with a camera](docs/camera-picker.md) to record a splat, and measures the pictures of a model. `app_jobs.py` is for a run that the web app starts: its steps, its progress and its locked commands. [shared/README.md](shared/README.md) shows how to use it |
 | `server/` | The server of the web app: sign-in, files, limits, jobs and cost. It runs on Modal |
 | `docs/` | [The job interface](docs/job-interface.md), [how to add a model page](docs/add-a-model-page.md), [how to call the camera picker](docs/camera-picker.md) and pictures of the web app |
 | `models/<model>/page.json` | The page of a model in the web app |
@@ -38,7 +38,7 @@ The last three are for Sorcery. Most models share two networks, the splat reader
 | `data/test-scenes.json` | The 15 test scenes that all models are measured on: source, licence, photos and checksums. The scenes are on a Modal volume and are never used for training |
 | `data/scenes.csv` | Every training scene with its source, licence, kind, place and split. Training code accepts only scenes from this list |
 | `data/*.py` | The commands that copy the training scenes to a Modal volume, check them and keep the list up to date |
-| `docs/training-scenes.md` | What the training scenes look like, how many there are and how to add a source |
+| `docs/training-scenes.md` | What the training scenes look like, how many there are, how to use them and how to add a source |
 | `gpu_runs.csv` | The run log: the expected and the actual cost of every run on Modal |
 | `context/DECISIONS.md` | What was decided and why |
 | `scripts/` | The command that sets up the tools of our own agents |
