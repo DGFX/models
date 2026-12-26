@@ -9,6 +9,7 @@ from decimal import Decimal
 from functools import wraps
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 import modal
 from modal.workspace import Workspace
@@ -137,7 +138,7 @@ def run_job(job: Job, function: modal.Function, inputs: Iterable[tuple]) -> list
             "not in @app.function."
         )
     now = datetime.now(UTC)
-    run = f"{PROJECT}-{job.name}-{now:%m%d-%H%M%S}"
+    run = f"{PROJECT}-{job.name}-{now:%m%d-%H%M%S}-{uuid4().hex[:8]}"
     container_usd = job.hourly_usd(Workspace.from_context().billing.rates())
     hourly_usd = container_usd * job.containers
     expected_usd = hourly_usd * Decimal(job.expected_minutes) / 60

@@ -401,7 +401,7 @@ What `run_job` does:
 
 1. It reads today's prices from Modal and prints what the run is expected to cost and what it costs at worst.
 2. It refuses the run if the worst case is above 10 USD, or if it could bring the month above 50 USD. The month is what Modal has billed for our apps plus the worst case of every run that has started and is not billed yet. These runs are kept in one place on Modal, so runs of other sessions and branches count too.
-3. It adds a row to `gpu_runs.csv` and fills in the actual cost at the end.
+3. It adds a row to `gpu_runs.csv` and fills in the actual cost at the end. The name of a run ends with eight random characters, so two runs that start in the same second get a reservation, a row and a bill each.
 4. It ends every container when `max_minutes` are over, retries included. Containers stop 10 seconds after their last input.
 5. When inputs fail, it still finishes the others and closes the run with its cost. Then it raises `FailedInputsError`. `error.answers` holds the good answers by their place in the input, and `error.exceptions` says what went wrong.
 
@@ -525,4 +525,4 @@ Each command compares our code with something from outside and prints one line p
 | `uv run check-test-scenes` | the committed checksums of all test scenes, the held-out photos that the sources name, a scene damaged on purpose, training code that asks for a test scene | Modal, less than 0.02 USD |
 | `uv run check-evaluation` | torchmetrics as gsplat uses it, scikit-image, the example that the authors of DreamSim publish, answers known by hand, and the whole command on real photos | Modal, less than 0.05 USD |
 | `uv run check-training-scenes` | the list of the training scenes, their scene files, OpenCV, points carried from photo to photo | Modal, less than 0.05 USD |
-| `uv run check-jobs` | a run that dies, a run that never ends, a run in which one input fails, runs above the limits | Modal, less than 0.01 USD |
+| `uv run check-jobs` | two runs that start in the same second, a run that dies, a run that never ends, a run in which one input fails, runs above the limits | Modal, less than 0.01 USD |

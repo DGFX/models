@@ -695,3 +695,12 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-26,training scenes,T4,0.0349,0.0404,dgfx-models-draw-again-1226-222242: draws some splats of the shared reader and compares the PSNR
 2026-12-26,training scenes,T4,0.0103,0.0032,dgfx-models-draw-splats-1226-222412: draws 1 pictures of the scenes of tartanair
 2026-12-26,training scenes,CPU,0.0127,0.0039,dgfx-models-open-scenes-1226-222826: opens every scene of train and val with the shared reader
+2026-12-26,shared base,CPU,0.0026,0.0001,dgfx-models-check-same-second-1226-224606-817ab4d8: one of two runs that start together
+2026-12-26,shared base,CPU,0.0026,0.0005,dgfx-models-check-a-name-that-is-longer-than-sixty-four-1226-224656-43559ff4: a name of 76 characters
+2026-12-26,shared base,CPU,0.0053,0.0002,"dgfx-models-check-same-second-1226-224458: two runs with one name, before every run got its own"
+2026-12-26,shared base,CPU,0.0026,0.0001,dgfx-models-check-same-second-1226-224744-b18c1572: one of two runs that start together
+2026-12-26,shared base,CPU,0.0026,0.0001,dgfx-models-check-same-second-1226-224744-8a16286c: one of two runs that start together
+2026-12-26,shared base,CPU,0.0026,0.0000,dgfx-models-check-resume-1226-224801-5043d274: a container that dies once
+2026-12-26,shared base,CPU,0.0053,0.0008,dgfx-models-check-containers-1226-224816-9ff7037d: six inputs on two containers
+2026-12-26,shared base,CPU,0.0026,0.0004,"dgfx-models-check-failure-1226-224836-98281cbc: three inputs, and the second one fails"
+2026-12-26,shared base,CPU,0.0013,0.0020,dgfx-models-check-time-1226-224846-cde55dd6: a run that never ends
