@@ -115,7 +115,7 @@ All commands start with `uv run python -m models.compressor`, print their foreca
 
 - **A wall that our cameras hardly see gets holes.** It happened in two of 32 views. This is the reason for the one lost scene.
 - **The ground near the camera gets blurry.** Joints and single leaves vanish. That is so in every file of this size.
-- **Not run yet:** more than 2.5M splats, other formats than `.ply` as input, objects, rooms. All four scenes are outdoors.
+- **Not run yet:** keeping all splats, `--keep-floaters`, more than 2.5M splats, other formats than `.ply` as input, objects, rooms. All four scenes are outdoors.
 - **No file was opened in a web viewer yet.** splat-transform reads every file back, and our pictures follow the rule of the web viewer. Spark 2.4.0 draws SOG v3 wrongly, so give it `v2.sog` ([section 2.2 of the note](../../research/compressor.md#22-what-changed-in-spz-v4-and-sog-v3)).
 - **The normal 1,000 steps** ran on one scene of the table, where they add 0.4 dB to 500.
 
