@@ -91,8 +91,13 @@ class SmallViews:
         solid = torch.stack([view.alpha > SOLID_FROM for view in views])
         return SmallViews(eyes, turns, focal, centre, depth, solid, points)
 
-    def showing(self, eye: torch.Tensor, points: torch.Tensor) -> torch.Tensor:
-        """How many of these pictures show each point from a similar side as the eye."""
+    def showing(
+        self, eye: torch.Tensor, points: torch.Tensor, side: float = SAME_SIDE
+    ) -> torch.Tensor:
+        """How many of these pictures show each point from a similar side as the eye.
+
+        `side` is the cosine of the largest angle between the two directions.
+        """
         height, width = self.depth.shape[1:]
         mine, others = points - self.eyes[:, None], points - eye
         depth = (mine @ self.turns.mT)[..., 2]
@@ -107,7 +112,7 @@ class SmallViews:
         sides = torch.nn.functional.cosine_similarity(mine, others[None], dim=-1)
         near = mine.norm(dim=-1) < MUCH_FARTHER * others.norm(dim=-1)
         another = (self.eyes != eye).any(1, keepdim=True)
-        shown = self.solid[photo, row, column] & same & (sides > SAME_SIDE) & near
+        shown = self.solid[photo, row, column] & same & (sides > side) & near
         return (inside & shown & another).sum(0)
 
 

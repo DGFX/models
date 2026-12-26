@@ -87,6 +87,8 @@ A detailed or shiny area gets no more cameras than a plain wall. [Section 5.2 of
 
 ## What it cannot do
 
+- It cannot say how many pictures a training needs. 100 were enough around an object and far too few for a building with corridors: half of what you see there was in at most 3 pictures from a similar side.
+- It does not know where the photographer walked. Around a tricycle, a splat learned from its pictures was 5.4 dB worse on that path than one learned from the real cameras, and 2.4 to 3.5 dB better at other clean places.
 - It cannot tell a smooth surface that nobody photographed from a photographed one. On a street, 27 of 100 pictures showed mostly such places, for example a flat dark roof.
 - It cannot tell a lone object from an object in poor surroundings. Pass all its splats as `region`.
 - It can be wrong about up. Look at `up_certainty`, or turn the splat before you call it.

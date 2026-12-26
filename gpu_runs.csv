@@ -548,3 +548,9 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-26,splat to dataset,T4,0.0116,0.0023,dgfx-models-prove-depth-1226-191716: measures our depth on splats whose depth is known exactly
 2026-12-26,splat to dataset,L4,0.1452,0.2289,"dgfx-models-first-look-fit-1226-192321: the first look at three sets of cameras, part fit: room"
 2026-12-26,splat to dataset,T4,0.0609,0.0392,"dgfx-models-measure-picker-1226-192331: seconds and memory of the picker and the folder: room, tricycle"
+2026-12-26,splat to dataset,T4,0.0244,0.0046,"dgfx-models-first-look-draw-1226-193728: the first look at three sets of cameras, part draw: tricycle, room"
+2026-12-26,splat to dataset,T4,0.0559,0.0282,dgfx-models-evaluate-1226-193839: measures 114 pictures
+2026-12-26,splat to dataset,T4,0.0244,0.0098,"dgfx-models-prove-folder-record-1226-193857: proves the data set folder of one scene, part record"
+2026-12-26,splat to dataset,CPU,0.0127,0.0056,"dgfx-models-prove-folder-colmap-1226-194034: proves the data set folder of one scene, part colmap"
+2026-12-26,splat to dataset,T4,0.0244,0.0132,"dgfx-models-splat-dev-1226-194414: finds out why one set of cameras does better in the first look: tricycle, room"
+2026-12-26,splat to dataset,T4,0.0244,0.0125,"dgfx-models-first-look-explain-1226-195235: the first look at three sets of cameras, part explain: tricycle, room"

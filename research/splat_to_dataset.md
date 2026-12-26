@@ -1,11 +1,9 @@
 # Splat to dataset
 
 One finished 3DGS file in. Cameras, images, depth, normals and masks out, in COLMAP and Nerfstudio layout.
-Status: design of 2026-12-24. The camera picker and the data set folder of sections 5.1 and 5.2 are built and measured, without the network of section 5.3. How to call the picker: [docs/camera-picker.md](../docs/camera-picker.md). The folder and the proofs: [models/splat_to_dataset](../models/splat_to_dataset/README.md).
+Status: design of 2026-12-24. The camera picker and the data set folder of sections 5.1 and 5.2 are built and measured, without the network of section 5.3. The results are in section 5.8. How to call the picker: [docs/camera-picker.md](../docs/camera-picker.md). The folder and the proofs: [models/splat_to_dataset](../models/splat_to_dataset/README.md).
 
-How to read the claims: numbers with a link were read in that source on 2026-12-24. "(measured)" marks what we ran ourselves on 2026-12-24. "(inferred)" marks our own conclusion or estimate. Do not compare numbers from two different papers.
-
-The note `splat-encoder.md`, which this one mentions, comes into this folder with its model.
+How to read the claims: numbers with a link were read in that source on 2026-12-24. "(measured)" marks what we ran ourselves on 2026-12-24 and 2026-12-26. "(inferred)" marks our own conclusion or estimate. Do not compare numbers from two different papers.
 
 ## 1. Decision
 
@@ -119,7 +117,7 @@ Result: nobody publishes the full chain "finished splat, chosen cameras, renders
 - `report.json` with the up direction and how sure it is, the scale as unknown, the covered shares, the share of pixels with a safe depth, the warnings, and the command for Nerfstudio.
 - `trust/`, two soft maps for support and error, comes with the network of section 5.3.
 
-**Trap:** by default Nerfstudio turns, moves and rescales the scene. `orientation_override: "none"` in `transforms.json` switches off only the turning. No key in the file switches off the rest, so `report.json` holds the whole command. With plain defaults the cameras still keep their places to each other, and `dataparser_transforms.json` holds the way back (measured on 100 cameras: no place is more than 2e-7 off after the way back). Nerfstudio masks are only black or white, so the soft maps will be extra files. A mask or depth must exist for all frames or for none.
+**Trap:** by default Nerfstudio turns, moves and rescales the scene. `orientation_override: "none"` in `transforms.json` switches off only the turning. No key in the file switches off the rest, so `report.json` holds the whole command. With plain defaults the cameras still keep their places to each other, and `dataparser_transforms.json` holds the way back (measured on 100 cameras: after the way back they are less than 3e-7 off). Nerfstudio masks are only black or white, so the soft maps will be extra files. A mask or depth must exist for all frames or for none.
 
 ### 5.2 Steps at run time
 
@@ -139,7 +137,7 @@ Built in `shared/camera_picker/`, step 9 in `models/splat_to_dataset/`. No step 
 
 - **Random places.** Free places from the whole box are nearly all useless: most of the empty space of a splat lies behind walls, under the floor or in the sky. So they start within reach of a surface, and most places come from the rounds of step 6.
 - **Render check.** The plan was four fixed limits for single pictures: empty, near, thin, needles. Fixed limits fail, because every splat has its own sharpness: real photos of a dark table look worse than bad pictures of a street. The best of 37 signs for a place is the share of what lies below the horizon that is broken or missing. It tells real camera places from random ones with an AUROC of 0.977 in the worst of 12 scenes. The best of about 60 rules for a picture is its sharpness against the sharpest pictures of the same splat. It raises the part of the chosen pictures that real photos show too from 34% to 67% over 15 scenes. The real photos themselves reach 73%. A fitted rule with several signs was no better on scenes it had not seen.
-- **Up.** GeoCalib alone was 90 to 177 degrees off on four of four objects and could say nothing on most pictures of objects. The largest flat surface alone took the ceiling for the floor in one of seven places. Together they work.
+- **Up.** GeoCalib alone was 90 to 177 degrees off on four of four objects and could say nothing on most pictures of objects. The largest flat surface alone took the ceiling for the floor in one of seven places. Both together were 0.3 to 4.4 degrees off in the four scenes of section 5.8. In that one place they are 0.8 degrees off, but only 51% of the evidence speaks for it, so this was close. On three of the five objects that we tried first they were 22 to 24 degrees off. The up direction that comes with these objects is itself rough, so we do not know how much of that is our fault.
 - **Refining by gradient.** Camera Splatting moves cameras by a gradient, which needs a smooth target. Ours counts pairs with things that hide each other, so whole cameras are exchanged instead.
 - **Lone objects.** The program cannot tell a single object without surroundings from an object in poor surroundings: both can miss much below the horizon (25% to 71% on six lone ones, 1% to 61% on ten others). For a lone object, pass all its splats as the region.
 
@@ -154,7 +152,7 @@ Built in `shared/camera_picker/`, step 9 in `models/splat_to_dataset/`. No step 
 - **Output per splat (66 numbers):** support (1), direction distribution over 64 equal parts of the sphere (64), log distance to the nearest camera that saw it (1). The distance output is our own addition. It lets the score punish cameras that stand much closer than the photographer did, where the splat looks blurred.
 - **Optional second stage:** an error channel in spherical harmonics, trained on real photo errors as in the ECCV 2026 paper. Only if the first stage works.
 - **Use:** the values are rendered like colours. One pass gives a support map for any camera.
-- **Shared network:** the sister note `splat-encoder.md` plans one network for several splat tasks (LitePT layout, 7.0M weights). Its "Seen" head has the same 66 outputs and the same labels. If it is trained first, we use that head and save the training run here. The tests in section 6 stay the same.
+- **Shared network:** [the note of the splat reader](splat_reader.md) plans one network for several splat tasks (LitePT layout, 7.0M weights). Its "Seen" head has the same 66 outputs and the same labels. If it is trained first, we use that head and save the training run here. The tests in section 6 stay the same.
 
 **Losses:** L1 on support (log scale), optimal transport on the direction sphere (as in Splat2View) plus a small L1 per bin, L1 on log distance where the splat was seen. Weights 1, 1, 0.1 and 0.3. Mean per scene first, then over the batch, so that big scenes do not win.
 
@@ -218,6 +216,125 @@ One file per scene, thinned to at most 300,000 splats: position, log scales, rot
 | **Sum** | | **6.1** | **about 6** |
 
 These are our estimates. Base: gsplat needs 5 min 35 s for 7,000 steps on a TITAN RTX. If the shared collection pays for the rooms, our own fits shrink to the 10 second paths (1.0 USD) and the 12 part circles (0.6 USD), and the sum falls to about 5 USD. Hard stop at 10 USD. The evaluation is a separate run of 3 to 5 USD.
+
+### 5.8 First results
+
+All of this was measured on 2026-12-24 and 2026-12-26 with the picker without the network. [The model card](../models/splat_to_dataset/README.md) has the short version, the price and the commands that repeat it.
+
+**Four scenes, 100 cameras for every way.** The tricycle is one of the scenes on which we set the limits. The other three were drawn by lot from the `val` part of [the list](../data/scenes.csv) and set none. The street has floaters.
+
+| Scene | Splats | Usable places | Up, degrees off | How sure it is | Mean up of the real cameras, degrees off |
+|---|---|---|---|---|---|
+| Tricycle, `uco3d/74-1379-27044` | 250,000 | 1,090 | 4.4 | 46% | 4.0 |
+| Flamingo, `uco3d/1-73667-47637` | 250,000 | 797 | 2.7 | 91% | 2.2 |
+| Room, `wanderland/1lQJRxrfJTHDpuCwvBFzrvhI6zw-2BNw2` | 2,049,847 | 566 | 0.3 | 31% | 1.1 |
+| Street with floaters, `wanderland/1XW46xzfgH7yT7f00X1t6Yqs74LMnEOa9` | 2,039,513 | 804 | 0.4 | 90% | 2.2 |
+
+What the columns of the next table mean:
+
+- **Pairs:** the part of all pairs of surface and viewing direction that are seen, out of all that a clean place or a real camera can see. **Pairs of the real cameras** counts only those that the real cameras see. **Surface** asks only whether a surface is seen at all.
+- **Inside something:** the camera stands in a solid cell, or more than a quarter of its picture lies right in front of it. **Looking at nothing:** less than a tenth of the picture is solid.
+- **Broken:** the part of a picture that is half transparent or has colours that cannot be.
+- **Known from real photos:** the part of a picture that at least two real photos show too, from a similar side and not from much further away. **Pictures of what no photo shows** have less than 20% of that.
+
+| Scene | Cameras | Pairs | Pairs of the real cameras | Surface | Inside something | Looking at nothing | Broken, mean and worst | Known from real photos | Pictures of what no photo shows |
+|---|---|---|---|---|---|---|---|---|---|
+| tricycle | Our picker | 45.3% | 73.6% | 77.7% | 0 | 0 | 3.2%, 10.1% | 75.0% | 10 |
+| tricycle | Random free places | 2.5% | 3.0% | 27.0% | 0 | 11 | 22.3%, 100.0% | 8.5% | 87 |
+| tricycle | Random, after the render check | 23.2% | 45.7% | 67.3% | 0 | 0 | 1.9%, 8.8% | 78.4% | 3 |
+| tricycle | Farthest view | 28.5% | 53.1% | 69.8% | 0 | 0 | 2.6%, 10.0% | 73.5% | 6 |
+| tricycle | COVER, from an empty grid | 27.5% | 46.3% | 73.8% | 0 | 0 | 3.6%, 10.0% | 70.1% | 7 |
+| tricycle | Orbit | 0.3% | 0.6% | 13.2% | 0 | 0 | 17.8%, 42.0% | 14.7% | 72 |
+| tricycle | The real cameras | 15.1% | 100.0% | 51.6% | 0 | 0 | 2.6%, 6.2% | 99.1% | 0 |
+| flamingo | Our picker | 61.0% | 70.6% | 86.4% | 0 | 0 | 5.2%, 10.4% | 48.4% | 9 |
+| flamingo | Random free places | 0.2% | 0.5% | 11.1% | 0 | 8 | 41.6%, 100.0% | 1.5% | 99 |
+| flamingo | Random, after the render check | 34.2% | 63.2% | 53.7% | 0 | 0 | 3.0%, 9.8% | 61.5% | 3 |
+| flamingo | Farthest view | 39.8% | 66.6% | 62.9% | 0 | 0 | 3.3%, 9.9% | 59.8% | 6 |
+| flamingo | COVER, from an empty grid | 36.7% | 54.3% | 66.2% | 0 | 0 | 4.9%, 10.3% | 52.8% | 6 |
+| flamingo | Orbit | 0.2% | 0.0% | 8.5% | 0 | 0 | 36.1%, 64.8% | 1.2% | 100 |
+| flamingo | The real cameras | 15.3% | 100.0% | 20.1% | 0 | 0 | 2.3%, 9.0% | 96.0% | 0 |
+| room | Our picker | 24.8% | 30.9% | 75.4% | 0 | 0 | 0.6%, 4.1% | 62.0% | 2 |
+| room | Random free places | 0.3% | 0.1% | 12.3% | 3 | 0 | 47.8%, 90.1% | 0.9% | 99 |
+| room | Random, after the render check | 14.3% | 20.1% | 56.0% | 0 | 0 | 0.5%, 3.3% | 59.3% | 7 |
+| room | Farthest view | 15.9% | 20.7% | 62.2% | 0 | 0 | 0.4%, 2.5% | 58.4% | 8 |
+| room | COVER, from an empty grid | 16.2% | 18.1% | 63.8% | 0 | 0 | 0.4%, 3.3% | 52.6% | 11 |
+| room | Orbit | 0.0% | 0.0% | 0.0% | 0 | 0 | 48.8%, 79.4% | 0.0% | 100 |
+| room | The real cameras | 9.5% | 100.0% | 54.7% | 4 | 0 | 0.4%, 8.8% | 58.8% | 12 |
+| street with floaters | Our picker | 45.3% | 38.6% | 71.1% | 0 | 0 | 3.7%, 10.0% | 44.0% | 27 |
+| street with floaters | Random free places | 1.8% | 2.7% | 27.0% | 0 | 0 | 26.9%, 85.8% | 9.1% | 85 |
+| street with floaters | Random, after the render check | 22.8% | 40.5% | 49.5% | 0 | 0 | 2.4%, 9.1% | 69.3% | 4 |
+| street with floaters | Farthest view | 28.2% | 41.0% | 56.5% | 0 | 0 | 2.5%, 9.4% | 60.9% | 9 |
+| street with floaters | COVER, from an empty grid | 27.3% | 26.5% | 56.3% | 0 | 0 | 3.8%, 10.0% | 50.4% | 11 |
+| street with floaters | Orbit | 0.0% | 0.0% | 0.0% | 0 | 0 | 24.6%, 69.6% | 0.3% | 100 |
+| street with floaters | The real cameras | 13.4% | 100.0% | 52.0% | 3 | 0 | 0.4%, 2.4% | 71.4% | 16 |
+
+How to read it:
+
+- **Our picker is built to win the first column,** so that column alone proves little. What counts more are the pairs of the real cameras, which it does not know, and the test below, which trains new splats.
+- Random after the render check, farthest view and COVER all choose from the same 300 pictures that passed our render check. Without that check their cameras would be as useless as the random ones. COVER counts only the splats that are in the picture.
+- **The orbit and random free places do not work at all** on a scan of a real place: nearly every picture shows what nobody photographed.
+- **The street is our weak spot.** 27 of our 100 pictures show mostly what no real photo shows, and farthest view and random after the check see a little more of what the real cameras see. The program looks for new surface, and the render check cannot tell a smooth flat roof that was never photographed from a photographed one. That is the job of the network in section 5.3.
+- Seven of the 400 real cameras count as inside something too. A quarter of the picture right in front of the lens is enough for that.
+
+**A first look at the main question: how much is lost when the cameras come from the file alone?** Three sets of 100 cameras took pictures of the same given splat: our picker, the real cameras, and random free places. All have the lens of the real photos. Nerfstudio's normal splat method learned a new splat from each set in 7,000 steps. We compared the new splats with the given one at every 8th real camera, which no set contains. PSNR, SSIM and LPIPS (AlexNet), measured with `uv run evaluate`:
+
+| Learned from the pictures of | Tricycle, 18 kept-out cameras | Room, 20 kept-out cameras |
+|---|---|---|
+| Our picker | 32.5 dB, 0.958, 0.042 | **20.4 dB, 0.809, 0.480** |
+| The real cameras | **37.9 dB, 0.983, 0.015** | 16.9 dB, 0.764, 0.576 |
+| Random free places | 11.8 dB, 0.459, 0.664 | 14.1 dB, 0.684, 0.680 |
+
+Around the tricycle ours is 5.4 dB behind the real cameras, in all 18 pictures. In the room it is 3.6 dB ahead, in 18 of 20 pictures. The worst pictures are in [sheet 1](splat_to_dataset/first_look_1.jpg) and [sheet 2](splat_to_dataset/first_look_2.jpg), where "Baseline" means the real cameras.
+
+**Why ours is behind around the tricycle: each set wins where its own cameras stand.** The photographer walked around the tricycle in a ring: 8 of 10 real cameras are 2.7 to 3.0 units away from the middle. The kept-out cameras stand on this ring too. Ours are spread over 1.9 to 3.8 units. `first_look explain` shows it without a new training, in dB:
+
+| Tricycle, learned from | Kept-out real cameras | 100 clean random places | 100 places of farthest view | Our 100 cameras | The 100 real cameras |
+|---|---|---|---|---|---|
+| Our picker | 32.5 | **29.6** | **28.9** | **34.5** | 32.3 |
+| The real cameras | **38.0** | 27.2 | 25.4 | 23.8 | **38.7** |
+
+| Pictures that show the same spot from within 15 degrees | Median | None | 1 to 2 | 3 to 5 | 6 to 10 | 11 to 20 |
+|---|---|---|---|---|---|---|
+| Our picker | 3 | 25.3 dB (5% of the pixels) | 32.1 (40%) | 33.9 (49%) | 34.9 (7%) | none |
+| The real cameras | 12 | 22.1 dB (1%) | 32.1 (2%) | 35.4 (4%) | 37.3 (24%) | 38.8 (67%) |
+
+- **On the ring the real cameras took four times as many pictures from nearly the same side.** Where both sets have only one or two, both reach 32.1 dB. With 3 to 10 of them the real cameras are 1.5 to 2.4 dB ahead. The plain number of pictures explains less: with equally many from within 60 degrees the real cameras are 2.9 to 6.6 dB ahead. So a picture helps most when it was taken from nearly the same side.
+- **Away from the ring ours is better,** by 2.4 dB at the clean random places and by 3.5 dB at those of farthest view. These places lie nearer to our cameras than to the real ones, so this is the same effect from the other side.
+- **Ours has more to learn in the same 7,000 steps.** Even its own pictures come back with only 34.5 dB, those of the real cameras with 38.7. We did not separate how much of the gap comes from this and how much from the ring.
+
+**No fixed rule closes this gap, because the file does not say where the photographer walked.** Two cures are open, and none is tested yet: more pictures, or cameras near the path that the splat reader is meant to find.
+
+**Why the room is poor with every set: 100 pictures are far too few for corridors with many corners.** Half of the pixels in the kept-out pictures show a spot that at most 3 of our pictures and 2 of the real ones show from within 60 degrees. For 18% and 25% of the pixels it is none. Where 6 to 10 of our pictures show a spot, it reaches 25.8 dB. So the lead of 3.6 dB says little about quality: 8 of the 20 pictures stay below 20 dB with ours, 13 with the real cameras.
+
+**The other ways to call it** (measured on the tricycle, T4):
+
+| Call | Result |
+|---|---|
+| The same seed twice | the same 40 cameras. Only the certainty of up differed, by 0.006 |
+| 40 cameras | 70% of the surface, 30% of the pairs |
+| Until it is enough | it went up to its limit of 600 cameras: 98% of the surface, 92% of the pairs |
+| 20 cameras, then 20 more with the first ones as `existing` | 58% of the surface, then 69%. No camera twice. 40 at once reach 70% |
+| `weights` for the splats of the object | the object fills 8.2% of the pictures with weight 0, 10.5% with weight 1 and 17.0% with weight 5 |
+| 8 cameras around the object as `region` | 92% of its surface. They stand 1.5 units away in the middle, the real cameras stood 2.5 away. All 8 are clean and upright, and the object is whole or nearly whole |
+| 32 cameras around the object cut out of its scene, with all its splats as `region` | the whole object in every picture and 99% of its surface, but tilted: up is 95 degrees off, and the picker says that only 30% of the evidence speaks for it |
+| The same without `region` | the cameras stand much too near |
+
+What the exchange of step 8 adds is small: with 8 cameras 40.6% to 41.4% of the surface, with 32 nothing, with 100 cameras 77.5% to 78.3%. It takes less than a second.
+
+**Depth on shapes whose depth we know exactly.** Away from edges, 99% of the pixels are off by less than the number in the table. "In mid-air" means more than 5% away from every surface on the ray.
+
+| Scene | First surface | Median | Mean | Median in mid-air | Mean in mid-air | Kept as safe | Kept in mid-air | Surface directions |
+|---|---|---|---|---|---|---|---|---|
+| Three planes, one behind the other | 0.00% | 0.00% | 0.00% | 0.00% | 2.69% | 97.20% | 0.00% | 0.0 degrees |
+| Glass that stops 30% of the light | 0.00% | 0.00% | 17.96% | 0.00% | 37.89% | 62.11% | 0.00% | 0.0 degrees |
+| Glass that stops 70% of the light | 0.00% | 0.00% | 42.93% | 0.00% | 38.73% | 61.27% | 0.00% | 0.0 degrees |
+| Sphere in front of a wall | 0.69% | 0.52% | 0.51% | 0.00% | 0.12% | 99.88% | 0.00% | 1.1 degrees |
+| Thin fence in front of a wall | 0.00% | 0.00% | 0.00% | 0.00% | 11.43% | 86.65% | 0.00% | 0.0 degrees |
+| Floor of large splats, 5 cm each | 4.13% | 2.75% | 2.33% | 0.00% | 0.00% | 100.00% | 0.00% | 0.0 degrees |
+
+**How much depth is safe on real scans** depends on the scan. In the room 87% of the pixels are kept. Around the tricycle it is 22% at the usual 75 degrees and 34% with the narrower lens of the real camera, probably because the floor and the cloth there are soft clouds of splats without a clear surface (inferred). The real cameras of the same two scenes reach 88% and 58%.
+
+**Memory.** Looking around needs the most. The picker takes fewer places at once when a splat is large: 8 at once up to 2 million splats, 4 at 4 million, 2 at 8 million. With two scenes of 2 million joined into one, this step needed 5.1 GB. A whole run was only measured up to 2 million splats.
 
 ## 6. Evaluation
 
