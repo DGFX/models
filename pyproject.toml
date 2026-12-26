@@ -14,9 +14,11 @@ check-cameras = "shared.check_cameras:main"
 check-on-modal = "shared.check_on_modal:main"
 check-jobs = "shared.check_jobs:main"
 check-renderer = "shared.check_renderer:main"
+check-fitting = "shared.check_fitting:main"
 check-test-scenes = "shared.check_test_scenes:main"
 copy-test-scenes = "shared.copy_test_scenes:main"
 evaluate = "shared.evaluate:main"
+fit-test-scenes = "shared.fit_test_scenes:main"
 check-evaluation = "shared.check_evaluation:main"
 modal-spend = "shared.spend:main"
 copy-scenes = "data.sources:main"
@@ -65,8 +67,10 @@ extend-select = ["ANN"]
 allowed-unresolved-imports = [
     "PIL.**",
     "diffusers.**",
+    "fused_ssim.**",
     "gsplat.**",
     "huggingface_hub.**",
+    "litept.**",
     "lpips.**",
     "peft.**",
     "playwright.**",
@@ -75,6 +79,7 @@ allowed-unresolved-imports = [
     "safetensors.**",
     "scipy.**",
     "skimage.**",
+    "spconv.**",
     "torch.**",
     "torchmetrics.**",
     "torchvision.**",

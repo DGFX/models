@@ -16,66 +16,66 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,shared base,CPU,0.0190,0.0018,dgfx-models-check-files-and-cameras-1224-063733: the checks of the file and camera code
 2026-12-24,shared base,CPU,0.0053,0.0012,dgfx-models-check-containers-1224-064008: six inputs on two containers
 2026-12-24,shared base,CPU,0.0013,0.0014,dgfx-models-check-time-1224-064203: a run that never ends
-2026-12-24,shared base,T4,0.0116,0.0697,dgfx-models-check-gpu-image-1224-070605: builds the image with gsplat and draws one splat
-2026-12-24,shared base,CPU,0.0428,0.0226,"dgfx-models-check-evaluation-1224-070830: metrics against outside truth, and a stand-in for a model on real photos"
-2026-12-24,shared base,CPU,0.0159,0.0012,dgfx-models-copy-test-scenes-1224-070831: copies 2 test scenes to their volume
-2026-12-24,shared base,CPU,0.0084,0.0003,dgfx-models-check-test-scenes-1224-071012: compares 2 test scenes with the list
-2026-12-24,shared base,CPU,0.0396,0.0214,dgfx-models-copy-test-scenes-1224-071012: copies 13 test scenes to their volume
-2026-12-24,shared base,CPU,0.0079,0.0006,dgfx-models-check-stored-errors-1224-071118: compares the errors stored in COLMAP files with recomputed ones
-2026-12-24,shared base,CPU,0.0428,0.0045,"dgfx-models-check-evaluation-1224-071129: metrics against outside truth, and a stand-in for a model on real photos"
-2026-12-24,shared base,CPU,0.0159,0.0011,dgfx-models-copy-test-scenes-1224-071228: copies 2 test scenes to their volume
-2026-12-24,shared base,CPU,0.0396,0.0089,dgfx-models-copy-test-scenes-1224-071308: copies 13 test scenes to their volume
-2026-12-24,shared base,CPU,0.0053,0.0004,dgfx-models-check-rig-1224-071642: compares cameras without points with the rig they belong to
-2026-12-24,shared base,T4,0.0116,,dgfx-models-check-gpu-image-1224-071727: builds the image with gsplat and draws one splat
-2026-12-24,shared base,CPU,0.0042,0.0001,dgfx-models-check-test-scenes-1224-071808: compares 1 test scenes with the list
-2026-12-24,shared base,CPU,0.0428,0.0093,"dgfx-models-check-evaluation-1224-071823: metrics against outside truth, and a stand-in for a model on real photos"
+2026-12-24,shared base,T4,0.0116,0.0814,dgfx-models-check-gpu-image-1224-070605: builds the image with gsplat and draws one splat
+2026-12-24,shared base,CPU,0.0428,0.0040,"dgfx-models-check-evaluation-1224-070830: metrics against outside truth, and a stand-in for a model on real photos"
+2026-12-24,shared base,CPU,0.0159,0.0021,dgfx-models-copy-test-scenes-1224-070831: copies 2 test scenes to their volume
+2026-12-24,shared base,CPU,0.0084,0.0006,dgfx-models-check-test-scenes-1224-071012: compares 2 test scenes with the list
+2026-12-24,shared base,CPU,0.0396,0.0177,dgfx-models-copy-test-scenes-1224-071012: copies 13 test scenes to their volume
+2026-12-24,shared base,CPU,0.0079,0.0023,dgfx-models-check-stored-errors-1224-071118: compares the errors stored in COLMAP files with recomputed ones
+2026-12-24,shared base,CPU,0.0428,0.0002,"dgfx-models-check-evaluation-1224-071129: metrics against outside truth, and a stand-in for a model on real photos"
+2026-12-24,shared base,CPU,0.0159,0.0021,dgfx-models-copy-test-scenes-1224-071228: copies 2 test scenes to their volume
+2026-12-24,shared base,CPU,0.0396,0.0123,dgfx-models-copy-test-scenes-1224-071308: copies 13 test scenes to their volume
+2026-12-24,shared base,CPU,0.0053,0.0007,dgfx-models-check-rig-1224-071642: compares cameras without points with the rig they belong to
+2026-12-24,shared base,T4,0.0116,0.4638,dgfx-models-check-gpu-image-1224-071727: builds the image with gsplat and draws one splat
+2026-12-24,shared base,CPU,0.0042,0.0002,dgfx-models-check-test-scenes-1224-071808: compares 1 test scenes with the list
+2026-12-24,shared base,CPU,0.0428,0.0007,"dgfx-models-check-evaluation-1224-071823: metrics against outside truth, and a stand-in for a model on real photos"
 2026-12-24,shared base,CPU,0.0042,0.0001,dgfx-models-check-test-scenes-1224-071840: compares 1 test scenes with the list
 2026-12-24,shared base,CPU,0.0042,0.0001,dgfx-models-check-test-scenes-1224-071937: compares 1 test scenes with the list
-2026-12-24,shared base,CPU,0.0211,0.0042,dgfx-models-check-test-scenes-1224-072035: compares 15 test scenes with the list
-2026-12-24,fill and repair model,CPU,0.0079,0.0051,dgfx-models-examples-1224-072736: ten made-up pairs per job
-2026-12-24,fill and repair model,CPU,0.0037,0.0011,dgfx-models-look-at-examples-1224-072932: sheets of the made-up pairs
-2026-12-24,fill and repair model,CPU,0.0106,0.0089,"dgfx-models-check-measuring-1224-073106: planted shifts, zooms and colours"
-2026-12-24,fill and repair model,CPU,0.0106,0.0145,"dgfx-models-check-measuring-1224-073510: planted shifts, zooms and colours"
-2026-12-24,fill and repair model,A10,0.0784,0.0512,"dgfx-models-smoke-1224-073530: every code path with a tiny random model: edges, speed, look"
-2026-12-24,fill and repair model,A10,0.0784,0.0448,"dgfx-models-smoke-1224-074001: every code path with a tiny random model: step, resume, overfit"
-2026-12-24,shared base,CPU,0.0295,0.0122,dgfx-models-try-viewers-1224-074134: tries the converter and the web viewer on software graphics
+2026-12-24,shared base,CPU,0.0211,0.0077,dgfx-models-check-test-scenes-1224-072035: compares 15 test scenes with the list
+2026-12-24,fill and repair model,CPU,0.0079,0.0065,dgfx-models-examples-1224-072736: ten made-up pairs per job
+2026-12-24,fill and repair model,CPU,0.0037,0.0022,dgfx-models-look-at-examples-1224-072932: sheets of the made-up pairs
+2026-12-24,fill and repair model,CPU,0.0106,0.0097,"dgfx-models-check-measuring-1224-073106: planted shifts, zooms and colours"
+2026-12-24,fill and repair model,CPU,0.0106,0.0160,"dgfx-models-check-measuring-1224-073510: planted shifts, zooms and colours"
+2026-12-24,fill and repair model,A10,0.0784,0.0596,"dgfx-models-smoke-1224-073530: every code path with a tiny random model: edges, speed, look"
+2026-12-24,fill and repair model,A10,0.0784,0.0672,"dgfx-models-smoke-1224-074001: every code path with a tiny random model: step, resume, overfit"
+2026-12-24,shared base,CPU,0.0295,0.0008,dgfx-models-try-viewers-1224-074134: tries the converter and the web viewer on software graphics
 2026-12-24,shared base,T4,0.0254,0.0655,dgfx-models-try-renderer-1224-074257: draws cases with a hand-known answer with every setting
-2026-12-24,fill and repair model,L40S,0.1154,0.0516,"dgfx-models-speed-1224-074450: seconds, memory and USD"
-2026-12-24,fill and repair model,A10,0.0261,0.0266,dgfx-models-smoke-1224-074451: every code path with a tiny random model: edges
-2026-12-24,fill and repair model,L40S,0.0769,0.0300,"dgfx-models-check-step-1224-074801: our step, stock step"
-2026-12-24,fill and repair model,L40S,0.1923,0.0157,dgfx-models-check-resume-1224-074804: a run killed twice
-2026-12-24,fill and repair model,A10,0.0654,0.0590,"dgfx-models-speed-1224-074804: seconds, memory and USD"
-2026-12-24,fill and repair model,A10,0.0871,0.0885,dgfx-models-first-look-1224-074807: the untrained model
-2026-12-24,shared base,CPU,0.0295,0.0041,dgfx-models-try-viewers-1224-075002: tries the converter and the web viewer on software graphics
-2026-12-24,shared base,CPU,0.0295,,dgfx-models-try-viewers-1224-075253: tries the converter and the web viewer on software graphics
-2026-12-24,shared base,T4,0.0254,,dgfx-models-try-renderer-1224-075256: draws cases with a hand-known answer with every setting
-2026-12-24,shared base,CPU,0.0428,0.0057,"dgfx-models-check-evaluation-1224-075540: metrics against outside truth, and a stand-in for a model on real photos"
-2026-12-24,shared base,T4,0.0303,0.0254,dgfx-models-evaluate-1224-075700: measures 48 pictures
-2026-12-24,shared base,CPU,0.0295,0.0157,dgfx-models-try-viewers-1224-075729: tries the converter and the web viewer on software graphics
-2026-12-24,shared base,T4,0.0254,0.0078,dgfx-models-try-renderer-1224-075939: draws cases with a hand-known answer with every setting
-2026-12-24,fill and repair model,A10,0.0523,0.0432,"dgfx-models-smoke-1224-080032: every code path with a tiny random model: resume, overfit"
-2026-12-24,fill and repair model,A100-40GB,0.1671,0.1206,dgfx-models-probe-a100-40gb-1224-080033: seconds and memory of a few training samples in three settings
-2026-12-24,fill and repair model,L40S,0.1538,0.1526,dgfx-models-probe-l40s-1224-080039: seconds and memory of a few training samples in three settings
-2026-12-24,shared base,CPU,0.0428,0.0047,"dgfx-models-check-evaluation-1224-080323: metrics against outside truth, and a stand-in for a model on real photos"
-2026-12-24,shared base,T4,0.0303,0.0121,dgfx-models-evaluate-1224-080414: measures 48 pictures
-2026-12-24,fill and repair model,L40S,0.1923,0.1812,dgfx-models-overfit-1224-080623: one made-up pair per job
-2026-12-24,fill and repair model,L40S,0.1923,0.0178,dgfx-models-check-resume-1224-080627: a run killed twice
-2026-12-24,fill and repair model,A100-40GB,0.2089,0.1821,dgfx-models-first-steps-1224-080630: seconds and memory
-2026-12-24,fill and repair model,H100,0.1536,0.0781,dgfx-models-probe-h100-1224-080632: seconds and memory of a few training samples in three settings
-2026-12-24,fill and repair model,L40S,0.0385,0.0025,dgfx-models-encode-time-1224-080636: what encoding a picture and reading a pair takes
-2026-12-24,shared base,T4,0.0857,0.0279,dgfx-models-check-renderer-1224-080708: the checks of the renderer
-2026-12-24,fill and repair model,L40S,0.1154,0.0443,"dgfx-models-speed-1224-081545: seconds, memory and USD"
-2026-12-24,fill and repair model,L40S,0.1154,0.1122,dgfx-models-check-saved-1224-081546: saved weights load
-2026-12-24,fill and repair model,A10,0.0436,0.0283,dgfx-models-try-overfit-1224-081553: how well 220 samples know their pairs
-2026-12-24,shared base,T4,0.0857,0.0673,dgfx-models-check-renderer-1224-081611: the checks of the renderer
-2026-12-24,fill and repair model,L40S,0.1923,0.2336,dgfx-models-first-steps-1224-081958: seconds and memory
-2026-12-24,fill and repair model,L40S,0.2307,0.2128,dgfx-models-overfit-1224-081959: one made-up pair per job
-2026-12-24,shared base,T4,0.0857,0.0616,dgfx-models-check-renderer-1224-082643: the checks of the renderer
-2026-12-24,shared base,CPU,0.0190,0.0004,dgfx-models-check-files-and-cameras-1224-082724: the checks of the file and camera code
-2026-12-24,fill and repair model,CPU,0.0106,0.0037,dgfx-models-loader-test-1224-082907: 240 pairs to read them from cold containers
-2026-12-24,shared base,T4,0.0857,0.0622,dgfx-models-check-renderer-1224-082947: the checks of the renderer
-2026-12-24,fill and repair model,CPU,0.0317,0.0122,dgfx-models-loader-test-1224-083027: how fast cold containers read training pairs
-2026-12-24,shared base,CPU,0.0119,0.0008,"dgfx-models-check-clone-1224-083703: a stranger clones, installs and checks the repo"
+2026-12-24,fill and repair model,L40S,0.1154,0.0590,"dgfx-models-speed-1224-074450: seconds, memory and USD"
+2026-12-24,fill and repair model,A10,0.0261,0.0317,dgfx-models-smoke-1224-074451: every code path with a tiny random model: edges
+2026-12-24,fill and repair model,L40S,0.0769,0.0379,"dgfx-models-check-step-1224-074801: our step, stock step"
+2026-12-24,fill and repair model,L40S,0.1923,0.1239,dgfx-models-check-resume-1224-074804: a run killed twice
+2026-12-24,fill and repair model,A10,0.0654,0.0640,"dgfx-models-speed-1224-074804: seconds, memory and USD"
+2026-12-24,fill and repair model,A10,0.0871,0.0964,dgfx-models-first-look-1224-074807: the untrained model
+2026-12-24,shared base,CPU,0.0295,0.0005,dgfx-models-try-viewers-1224-075002: tries the converter and the web viewer on software graphics
+2026-12-24,shared base,CPU,0.0295,0.0065,dgfx-models-try-viewers-1224-075253: tries the converter and the web viewer on software graphics
+2026-12-24,shared base,T4,0.0254,0.0991,dgfx-models-try-renderer-1224-075256: draws cases with a hand-known answer with every setting
+2026-12-24,shared base,CPU,0.0428,0.0099,"dgfx-models-check-evaluation-1224-075540: metrics against outside truth, and a stand-in for a model on real photos"
+2026-12-24,shared base,T4,0.0303,0.0287,dgfx-models-evaluate-1224-075700: measures 48 pictures
+2026-12-24,shared base,CPU,0.0295,0.0167,dgfx-models-try-viewers-1224-075729: tries the converter and the web viewer on software graphics
+2026-12-24,shared base,T4,0.0254,0.0102,dgfx-models-try-renderer-1224-075939: draws cases with a hand-known answer with every setting
+2026-12-24,fill and repair model,A10,0.0523,0.0690,"dgfx-models-smoke-1224-080032: every code path with a tiny random model: resume, overfit"
+2026-12-24,fill and repair model,A100-40GB,0.1671,0.1312,dgfx-models-probe-a100-40gb-1224-080033: seconds and memory of a few training samples in three settings
+2026-12-24,fill and repair model,L40S,0.1538,0.1600,dgfx-models-probe-l40s-1224-080039: seconds and memory of a few training samples in three settings
+2026-12-24,shared base,CPU,0.0428,0.0080,"dgfx-models-check-evaluation-1224-080323: metrics against outside truth, and a stand-in for a model on real photos"
+2026-12-24,shared base,T4,0.0303,0.0153,dgfx-models-evaluate-1224-080414: measures 48 pictures
+2026-12-24,fill and repair model,L40S,0.1923,0.1654,dgfx-models-overfit-1224-080623: one made-up pair per job
+2026-12-24,fill and repair model,L40S,0.1923,0.2008,dgfx-models-check-resume-1224-080627: a run killed twice
+2026-12-24,fill and repair model,A100-40GB,0.2089,0.2172,dgfx-models-first-steps-1224-080630: seconds and memory
+2026-12-24,fill and repair model,H100,0.1536,0.1081,dgfx-models-probe-h100-1224-080632: seconds and memory of a few training samples in three settings
+2026-12-24,fill and repair model,L40S,0.0385,0.0064,dgfx-models-encode-time-1224-080636: what encoding a picture and reading a pair takes
+2026-12-24,shared base,T4,0.0857,0.0069,dgfx-models-check-renderer-1224-080708: the checks of the renderer
+2026-12-24,fill and repair model,L40S,0.1154,0.0500,"dgfx-models-speed-1224-081545: seconds, memory and USD"
+2026-12-24,fill and repair model,L40S,0.1154,0.1192,dgfx-models-check-saved-1224-081546: saved weights load
+2026-12-24,fill and repair model,A10,0.0436,0.0320,dgfx-models-try-overfit-1224-081553: how well 220 samples know their pairs
+2026-12-24,shared base,T4,0.0857,0.0695,dgfx-models-check-renderer-1224-081611: the checks of the renderer
+2026-12-24,fill and repair model,L40S,0.1923,0.2653,dgfx-models-first-steps-1224-081958: seconds and memory
+2026-12-24,fill and repair model,L40S,0.2307,0.2192,dgfx-models-overfit-1224-081959: one made-up pair per job
+2026-12-24,shared base,T4,0.0857,0.0640,dgfx-models-check-renderer-1224-082643: the checks of the renderer
+2026-12-24,shared base,CPU,0.0190,0.0008,dgfx-models-check-files-and-cameras-1224-082724: the checks of the file and camera code
+2026-12-24,fill and repair model,CPU,0.0106,0.0083,dgfx-models-loader-test-1224-082907: 240 pairs to read them from cold containers
+2026-12-24,shared base,T4,0.0857,0.0648,dgfx-models-check-renderer-1224-082947: the checks of the renderer
+2026-12-24,fill and repair model,CPU,0.0317,0.0217,dgfx-models-loader-test-1224-083027: how fast cold containers read training pairs
+2026-12-24,shared base,CPU,0.0119,0.0007,"dgfx-models-check-clone-1224-083703: a stranger clones, installs and checks the repo"
 2026-12-24,training scenes,CPU,0.15,0.0383,look inside the files of every source and time the downloads
 2026-12-24,training scenes,CPU,0.65,0.4618,"copy one and then five scenes of every source, and try the checks on them"
 2026-12-24,training scenes,CPU,0.05,0.0319,copy all 110 places of BlendedMVS
@@ -334,10 +334,10 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,training scenes,CPU,0.0011,0.0006,dgfx-models-draw-overlay-1224-100408: draws 1 pictures of the scenes of uco3d
 2026-12-24,training scenes,CPU,0.0011,0.0001,dgfx-models-draw-overlay-1224-100423: draws 1 pictures of the scenes of uco3d
 2026-12-24,training scenes,CPU,0.0055,0.0030,dgfx-models-mask-rays-1224-100604: do the masks agree with the cameras in 71 objects of uCO3D
-2026-12-24,shared base,T4,0.0571,0.0130,"dgfx-models-compare-fast-settings-1224-101636: two ways to draw the rule of the web viewer with gsplat, on two large scenes"
-2026-12-24,shared base,T4,0.0857,0.0690,dgfx-models-check-renderer-1224-101755: the checks of the renderer
-2026-12-24,shared base,T4,0.0571,0.0605,dgfx-models-compare-fast-settings-1224-101759: the fast setting and many cameras at once on two outdoor scenes
-2026-12-24,shared base,T4,0.0429,0.0159,"dgfx-models-compare-order-1224-101827: how much the order of the splats counts, on four large scenes"
+2026-12-24,shared base,T4,0.0571,0.0082,"dgfx-models-compare-fast-settings-1224-101636: two ways to draw the rule of the web viewer with gsplat, on two large scenes"
+2026-12-24,shared base,T4,0.0857,0.0720,dgfx-models-check-renderer-1224-101755: the checks of the renderer
+2026-12-24,shared base,T4,0.0571,0.0647,dgfx-models-compare-fast-settings-1224-101759: the fast setting and many cameras at once on two outdoor scenes
+2026-12-24,shared base,T4,0.0429,0.0170,"dgfx-models-compare-order-1224-101827: how much the order of the splats counts, on four large scenes"
 2026-12-24,test app,T4 and CPU,0.10,0.084,Probe: splat-transform finds no Vulkan device on a T4 and is too slow on software Vulkan
 2026-12-24,test app,CPU,0.70,0.5027,Build and prove the test app: sample scene and test runs of the compressor job
 2026-12-24,test app,CPU,0.0064,0.0027,dgfx-models-web-scan-pictures-1224-072102: pictures of two scans from their photo positions
@@ -376,6 +376,105 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-24,test app,CPU,0.0150,0.0243,dgfx-models-first-view-browser-1224-093803: first view: old and new view in a real browser
 2026-12-24,test app,CPU,0.0184,0.0164,"dgfx-models-app-safety-1224-095138: strangers, a second person, broken and hostile files"
 2026-12-24,test app,CPU,0.0147,0.0078,"dgfx-models-app-safety-1224-100452: strangers, a second person, broken and hostile files, on the final version"
+2026-12-24,splat reader,T4,0.1000,0.0437,dgfx-models-splat-reader-look: first look at the scene and comparison with LitePT
+2026-12-24,splat reader,T4,0.1000,0.0180,dgfx-models-splat-reader-speed: first speed of the convolution against spconv and of the neighbour search
+2026-12-24,splat reader,T4,0.0365,0.0083,"dgfx-models-splat-reader-tune-1224-071611: faster forms of the convolution, the neighbour table and the neighbour search"
+2026-12-24,splat reader,L4,0.0465,0.0109,"dgfx-models-splat-reader-tune-1224-071613: faster forms of the convolution, the neighbour table and the neighbour search"
+2026-12-24,splat reader,A10,0.0590,0.0081,"dgfx-models-splat-reader-tune-1224-071615: faster forms of the convolution, the neighbour table and the neighbour search"
+2026-12-24,splat reader,CPU,0.0053,0.0025,"dgfx-models-splat-reader-slowly-1224-073847: stem, pooling, voxel to splat and heads against a slow calculation"
+2026-12-24,splat reader,T4,0.0551,0.0353,"dgfx-models-splat-reader-litept-1224-073848: our network with the weights of LitePT, layer by layer"
+2026-12-24,splat reader,CPU,0.0159,0.0014,"dgfx-models-splat-reader-labels-1224-080344: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0159,0.0060,dgfx-models-splat-reader-inputs-1224-080345: the 32 numbers of moved and turned copies
+2026-12-24,splat reader,CPU,0.0159,0.0031,dgfx-models-splat-reader-store-1224-080354: stores one scene with stand-in labels
+2026-12-24,splat reader,CPU,0.0084,0.0010,dgfx-models-splat-reader-transport-1224-080701: rounds of the direction loss against an exact solver
+2026-12-24,splat reader,CPU,0.0084,0.0011,dgfx-models-splat-reader-transport-1224-080832: rounds of the direction loss against an exact solver
+2026-12-24,splat reader,CPU,0.0053,0.0014,"dgfx-models-splat-reader-labels-1224-080950: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0053,0.0033,dgfx-models-splat-reader-inputs-1224-080952: the 32 numbers of moved and turned copies
+2026-12-24,splat reader,CPU,0.0423,0.0096,dgfx-models-splat-reader-made-up-1224-080954: 160 made-up scenes at full size
+2026-12-24,splat reader,T4,0.0551,0.0291,"dgfx-models-splat-reader-litept-1224-080958: our network with the weights of LitePT, layer by layer"
+2026-12-24,splat reader,CPU,0.0053,0.0033,dgfx-models-splat-reader-inputs-1224-081125: the 32 numbers of moved and turned copies
+2026-12-24,splat reader,CPU,0.0159,0.0009,dgfx-models-splat-reader-interruption-cpu-1224-081128: a run that dies and goes on
+2026-12-24,splat reader,CPU,0.0169,0.0101,dgfx-models-splat-reader-reading-1224-081141: seconds per batch from the volume and a copy
+2026-12-24,splat reader,L4,0.0705,0.0609,"dgfx-models-splat-reader-speed-l4-1224-081147: seconds, memory and waiting per step and per file"
+2026-12-24,splat reader,CPU,0.0211,0.0251,dgfx-models-splat-reader-profile-reader-1224-081852: where the time of a batch goes on the CPU
+2026-12-24,splat reader,CPU,0.0053,0.0026,"dgfx-models-splat-reader-labels-1224-081909: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0159,0.0078,dgfx-models-splat-reader-interruption-cpu-1224-081926: a run that dies and goes on
+2026-12-24,splat reader,L4,0.0529,0.0272,dgfx-models-splat-reader-profile-step-1224-081857: where the time of a step goes
+2026-12-24,splat reader,T4,0.0714,0.0936,"dgfx-models-splat-reader-speed-t4-1224-083309: seconds, memory and waiting per step and per file"
+2026-12-24,splat reader,L4,0.0705,0.1223,"dgfx-models-splat-reader-speed-l4-1224-083319: seconds, memory and waiting per step and per file"
+2026-12-24,splat reader,A10,0.0654,0.1323,"dgfx-models-splat-reader-speed-a10-1224-083323: seconds, memory and waiting per step and per file"
+2026-12-24,splat reader,CPU,0.0053,0.0041,dgfx-models-splat-reader-store-1224-083337: stores one scene with stand-in labels
+2026-12-24,splat reader,CPU,0.0053,0.0019,"dgfx-models-splat-reader-labels-1224-083446: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0159,0.0064,dgfx-models-splat-reader-interruption-cpu-1224-083459: a run that dies and goes on
+2026-12-24,splat reader,T4,0.0381,0.0312,dgfx-models-splat-reader-interruption-gpu-1224-083500: a run that dies and goes on
+2026-12-24,splat reader,CPU,0.0053,0.0025,dgfx-models-splat-reader-slowly-1224-083538: our own parts against a slow calculation
+2026-12-24,splat reader,CPU,0.0116,0.0076,dgfx-models-splat-reader-cold-reads-1224-083703: how fast the volume is before anything is cached
+2026-12-24,splat reader,A10,0.0871,0.0900,dgfx-models-splat-reader-waiting-1224-084840: time the GPU waits for data
+2026-12-24,splat reader,A10,0.0303,0.0113,"dgfx-models-splat-reader-tiny-batch-1224-084848: learns stand-in labels by heart, no trained model"
+2026-12-24,splat reader,A10,0.0327,0.0123,"dgfx-models-splat-reader-largest-file-a10-1224-084859: seconds, memory and price per step and per file"
+2026-12-24,splat reader,CPU,0.0159,0.0083,"dgfx-models-splat-reader-look-at-labels-1224-085534: how rough the stand-in labels are, and where the time to open the store goes"
+2026-12-24,splat reader,CPU,0.0095,0.0009,dgfx-models-splat-reader-look-at-signs-1224-090231: why the network does not learn the stand-in surface labels
+2026-12-24,splat reader,CPU,0.0095,0.0035,dgfx-models-splat-reader-look-at-signs-1224-090501: why the network does not learn the stand-in surface labels
+2026-12-24,splat reader,CPU,0.0042,0.0030,dgfx-models-splat-reader-reader-start-1224-090632: whether the reader keeps up from the first step
+2026-12-24,splat reader,CPU,0.0053,0.0035,dgfx-models-splat-reader-store-1224-090632: stores one scene with stand-in labels
+2026-12-24,splat reader,T4,0.0233,0.0179,"dgfx-models-splat-reader-tiny-batch-1224-091052: learns stand-in labels by heart, no trained model"
+2026-12-24,splat reader,CPU,0.0053,0.0018,"dgfx-models-splat-reader-labels-1224-091208: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0159,0.0088,dgfx-models-splat-reader-interruption-cpu-1224-091208: a run that dies and goes on
+2026-12-24,splat reader,CPU,0.0063,0.0065,dgfx-models-splat-reader-look-at-directions-1224-091442: why the direction error of the tiny batch stops at 9 degrees
+2026-12-24,splat reader,CPU,0.0053,0.0019,"dgfx-models-splat-reader-labels-1224-092149: turned labels, added damage and losses"
+2026-12-24,splat reader,CPU,0.0053,0.0044,dgfx-models-splat-reader-store-1224-092150: stores one scene with stand-in labels
+2026-12-24,splat reader,CPU,0.0011,0.0006,dgfx-models-splat-reader-look-at-scales-1224-092211: whether 16-bit gradients overflowed in the GPU runs so far
+2026-12-24,splat reader,T4,0.0233,0.0149,"dgfx-models-splat-reader-tiny-batch-1224-092316: learns stand-in labels by heart, no trained model"
+2026-12-24,splat reader,CPU,0.0159,0.0072,dgfx-models-splat-reader-interruption-cpu-1224-092316: a run that dies and goes on
+2026-12-24,splat reader,CPU,0.0040,0.0120,dgfx-models-splat-reader-look-at-balance-1224-093251: whether finished heads hold back the directions
+2026-12-24,splat reader,CPU,0.0048,0.0022,dgfx-models-splat-reader-look-at-rounding-1224-093251: whether another processor type changes the last bits
+2026-12-24,splat reader,CPU,0.0048,0.0069,dgfx-models-splat-reader-look-at-rounding-1224-093349: whether another processor type changes the last bits
+2026-12-24,splat reader,CPU,0.0040,0.0044,dgfx-models-splat-reader-look-at-balance-1224-093846: whether finished heads hold back the directions
+2026-12-24,splat reader,CPU,0.0040,0.0038,dgfx-models-splat-reader-interruption-cpu-1224-094037: a run that dies and goes on
+2026-12-24,splat reader,CPU,0.0063,0.0054,dgfx-models-splat-reader-reader-ahead-1224-095041: how the reader starts with more batches in advance
+2026-12-24,splat reader,CPU,0.0026,0.0003,dgfx-models-splat-reader-scene-1224-100159: downloads the scene of all checks
+2026-12-24,splat reader,A10,0.0415,0.0460,"dgfx-models-splat-reader-one-scene-1224-103022: learns stand-in labels by heart, no trained model"
+2026-12-24,shared base,A10,0.0686,0.0459,dgfx-models-try-instantgs-1224-084110: first fit with InstantGS
+2026-12-24,shared base,CPU,0.0013,0.0007,dgfx-models-measure-scenes-1224-084501: reads the cameras of the test scenes
+2026-12-24,shared base,A10,0.0686,0.0301,dgfx-models-try-instantgs-1224-085321: InstantGS quality preset on bonsai and stump
+2026-12-24,shared base,T4,0.0582,0.0210,dgfx-models-check-fitting-1224-090000: the checks of the fitting routine
+2026-12-24,shared base,A10,0.0191,0.0134,dgfx-models-time-ssim-1224-085959: times two ways to compute the loss
+2026-12-24,shared base,A10,0.0492,0.0038,dgfx-models-pilot-fit-1224-090850: pilot of the fitting on a test scene
+2026-12-24,shared base,A10,0.0492,0.0369,dgfx-models-pilot-fit-1224-091030: pilot of the fitting on a test scene
+2026-12-24,shared base,A10,0.2361,0.1765,dgfx-models-pilot-fit-1224-091342: pilot of the fitting on a test scene
+2026-12-24,shared base,T4,0.0466,0.0004,dgfx-models-pilot-limits-1224-091504: how good a fit with a limit gets on a made-up scene
+2026-12-24,shared base,T4,0.0466,0.0495,dgfx-models-pilot-limits-1224-091652: how good a fit with a limit gets on a made-up scene
+2026-12-24,shared base,L4,0.0310,0.0299,dgfx-models-fit-short-1224-092057: short fits of 1 test scenes
+2026-12-24,shared base,A10,0.0394,0.0196,dgfx-models-fit-short-1224-092100: short fits of 1 test scenes
+2026-12-24,shared base,L40S,0.0727,0.0190,dgfx-models-fit-short-1224-092103: short fits of 1 test scenes
+2026-12-24,shared base,T4,0.0582,0.0240,dgfx-models-check-fitting-1224-092719: the checks of the fitting routine
+2026-12-24,shared base,L40S,0.5088,0.2772,dgfx-models-fit-reference-1224-092722: reference fits of 2 test scenes
+2026-12-24,shared base,L4,0.0747,0.0327,dgfx-models-fit-large-1224-092723: large fits of 2 test scenes
+2026-12-24,shared base,L40S,1.1630,0.9471,dgfx-models-fit-published-1224-092726: published fits of 2 test scenes
+2026-12-24,shared base,L4,0.0310,0.0165,dgfx-models-fit-short-1224-093058: short fits of 1 test scenes
+2026-12-24,shared base,A10,0.0394,0.0169,dgfx-models-fit-short-1224-093101: short fits of 1 test scenes
+2026-12-24,shared base,L40S,0.0727,0.1251,dgfx-models-fit-short-1224-093104: short fits of 1 test scenes
+2026-12-24,shared base,T4,0.0358,0.0123,dgfx-models-draw-test-scenes-1224-093349: draws the held-out views of 2 test scenes
+2026-12-24,shared base,T4,0.0528,0.0220,dgfx-models-evaluate-1224-093506: measures 106 pictures
+2026-12-24,shared base,L40S,0.0727,0.0176,dgfx-models-fit-short-1224-093539: short fits of 1 test scenes
+2026-12-24,shared base,L40S,0.1090,0.1323,dgfx-models-time-parts-1224-093600: times the parts of a fit outside the training
+2026-12-24,shared base,L4,0.0934,0.0374,"dgfx-models-try-instantgs-cut-1224-094131: measures InstantGS with its own renderer, with and without cut edges"
+2026-12-24,shared base,L4,0.0934,0.0558,"dgfx-models-try-instantgs-cut-1224-094359: measures InstantGS with its own renderer, with and without cut edges"
+2026-12-24,shared base,CPU,0.0084,0.0013,dgfx-models-time-cold-reads-1224-094811: times how fast photos come from a volume the first time
+2026-12-24,shared base,T4,0.0582,0.0208,dgfx-models-check-fitting-1224-094946: the checks of the fitting routine
+2026-12-24,shared base,L4,0.1121,0.0661,dgfx-models-fit-large-1224-094951: large fits of 3 test scenes
+2026-12-24,shared base,T4,0.0582,0.0342,dgfx-models-pilot-spread-1224-095401: how far apart equal fits with a limit end
+2026-12-24,shared base,L4,0.2803,0.1764,dgfx-models-fit-large-1224-095411: large fits of 12 test scenes
+2026-12-24,shared base,T4,0.0578,0.0149,dgfx-models-draw-test-scenes-1224-095412: draws the held-out views of 2 test scenes
+2026-12-24,shared base,T4,0.0939,0.0363,dgfx-models-evaluate-1224-095535: measures 212 pictures
+2026-12-24,shared base,T4,0.0582,0.0242,dgfx-models-check-fitting-1224-095937: the checks of the fitting routine
+2026-12-24,shared base,L40S,2.9438,1.6301,dgfx-models-fit-reference-1224-095942: reference fits of 13 test scenes
+2026-12-24,shared base,T4,0.0857,0.0685,dgfx-models-check-renderer-1224-100056: the checks of the renderer
+2026-12-24,shared base,T4,0.1788,0.0706,dgfx-models-draw-test-scenes-1224-101549: draws the held-out views of 15 test scenes
+2026-12-24,shared base,T4,0.3648,0.3155,dgfx-models-evaluate-1224-102047: measures 910 pictures
+2026-12-24,shared base,T4,0.0582,0.0216,dgfx-models-check-fitting-1224-103148: the checks of the fitting routine
+2026-12-26,shared base,CPU,0.0063,0.0015,dgfx-models-publish-splats-1226-190956: copies the splats of 15 test scenes to their volume
+2026-12-26,shared base,CPU,0.0211,0.0078,dgfx-models-check-test-scenes-1226-191057: compares 15 test scenes with the list
 2026-12-24,compressor,CPU,0.0079,0.0037,dgfx-models-compressor-scenes-1224-070953: downloads 1 scenes and runs the floater rule
 2026-12-24,compressor,L4,0.0352,0.0065,"dgfx-models-compressor-trial-1224-071208: first look: input against photos, time per picture"
 2026-12-24,compressor,CPU,0.0238,0.0104,dgfx-models-compressor-scenes-1224-071209: downloads 3 scenes and runs the floater rule
