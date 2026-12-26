@@ -29,7 +29,7 @@ picked = pick_cameras(splat, count=128)
 
 | You may also say | What it does | Without it |
 |---|---|---|
-| `count` | how many cameras you want | it stops when 50 more cameras would add less than 1%, or at 600 |
+| `count` | how many cameras you want | it stops when 50 more cameras would add less than 1%, or at 600. We tried it on one scene, the tricycle, and there it went up to 600 |
 | `size`, `field_of_view` | width and height in pixels, and the angle from the left to the right border in degrees | 1024 x 768, 75 degrees |
 | `region` | the part that must be seen, as the row numbers of its splats or as a `Box(low, high)` from `shared.camera_picker.explore` | the whole splat |
 | `existing` | cameras that you have already. What they see counts as done, and they do not come back in the answer | none |
