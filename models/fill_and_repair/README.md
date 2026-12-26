@@ -38,6 +38,7 @@ else:
 - `None` stands for a picture that does not exist. Only the first one must be there.
 - Pure green (0, 255, 0) means that nothing is known. For `repair`, paint the empty pixels of the broken render and of the moved photo in this green. For the other two jobs the call paints the mask green itself.
 - Outside the mask the answer is exactly the first picture.
+- For `hidden_areas`, `look_from` turns the photo into the render, and the mask is white where its `known` is false ([how](../../shared/README.md#one-photo-to-a-thin-splat)).
 - `trained` takes our weights by name, once they exist. `variant="base"` takes the model with 50 steps.
 - `description` is a short text such as "worn oak floor". **Only our own code may write it, never a visitor.** The model card of FLUX.2 asks for a content filter wherever people type free text, and we have none yet.
 
@@ -134,7 +135,7 @@ The facts do not lie in the zip files, because Modal volumes fetched our files w
 If you build pairs:
 
 1. Store the first picture without the green for `inpainting` and `hidden_areas`. The mask says where it goes.
-2. Outside the mask, make the target equal to the first picture.
+2. Outside the mask, make the target equal to the first picture. For a lifted photo this means: the lift outside the mask, the true photo inside it ([how and why](../../research/image_to_splat.md#training-pairs)).
 3. Store at least 512 px for `repair` and 768 px for the other two. The loader makes pictures smaller, never larger.
 4. Store all the pictures you have. The loader leaves out the third and the fourth picture of a repair in 15% of the samples each, and the description in half of them.
 
