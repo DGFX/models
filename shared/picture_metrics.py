@@ -4,17 +4,31 @@ from typing import NamedTuple
 import lpips
 import numpy as np
 import torch
+from dreamsim import dreamsim
+from PIL import Image
 from torchmetrics.functional.image import structural_similarity_index_measure
 
 from shared.cameras import Camera
 
 DEPTH_TOLERANCE = 0.01
+DREAMSIM_SIDE = 224
 
 
 class Drawn(NamedTuple):
     picture: torch.Tensor
     depth: torch.Tensor
     camera: Camera
+
+
+def square_around(mask: np.ndarray) -> tuple[slice, ...]:
+    """The smallest square around the mask that DreamSim need not enlarge."""
+    ends = [(places.min(), places.max() + 1) for places in np.nonzero(mask)]
+    side = max(DREAMSIM_SIDE, *(end - start for start, end in ends))
+    starts = [
+        max(0, min((start + end - side) // 2, limit - side))
+        for (start, end), limit in zip(ends, mask.shape, strict=True)
+    ]
+    return tuple(slice(start, start + side) for start in starts)
 
 
 def psnr(squared_error: torch.Tensor) -> float:
@@ -32,6 +46,9 @@ class PictureMetrics:
             for name in ("alex", "vgg")
             for spatial in (False, True)
         }
+        self.dreamsim, self.squeeze = dreamsim(
+            device=device, cache_dir=torch.hub.get_dir()
+        )
 
     def picture_tensor(self, picture: np.ndarray) -> torch.Tensor:
         channels_first = torch.tensor(picture, device=self.device).permute(2, 0, 1)
@@ -43,6 +60,13 @@ class PictureMetrics:
         return self.networks[network, spatial](
             picture, truth, normalize=network == "alex"
         )
+
+    def dreamsim_distance(self, picture: np.ndarray, truth: np.ndarray) -> float:
+        ours, theirs = (
+            self.squeeze(Image.fromarray(values)).to(self.device)
+            for values in (picture, truth)
+        )
+        return self.dreamsim(ours, theirs).item()
 
     @torch.inference_mode()
     def compare(self, picture: np.ndarray, truth: np.ndarray) -> dict[str, float]:
@@ -58,6 +82,7 @@ class PictureMetrics:
                 ).item()
                 for network in ("alex", "vgg")
             },
+            "dreamsim": self.dreamsim_distance(picture, truth),
         }
 
     @torch.inference_mode()
@@ -65,8 +90,9 @@ class PictureMetrics:
         self, picture: np.ndarray, truth: np.ndarray, mask: np.ndarray
     ) -> dict[str, float]:
         inside = torch.tensor(mask, device=self.device)
-        theirs = self.picture_tensor(truth)
-        ours = torch.where(inside, self.picture_tensor(picture), theirs)
+        patched = np.where(mask[..., None], picture, truth)
+        ours, theirs = self.picture_tensor(patched), self.picture_tensor(truth)
+        around = square_around(mask)
         _, similarity = structural_similarity_index_measure(
             ours, theirs, data_range=1.0, return_full_image=True
         )
@@ -81,6 +107,7 @@ class PictureMetrics:
                 .item()
                 for network in ("alex", "vgg")
             },
+            "dreamsim_in_mask": self.dreamsim_distance(patched[around], truth[around]),
         }
 
     def drawn(self, picture: np.ndarray, depth: np.ndarray, camera: Camera) -> Drawn:

@@ -585,3 +585,6 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-26,fill and repair model,L40S,0.0577,0.0189,dgfx-models-lift-first-look-1226-194838: ten lifted photos filled by the untrained model
 2026-12-26,fill and repair model,T4,0.0571,0.0153,dgfx-models-check-photo-lift-1226-194840: the checks of depth and lift for one photo
 2026-12-26,fill and repair model,T4,0.0571,0.0192,dgfx-models-check-photo-lift-1226-195623: the checks of depth and lift for one photo
+2026-12-26,shared base,CPU,0.0428,0.0494,"dgfx-models-check-evaluation-1226-203045: metrics against outside truth, and a stand-in for a model on real photos"
+2026-12-26,shared base,CPU,0.0428,0.0088,"dgfx-models-check-evaluation-1226-204014: metrics against outside truth, and a stand-in for a model on real photos"
+2026-12-26,shared base,T4,0.0303,0.0125,dgfx-models-evaluate-1226-204352: measures 48 pictures

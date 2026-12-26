@@ -12,7 +12,7 @@ import numpy as np
 
 from shared.cameras import Camera, Photo, Reconstruction, pinhole_cameras, read_colmap
 from shared.checks import Checks
-from shared.evaluate import evaluate, measure, packages
+from shared.evaluate import DREAMSIM_COMMIT, evaluate, measure, packages
 from shared.evaluation import (
     Evaluation,
     EvaluationError,
@@ -32,6 +32,13 @@ METHODS = {
     "ours": Method("Ours: the input photo moved with COLMAP's points", "stand-in"),
 }
 BY_HAND = -20 * np.log10(51 / 255)
+DREAMSIM_EXAMPLE = {
+    "ref_1": "b694282ab12110455ccf23650aa745048ffdaf3f80c15ede95cf11528b7741d1",
+    "img_a_1": "1f2ec9cb3cc239c8b37ac8f47508b09a043664ca311559f03295c6ff76bdbadd",
+    "img_b_1": "963392f8698a2defc04cf7d4aaacbce41a63ebaea03c69f0979ff1f2ed8982b0",
+}
+# https://github.com/ssundaram21/dreamsim#quickstart-perceptual-similarity-metric
+DREAMSIM_PUBLISHED = {"img_a_1": 0.4453, "img_b_1": 0.2756}
 
 app = modal.App()
 check_image = packages.uv_pip_install(
@@ -95,9 +102,39 @@ def check_whole_pictures(
     )
     equal = metrics.compare(truth, truth)
     checks.expect(
-        largest_gap(equal, {"psnr": 100, "ssim": 1, "lpips_alex": 0, "lpips_vgg": 0})
+        largest_gap(
+            equal,
+            {"psnr": 100, "ssim": 1, "lpips_alex": 0, "lpips_vgg": 0, "dreamsim": 0},
+        )
         < 1e-6,
-        "a picture compared with itself gives 100 dB, SSIM 1 and LPIPS 0",
+        "a picture compared with itself gives 100 dB, SSIM 1, LPIPS 0 and DreamSim 0",
+    )
+
+
+def check_dreamsim_example(
+    checks: Checks, metrics: "PictureMetrics", folder: Path
+) -> None:
+    pictures = {}
+    for name, checksum in DREAMSIM_EXAMPLE.items():
+        path = folder / f"{name}.png"
+        torch.hub.download_url_to_file(
+            "https://raw.githubusercontent.com/ssundaram21/dreamsim/"
+            f"{DREAMSIM_COMMIT}/images/{name}.png",
+            str(path),
+            checksum,
+            progress=False,
+        )
+        pictures[name] = read_picture(path)
+    ours = {
+        name: metrics.compare(pictures[name], pictures["ref_1"])["dreamsim"]
+        for name in DREAMSIM_PUBLISHED
+    }
+    checks.expect(
+        largest_gap(ours, DREAMSIM_PUBLISHED) < 1e-4,
+        "DreamSim of the example of its authors is "
+        + " and ".join(f"{value:.5f}" for value in ours.values())
+        + ", they publish "
+        + " and ".join(f"{value:.4f}" for value in DREAMSIM_PUBLISHED.values()),
     )
 
 
@@ -135,11 +172,19 @@ def check_masks(
             f"the network of torchmetrics says {theirs:.5f}",
         )
 
+    around = slice(68, 292), slice(178, 402)
+    theirs = metrics.compare(patched[around], truth[around])["dreamsim"]
+    checks.expect(
+        abs(ours["dreamsim_in_mask"] - theirs) < 1e-6,
+        f"DreamSim in a mask is {ours['dreamsim_in_mask']:.5f}, the square of 224 "
+        f"pixels around the mask, cut out by hand, gives {theirs:.5f}",
+    )
+
     noise = np.random.default_rng(1).integers(0, 256, truth.shape, np.uint8)
     elsewhere = np.where(mask[..., None], picture, noise)
     checks.expect(
         metrics.compare_inside(elsewhere, truth, mask) == ours,
-        "noise everywhere outside the mask changes none of the four numbers",
+        "noise everywhere outside the mask changes none of the five numbers",
     )
 
     grey = np.full_like(truth, 100)
@@ -162,11 +207,11 @@ def check_masks(
         for name, value in whole_scores.items()
     }
     checks.expect(
-        max(gaps["psnr"], gaps["ssim"]) < 1e-5
+        max(gaps["psnr"], gaps["ssim"], gaps["dreamsim"]) < 1e-5
         and max(gaps["lpips_alex"], gaps["lpips_vgg"]) < 0.01,
-        "a mask over the whole picture gives the PSNR and SSIM of the whole picture, "
-        f"and LPIPS within {max(gaps['lpips_alex'], gaps['lpips_vgg']):.4f}, because "
-        "its maps are stretched to the size of the picture first",
+        "a mask over the whole picture gives the PSNR, SSIM and DreamSim of the whole "
+        f"picture, and LPIPS within {max(gaps['lpips_alex'], gaps['lpips_vgg']):.4f}, "
+        "because its maps are stretched to the size of the picture first",
     )
 
 
@@ -394,6 +439,7 @@ def check_metrics() -> int:
     check_masks(checks, metrics, picture, truth)
     check_agreement(checks, metrics, truth)
     with tempfile.TemporaryDirectory() as name:
+        check_dreamsim_example(checks, metrics, Path(name))
         check_means(checks, metrics, Path(name))
         check_broken_test_sets(checks, metrics, Path(name))
     return checks.failed
