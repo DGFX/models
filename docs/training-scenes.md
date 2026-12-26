@@ -34,6 +34,9 @@ Every scene has one folder on the volume, `<source>/<scene>/`. A part that the s
 | `sparse/all/` | The cameras of the whole recording, when the source has more of them than we have photos. They have the size of the photos or the video at the source |
 | `points.ply` | The 3D points of the source: `x`, `y`, `z` as float and `red`, `green`, `blue` as uchar |
 | `splat.ply` | The finished splat of the source with every value at full precision. Splats of objects have one more property, `object`: 1 for the object, 0 for the background. In 190 of the uCO3D objects the source does not mark them, and then `notes` says so |
+| `splats/<name>.ply` | A splat that we fitted to the photos ourselves, see [our own splats](#our-own-splats). Every value is a 32 bit float |
+| `splats/<name>.json` | How we made it: the settings, the photos that trained it, and the numbers of each photo that judged it |
+| `splats/<name>.jpg` | Three of the photos that judged it, the last one is the worst. Below them is what the splat shows |
 
 `<photo>` is the full file name, so the mask of `images/kf_000001.jpg` is `masks/kf_000001.jpg.png`. This is the rule of COLMAP. The names of the PPISP photos start with a folder for each camera, for example `nikon/DSC_3893.jpg`. Photos, cameras, points and splat share one world.
 
@@ -48,7 +51,8 @@ Every scene has one folder on the volume, `<source>/<scene>/`. A part that the s
 | `defects` | The defects that the source itself names |
 | `notes` | What we found ourselves, for example that a splat is cropped |
 | `mask_white` | `object`: white is the object. `keep`: white is safe to use, black hides something that does not belong to the place. That can be a whole person, or only a head or a number plate that the source painted over. `notes` says so |
-| `roles` | `train`, `val` or `unknown` for each photo: what the source used it for when it made the splat |
+| `roles` | `train`, `val` or `unknown` for each photo of the recording: whether it trained the splat of the source |
+| `splat_scores` | How well the splat of the source shows the photos that did not train it: the mean `psnr`, `ssim`, `lpips_alex` and `lpips_vgg`, and the number of these photos |
 | `captions`, `scores` | What the source says about the scene and about the quality of its splat |
 | `counts` | The number of photos, masks, depth maps, splats and points, and the size in bytes |
 | `camera_check` | For each part of the scene whether it fits the photos, with the error we measured, and the photos to leave out, see below |
@@ -63,7 +67,7 @@ Each scene has one split, and only the list knows it.
 
 The split belongs to the place. Two scenes of the same place have the same value in the column `place` and the same split. A split never changes. A new scene can join `train` or `val`, but not `locked`.
 
-`pnpm test` checks the list: every scene has a licence we allow, a kind and a split, no place is in two splits, and the locked scenes are still the ones we chose. Two columns are only for this check. `tier` is the group into which Wanderland sorts its scenes, and `photo_roles` says whether we know which photos a splat was made from.
+`pnpm test` checks the list: every scene has a licence we allow, a kind and a split, no place is in two splits, and the locked scenes are still the ones we chose. It also checks [data/splats.csv](../data/splats.csv), the list of our own splats: each has at most a million splats, the good one is there, and nothing in it comes from another split. Two columns are only for this check. `tier` is the group into which Wanderland sorts its scenes, and `photo_roles` says whether we know which photos a splat was made from.
 
 ## Use the scenes in training
 
@@ -109,6 +113,7 @@ def main() -> None:
 | `cameras` | photos with cameras. Single photos have none, and 701 uCO3D objects have only a splat |
 | `depth`, `splat`, `points`, `up` | depth maps, a finished splat, 3D points, a known up direction |
 | `mask` | masks that show where the object is |
+| `own splats` | a good splat and bad ones that we fitted ourselves |
 
 **Open.** `open_training_scene` reads only the small scene file. Everything else is read when you ask for it.
 
@@ -120,9 +125,14 @@ def main() -> None:
 | `photo.read_depth()` | `values`, where 0 means no value, and a `camera` in the size of the depth map. `None` when there is no depth. The sky in TartanAir has a very large value |
 | `photo.read_usable_mask()` | True for the pixels that may be used. False where the source hides something, and in the nine BlendedMVS places with a turning object also where there is no depth. A photo without a mask is true everywhere |
 | `photo.read_object_mask()` | True where the object is, or `None` |
-| `scene.splats` | A list, today with at most one splat. `splat.path` is its file |
+| `scene.splats` | A list with the splat that came with the scene, or an empty one |
+| `scene.own_splats` | A list with the splats that we fitted to its photos, the good one first |
+| `splat.path`, `count`, `drawing` | Its file, the number of splats, and the setting in which it was trained and has to be drawn. The file has a mark for this setting, so `read_ply` knows it too |
+| `splat.name`, `made` | `source`, `good` or the name of its flaw, and one sentence on how it was made |
+| `splat.training_cameras` | The names of all cameras that trained it, also of photos that we do not have. `None` when nobody knows |
 | `splat.trained_on` | Our photos that trained the splat. `None` when nobody knows |
-| `splat.fair_photos` | The photos that are fair for judging the splat, because it was not trained on them. Empty when nobody knows. Today only Wanderland has them, and they are as sure as the lists of the source |
+| `splat.fair_photos` | The photos that are fair for judging the splat, because it was not trained on them. Empty when nobody knows, as in SplatPipe. All splats in `own_splats` of a scene have the same ones |
+| `splat.scores` | The mean PSNR, SSIM and LPIPS (AlexNet and VGG16) on the fair photos. Empty when it was not judged |
 | `scene.read_points()` | The 3D points with `position` and `colour`, or `None` |
 | `scene.recording_cameras` | The cameras of the whole recording by name, also of photos that we do not have. They can have another picture size than our photos |
 | `scene.up`, `units`, `notes`, `defects`, `verdicts`, `licence`, `credit` | What this page says about them |
@@ -197,7 +207,7 @@ uv run copy-scenes blendedmvs
 
 The command starts on Modal through `run_job`, so it prints a forecast and writes the cost into `gpu_runs.csv`. It copies only the scenes that are not finished on the volume, checks sizes or checksums against the source, and names every scene that failed. Run it again after an interruption.
 
-To copy one scene again, delete its folder first with `uv run modal volume rm -r dgfx-models-training-scenes blendedmvs/<scene>`. Copy it again, check its cameras, and run `uv run update-scene-list`, which puts the kind back into the new scene file.
+To copy one scene again, delete its folder first with `uv run modal volume rm -r dgfx-models-training-scenes blendedmvs/<scene>`. This also deletes our own splats of the scene. Copy it again, check its cameras, make the splats again with `uv run fit-scenes blendedmvs/<scene>`, and run `uv run update-scene-list`, which puts the kind back into the new scene file.
 
 ## Add a source
 

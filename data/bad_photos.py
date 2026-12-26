@@ -11,6 +11,7 @@ from scipy.spatial.transform import Rotation
 from torch import Tensor
 from torch.nn.functional import conv2d, pad
 
+from data.camera_errors import project
 from shared.fitting import FitPhoto
 from shared.training_scenes import ScenePhoto
 
@@ -106,26 +107,24 @@ def with_too_little_light(photo: FitPhoto, stops: float) -> FitPhoto:
 
 
 def with_thing(
-    photo: FitPhoto, thing: ScenePhoto, random: np.random.Generator
-) -> FitPhoto:
-    """Puts the object of another photo somewhere into this one."""
+    photo: FitPhoto, thing: ScenePhoto, spot: np.ndarray, size: float
+) -> tuple[FitPhoto, np.ndarray]:
+    """Shows the object of another photo as if it stood at this spot of the scene and
+    had this height there. Also returns which pixels show it."""
     mask = thing.read_object_mask()
-    if mask is None or not mask.any():
-        return photo
+    (middle,), (depth,) = project(spot[None], photo.camera)
+    if mask is None or not mask.any() or depth < size:
+        return photo, np.zeros(photo.picture.shape[:2], bool)
     rows, columns = np.nonzero(mask)
     box = np.s_[rows.min() : rows.max() + 1, columns.min() : columns.max() + 1]
-    height, width = photo.picture.shape[:2]
-    scale = min(
-        random.uniform(0.25, 0.5) * height / mask[box].shape[0],
-        0.8 * width / mask[box].shape[1],
-    )
+    scale = photo.camera.focal[1] * size / depth / mask[box].shape[0]
     cutout, edge = (
         cv2.resize(pixels[box], None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
         for pixels in (thing.read_picture(), mask.astype(np.float32))
     )
-    top = random.integers(height - edge.shape[0] + 1)
-    left = random.integers(width - edge.shape[1] + 1)
-    picture = photo.picture.copy()
-    place = picture[top:, left:][: edge.shape[0], : edge.shape[1]]
-    place[:] = (place + edge[..., None] * (cutout.astype(float) - place)).round()
-    return replace(photo, picture=picture)
+    left, top = middle - np.divide(edge.shape[::-1], 2)
+    shift = np.array([[1, 0, left], [0, 1, top]])
+    frame = (photo.camera.width, photo.camera.height)
+    cutout, edge = (cv2.warpAffine(part, shift, frame) for part in (cutout, edge))
+    picture = photo.picture + edge[..., None] * (cutout.astype(float) - photo.picture)
+    return replace(photo, picture=picture.round().astype(np.uint8)), edge > 0.5

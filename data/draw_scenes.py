@@ -186,7 +186,8 @@ def draw_splats_of_scene(name: str) -> np.ndarray:
         )
         for label, pixels in shown.items()
     ]
-    return np.vstack([write_text(326 * len(tiles), name), stack_rows(tiles, 9)])
+    row = stack_rows(tiles, columns=len(tiles))
+    return np.vstack([write_text(row.shape[1], name), row])
 
 
 @app.function(image=gpu_image, volumes={str(SCENES): volume.read_only()})

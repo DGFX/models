@@ -87,21 +87,26 @@ def read_with_fair_photos(
 
 @app.function(volumes={str(SCENES): volume})
 @paid
-def judge_scenes(names: Sequence[str]) -> dict[str, dict[str, float]]:
-    def read(name: str) -> "tuple[Splat, dict[str, FitPhoto]] | None":
-        splats = open_training_scene(name, purpose_of(name)).splats
-        has_fair_photos = splats and splats[0].fair_photos
-        return read_with_fair_photos(splats[0]) if has_fair_photos else None
+def judge_scenes(names: Sequence[str]) -> dict[str, Mapping[str, float]]:
+    """Returns the scores of these splats, and first finds the ones that are missing."""
 
-    found = {}
+    def open_splat(name: str) -> FinishedSplat | None:
+        scene = open_training_scene(name, purpose_of(name), accept_wrong=["splat"])
+        splats = scene.splats
+        return splats[0] if splats and splats[0].fair_photos else None
+
     with ThreadPoolExecutor(8) as threads:
+        opened = zip(names, threads.map(open_splat, names), strict=True)
+        splats = {name: splat for name, splat in opened if splat}
+        found = {name: splat.scores for name, splat in splats.items() if splat.scores}
+        missing = [name for name in splats if name not in found]
         # Not all at once, because they would not fit into the memory.
-        for some in batched(names, 8):
-            for name, parts in zip(some, threads.map(read, some), strict=True):
-                if parts:
-                    scores, _ = judge(*parts)
-                    found[name] = {**mean_scores(scores), "photos": len(scores)}
-    change_scenes({name: {"splat_scores": scores} for name, scores in found.items()})
+        for some in batched(missing, 8):
+            parts = threads.map(read_with_fair_photos, map(splats.__getitem__, some))
+            for name, (splat, photos) in zip(some, parts, strict=True):
+                scores, _ = judge(splat, photos)
+                found[name] = {**mean_scores(scores), "photos": len(scores)}
+    change_scenes({name: {"splat_scores": found[name]} for name in missing})
     return found
 
 
@@ -109,6 +114,7 @@ def main() -> None:
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("source")
     parser.add_argument("--first", type=int, help="only so many scenes")
+    parser.add_argument("--containers", type=int, default=4)
     options = parser.parse_args()
     names = [
         name
@@ -117,18 +123,24 @@ def main() -> None:
         and row["photo_roles"] == "known"
         and row["photos"] != "0"
     ][: options.first]
+    shares = [names[place :: options.containers] for place in range(options.containers)]
     job = Job(
         name="judge-splats",
         work=WORK,
         note=f"judges the splats of {len(names)} scenes of {options.source}",
-        expected_minutes=1 + len(names) / 60,
-        max_minutes=10 + len(names) / 15,
-        gpu="T4",
+        expected_minutes=0.5 + len(shares[0]) / 40,
+        max_minutes=3 + len(shares[0]) / 20,
+        gpu="A10",
         cores=2,
         memory_gib=8,
+        containers=options.containers,
     )
-    (found,) = run_job(job, judge_scenes, [(names,)])
-    print(f"judged the splats of {len(found)} of {len(names)} scenes")
+    found = {
+        name: scores
+        for share in run_job(job, judge_scenes, [(share,) for share in shares])
+        for name, scores in share.items()
+    }
+    print(f"{len(found)} of these {len(names)} scenes have a splat with fair photos")
     for score in next(iter(found.values())):
         ordered = sorted(found, key=lambda name: found[name][score])
         shown = [ordered[place] for place in (0, len(ordered) // 2, -1)]

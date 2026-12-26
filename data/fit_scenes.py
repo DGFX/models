@@ -37,9 +37,9 @@ FEWEST_PHOTOS = 40
 CIRCLES = (
     "uco3d/193-5947-21796",
     "uco3d/40-61012-65840",
-    "uco3d/410-51171-46013",
     "uco3d/54-82948-21343",
     "uco3d/597-89874-34075",
+    "uco3d/614-63972-96131",
     "uco3d/94-70024-96907",
 )
 # Postshot trains like this by default, so many files of users look like that.
@@ -93,6 +93,7 @@ class Taken:
 
     photos: "list[FitPhoto]"
     flaw: str = ""
+    points_of_things: Sequence[tuple[np.ndarray, np.ndarray]] = ()
 
 
 @dataclass(frozen=True)
@@ -175,6 +176,8 @@ def take_dark(place: Place, random: np.random.Generator) -> Taken:
 
 
 def take_with_moving_thing(place: Place, random: np.random.Generator) -> Taken:
+    """Lets an object pass through the place twelve times, each time before the eyes
+    of a few neighbouring photos."""
     purpose = purpose_of(place.scene.name)
     (name,) = choose_training_scenes(
         purpose,
@@ -183,15 +186,43 @@ def take_with_moving_thing(place: Place, random: np.random.Generator) -> Taken:
         count=1,
         seed=int(random.integers(2**31)),
     )
-    views = open_training_scene(name, purpose).photos
-    shown = random.random(len(place.others)) < 0.4
-    turns = iter(np.linspace(0, len(views) - 1, shown.sum()).astype(int))
-    photos = [
-        with_thing(photo, views[next(turns)], random) if is_shown else photo
-        for photo, is_shown in zip(place.others, shown, strict=True)
-    ]
+    views = cycle(open_training_scene(name, purpose).photos)
+    photos = {photo.camera.name: photo for photo in place.others}
+    changed, points = set(), []
+    for _ in range(12):
+        near = near_one_another(place.others, max(3, len(photos) // 15), random)
+        camera = near[len(near) // 2].camera
+        depths = [depth[depth > 0] for depth in place.read_depths([camera.name])]
+        away = min([place.distance, *map(np.median, depths)]) / 2
+        size = 0.4 * away * camera.height / camera.focal[1]
+        middle = np.array([[camera.width / 2, camera.height / 2]])
+        (start,) = lift(middle, np.array([away]), camera)
+        steps = (
+            np.linspace(-1, 1, len(near))[:, None]
+            * size
+            * camera.world_to_camera[0, :3]
+        )
+        for photo, step, view in zip(near, steps, views, strict=False):
+            seen_in = photos[photo.camera.name]
+            shown, is_thing = with_thing(seen_in, view, start + step, size)
+            rows, columns = np.nonzero(is_thing)
+            if not len(rows):
+                continue
+            picks = random.integers(len(rows), size=300)
+            pixels = np.column_stack([columns, rows])[picks]
+            _, depth = project((start + step)[None], photo.camera)
+            points.append(
+                (
+                    lift(pixels, np.repeat(depth, len(picks)), photo.camera),
+                    shown.picture[rows[picks], columns[picks]],
+                )
+            )
+            photos[photo.camera.name] = shown
+            changed.add(photo.camera.name)
     return Taken(
-        photos, f"{shown.sum()} of them with the object of {name} in a changing place"
+        [*photos.values()],
+        f"{len(changed)} of them with the object of {name} moving through",
+        points,
     )
 
 
@@ -279,7 +310,10 @@ def fit_splat(place: Place, way: str, settings: Settings) -> OwnSplat:
     torch.manual_seed(int.from_bytes(digest[:4]))
     taken = WAYS[way](place, random)
     points = find_start_points(place, taken.photos, settings.start_points, random)
-    start = splat_from_points(*points, settings.max_splats)
+    positions, colours = zip(points, *taken.points_of_things, strict=True)
+    start = splat_from_points(
+        np.concatenate(positions), np.concatenate(colours), settings.max_splats
+    )
     ready = time.monotonic()
 
     fit = Fit(
