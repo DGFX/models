@@ -634,3 +634,19 @@ started,work,gpu,estimate_usd,actual_usd,note
 2026-12-26,compressor,L4,0.0045,0.0027,"dgfx-models-compressor-wanted-1226-202341: writes the splats that both sides start from, 1 scenes"
 2026-12-26,compressor,CPU,0.0428,0.0104,dgfx-models-compressor-tool-thins-1226-202423: the public tool thins 1 scenes to 3 sizes
 2026-12-26,compressor,CPU,0.0011,0.0000,"dgfx-models-compressor-same-files-1226-202638: compares the files of the whole command with the earlier ones, byte for byte, one scene"
+2026-12-26,training scenes,T4,0.0413,0.0156,dgfx-models-judge-source-splats-1226-201451: looks for held-out photos of 8 uCO3D and 19 SplatPipe splats
+2026-12-26,training scenes,CPU,0.0055,0.0039,dgfx-models-look-at-sources-1226-201451: brightness of the PPISP photos and the circles of uCO3D
+2026-12-26,training scenes,T4,0.0582,0.0348,dgfx-models-find-held-out-1226-202355: looks for held-out photos of 60 uCO3D splats
+2026-12-26,training scenes,L4,0.0762,0.0221,"dgfx-models-fit-scenes-smoke-1226-204042: a few steps of every kind of our own splats, and one small case that must overfit"
+2026-12-26,training scenes,L40S,0.1001,0.0224,dgfx-models-fits-per-card-l40s-1226-204553: how many small fits one card carries at the same time
+2026-12-26,training scenes,L4,0.0480,0.0217,dgfx-models-fits-per-card-l4-1226-204553: how many small fits one card carries at the same time
+2026-12-26,training scenes,A10,0.0584,0.0195,dgfx-models-fits-per-card-a10-1226-204552: how many small fits one card carries at the same time
+2026-12-26,training scenes,A10,0.4956,0.5353,"dgfx-models-fit-settings-1226-204911: what fewer steps, fewer splats and smaller photos cost in quality on three places"
+2026-12-26,training scenes,T4,0.0635,0.0021,dgfx-models-prove-held-out-1226-205054: compares our PSNR of 60 uCO3D objects with the one of the source
+2026-12-26,training scenes,T4,0.0635,0.0500,dgfx-models-prove-held-out-1226-205115: compares our PSNR of 60 uCO3D objects with the one of the source
+2026-12-26,training scenes,T4,0.0635,0.0426,dgfx-models-prove-held-out-1226-205218: compares our PSNR of 60 uCO3D objects with the one of the source
+2026-12-26,training scenes,T4,0.0582,0.0585,dgfx-models-confirm-held-out-1226-205829: looks at 60 other uCO3D splats whether every tenth photo is held out
+2026-12-26,training scenes,A10,0.1092,0.0930,dgfx-models-fit-scenes-1226-210312: our own splats of 5 training scenes
+2026-12-26,training scenes,CPU,0.0005,0.0000,dgfx-models-uco3d-roles-1226-210352: writes into the scene files of uCO3D which photos did not train the splat
+2026-12-26,training scenes,CPU,0.0063,0.0026,dgfx-models-uco3d-roles-1226-210426: writes into the scene files of uCO3D which photos did not train the splat
+2026-12-26,training scenes,A10,2.1019,,dgfx-models-fit-scenes-1226-211200: our own splats of 100 training scenes

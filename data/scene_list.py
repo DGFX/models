@@ -1,4 +1,5 @@
-"""Reads and checks the list of all training scenes, see docs/training-scenes.md."""
+"""Reads and checks the lists of all training scenes and of our own splats of them,
+see docs/training-scenes.md."""
 
 import csv
 import sys
@@ -12,6 +13,7 @@ from typing import Literal, get_args
 from shared.locked_scenes import LockedSceneError, refuse_test_scenes
 
 SCENE_LIST = Path("data/scenes.csv")
+OWN_SPLATS = Path("data/splats.csv")
 COUNTS = ("photos", "masks", "depth_maps", "splats", "points")
 PARTS = ("cameras", "depth", "splat", "points", "mask", "up")
 COLUMNS = (
@@ -28,6 +30,23 @@ COLUMNS = (
     "tier",
     "photo_roles",
 )
+SPLAT_COLUMNS = (
+    "source",
+    "scene",
+    "splat",
+    "made",
+    "drawing",
+    "steps",
+    "splats",
+    "photos",
+    "fair_photos",
+    "psnr",
+    "ssim",
+    "lpips_alex",
+    "lpips_vgg",
+)
+MOST_SPLATS = 1_000_000
+MOST_BAD_SPLATS = 8
 LICENCES = {
     "blendedmvs": "CC BY 4.0",
     "megalith": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -77,30 +96,39 @@ WANDERLAND_TAGS_NOT_ABOUT_QUALITY = {
 }
 
 type Scene = Mapping[str, str]
+type OwnSplat = Mapping[str, str]
+
+
+def read_table(path: Path, columns: Sequence[str]) -> dict[int, dict[str, str]]:
+    """Returns the rows by their line in the file."""
+    with path.open(newline="") as table:
+        rows = csv.DictReader(table, strict=True)
+        if tuple(rows.fieldnames or ()) != tuple(columns):
+            sys.exit(f"{path}: the first line has to be {','.join(columns)}")
+        found = {}
+        for row in rows:
+            if None in row or None in row.values():
+                sys.exit(
+                    f"{path} line {rows.line_num}: "
+                    f"this line does not have {len(columns)} columns"
+                )
+            found[rows.line_num] = row
+        return found
 
 
 def read_scene_list() -> dict[int, dict[str, str]]:
-    """Returns the scenes by their line in the file."""
-    with SCENE_LIST.open(newline="") as table:
-        rows = csv.DictReader(table, strict=True)
-        if tuple(rows.fieldnames or ()) != COLUMNS:
-            sys.exit(f"{SCENE_LIST}: the first line has to be {','.join(COLUMNS)}")
-        scenes = {}
-        for scene in rows:
-            if None in scene or None in scene.values():
-                sys.exit(
-                    f"{SCENE_LIST} line {rows.line_num}: "
-                    f"this line does not have {len(COLUMNS)} columns"
-                )
-            scenes[rows.line_num] = scene
-        return scenes
+    return read_table(SCENE_LIST, COLUMNS)
+
+
+def read_own_splats() -> dict[int, dict[str, str]]:
+    return read_table(OWN_SPLATS, SPLAT_COLUMNS)
 
 
 def defects_of(scene: Scene) -> set[str]:
     return set(filter(None, scene["defects"].split("; ")))
 
 
-def name_of(scene: Scene) -> str:
+def name_of(scene: Scene | OwnSplat) -> str:
     return f"{scene['source']}/{scene['scene']}"
 
 
@@ -283,9 +311,43 @@ def check_numbers(scenes: Sequence[Scene]) -> Iterator[str]:
         )
 
 
-def stop_if_any(problems: Sequence[str]) -> None:
+def check_own_splat(splat: OwnSplat, splits: Mapping[str, str]) -> Iterator[str]:
+    """Checks what one row can tell. `splits` has the split of every listed scene."""
+    if name_of(splat) not in splits:
+        yield "its scene is not in the list of scenes"
+        return
+    if int(splat["splats"]) > MOST_SPLATS:
+        yield f"it has {splat['splats']} splats, and {MOST_SPLATS} are the limit"
+    if splat["drawing"] not in ("classic", "antialiased"):
+        yield f"the drawing setting {splat['drawing']!r} is not one that we train with"
+    for word in splat["made"].split():
+        if splits.get(word, splits[name_of(splat)]) != splits[name_of(splat)]:
+            yield f"it shows something of {word}, which is in another split"
+
+
+def check_own_splats(
+    splats: Mapping[int, OwnSplat], splits: Mapping[str, str]
+) -> Iterator[str]:
+    of_scene = defaultdict[str, list[OwnSplat]](list)
+    for line, splat in splats.items():
+        of_scene[name_of(splat)].append(splat)
+        for problem in check_own_splat(splat, splits):
+            yield f"line {line}, {name_of(splat)} {splat['splat']}: {problem}"
+    for name, own in of_scene.items():
+        kinds = [splat["splat"] for splat in own]
+        if kinds[0] != "good":
+            yield f"{name}: the first splat has to be the good one"
+        if len(set(kinds)) < len(kinds):
+            yield f"{name}: a splat is there twice"
+        if len(kinds) > 1 + MOST_BAD_SPLATS:
+            yield f"{name}: there are more than {MOST_BAD_SPLATS} bad splats"
+        if len({(splat["drawing"], splat["fair_photos"]) for splat in own}) > 1:
+            yield f"{name}: its splats have different drawing settings or fair photos"
+
+
+def stop_if_any(problems: Sequence[str], path: Path = SCENE_LIST) -> None:
     if problems:
-        sys.exit("\n".join(f"{SCENE_LIST}: {problem}" for problem in problems))
+        sys.exit("\n".join(f"{path}: {problem}" for problem in problems))
 
 
 def main() -> None:
@@ -303,3 +365,8 @@ def main() -> None:
     problems += check_numbers(list(scenes.values()))
     stop_if_any(problems)
     print(f"{SCENE_LIST}: {len(scenes)} scenes, no problem found")
+
+    splats = read_own_splats()
+    splits = {name_of(scene): scene["split"] for scene in scenes.values()}
+    stop_if_any(list(check_own_splats(splats, splits)), OWN_SPLATS)
+    print(f"{OWN_SPLATS}: {len(splats)} splats, no problem found")

@@ -16,6 +16,8 @@ from data.camera_errors import (
     project,
 )
 from data.copying import SCENES, WORK, image, list_folders, volume
+from data.judge_splats import image as gpu_image
+from data.judge_splats import judge, purpose_of
 from data.scene import (
     encode,
     is_finished,
@@ -30,10 +32,15 @@ from data.scene import (
     read_scene,
     spread,
 )
+from data.scene_list import name_of, read_own_splats, read_scene_list
 from shared.cameras import Camera
 from shared.modal_jobs import Job, paid, run_job
+from shared.splats import read_ply
+from shared.training_scenes import open_training_scene
 
 app = modal.App(image=image)
+with gpu_image.imports():
+    from shared.fitting import FitPhoto
 
 
 def write_text(width: int, text: str) -> np.ndarray:
@@ -128,6 +135,18 @@ def draw_photo_with_clouds(
     return np.vstack([write_text(tile.shape[1], folder.name), tile])
 
 
+def encode_with_credit(sheet: np.ndarray, folder: Path) -> bytes:
+    scene = read_scene(folder)
+    credit = f"Photos: {scene['credit']}, {scene['licence']}"
+    lines = [write_text(sheet.shape[1], line) for line in (credit, scene["url"])]
+    sheet = np.vstack([sheet, *lines])
+    for quality in range(88, 20, -4):
+        jpeg = encode(".jpg", sheet, [cv2.IMWRITE_JPEG_QUALITY, quality])
+        if len(jpeg) < 290_000:
+            return jpeg
+    raise ValueError("the sheet is over 300 KB, show fewer photos")
+
+
 @app.function(volumes={str(SCENES): volume.read_only()})
 @paid
 def draw_overlay(source: str, shown: Sequence[str]) -> bytes:
@@ -141,15 +160,40 @@ def draw_overlay(source: str, shown: Sequence[str]) -> bytes:
     sheet = stack_rows(
         tiles, columns=max(1, 1700 // max(tile.shape[1] for tile in tiles))
     )
-    scene = read_scene(SCENES / source / shown[0].partition("/")[0])
-    credit = f"Photos: {scene['credit']}, {scene['licence']}"
-    lines = [write_text(sheet.shape[1], line) for line in (credit, scene["url"])]
-    sheet = np.vstack([sheet, *lines])
-    for quality in range(88, 20, -4):
-        jpeg = encode(".jpg", sheet, [cv2.IMWRITE_JPEG_QUALITY, quality])
-        if len(jpeg) < 290_000:
-            return jpeg
-    raise ValueError("the sheet is over 300 KB, show fewer photos")
+    return encode_with_credit(sheet, SCENES / source / shown[0].partition("/")[0])
+
+
+def draw_splats_of_scene(name: str) -> np.ndarray:
+    """Shows a photo in the middle of the fair ones, and each splat in its place."""
+    scene = open_training_scene(name, purpose_of(name))
+    splats = scene.own_splats or scene.splats
+    photo = splats[0].fair_photos[len(splats[0].fair_photos) // 2]
+    if photo.camera is None:
+        raise ValueError(f"{name} has no cameras")
+    truth = FitPhoto(photo.read_picture(), photo.camera)
+    height = round(320 * photo.camera.height / photo.camera.width)
+    shown = {"photo": truth.picture}
+    for splat in splats:
+        scores, drawn = judge(read_ply(splat.path), {photo.name: truth})
+        label = f"{splat.name}, here {scores[photo.name]['psnr']:.1f} dB"
+        shown[f"{label}, all {splat.scores['psnr']:.1f}"] = drawn[photo.name]
+    tiles = [
+        np.vstack(
+            [
+                write_text(320, label),
+                cv2.resize(pixels, (320, height), interpolation=cv2.INTER_AREA),
+            ]
+        )
+        for label, pixels in shown.items()
+    ]
+    return np.vstack([write_text(326 * len(tiles), name), stack_rows(tiles, 9)])
+
+
+@app.function(image=gpu_image, volumes={str(SCENES): volume.read_only()})
+@paid
+def draw_splats(names: Sequence[str]) -> bytes:
+    sheet = stack_rows([draw_splats_of_scene(name) for name in names], columns=1)
+    return encode_with_credit(sheet[..., ::-1], SCENES / names[0])
 
 
 @app.function(volumes={str(SCENES): volume.read_only()})
@@ -175,12 +219,29 @@ def draw_contact(source: str, scenes: Sequence[str]) -> bytes:
     return encode(".jpg", page, [cv2.IMWRITE_JPEG_QUALITY, 85])
 
 
+def choose_best_typical_worst(source: str) -> list[str]:
+    """Goes by our good splats. Leaves out the locked scenes, which nobody looks at."""
+    locked = {
+        name_of(scene)
+        for scene in read_scene_list().values()
+        if scene["split"] == "locked"
+    }
+    good = sorted(
+        (float(splat["psnr"]), name_of(splat))
+        for splat in read_own_splats().values()
+        if splat["source"] == source
+        and splat["splat"] == "good"
+        and name_of(splat) not in locked
+    )
+    return [good[place][1].split("/")[1] for place in (-1, len(good) // 2, 0)]
+
+
 def main() -> None:
     parser = ArgumentParser(description="Draws pictures of the training scenes.")
-    parser.add_argument("sheet", choices=["overlay", "contact"])
+    parser.add_argument("sheet", choices=["overlay", "contact", "splats"])
     parser.add_argument("source")
     parser.add_argument(
-        "--out", required=True, type=Path, help="a file for overlay, else a folder"
+        "--out", required=True, type=Path, help="a folder for contact, else a file"
     )
     parser.add_argument(
         "--show",
@@ -189,8 +250,16 @@ def main() -> None:
     )
     options = parser.parse_args()
     source, out = options.source, options.out
-    shown = options.show.split(",") if options.show else list_folders(source)
-    if options.sheet == "overlay":
+    if options.show:
+        shown = options.show.split(",")
+    elif options.sheet == "splats":
+        shown = choose_best_typical_worst(source)
+    else:
+        shown = list_folders(source)
+    if options.sheet == "splats":
+        draw, inputs = draw_splats, [([f"{source}/{scene}" for scene in shown],)]
+        paths = [out]
+    elif options.sheet == "overlay":
         draw, inputs = draw_overlay, [(source, shown if options.show else shown[:4])]
         paths = [out]
     else:
@@ -202,8 +271,9 @@ def main() -> None:
         note=f"draws {len(inputs)} pictures of the scenes of {source}",
         expected_minutes=1,
         max_minutes=10,
+        gpu="T4" if options.sheet == "splats" else "CPU",
         cores=1,
-        memory_gib=2,
+        memory_gib=4,
         containers=min(4, len(inputs)),
     )
     for path, picture in zip(paths, run_job(job, draw, inputs), strict=True):

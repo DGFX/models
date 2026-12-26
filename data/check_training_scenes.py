@@ -28,6 +28,8 @@ from data.camera_errors import (
     project,
 )
 from data.copying import WORK
+from data.judge_splats import image as gpu_image
+from data.judge_splats import judge, mean_scores, purpose_of, read_with_fair_photos
 from data.scene import (
     count_vertices,
     read_depth,
@@ -35,13 +37,20 @@ from data.scene import (
     read_mask,
     read_scene,
     read_some_rows,
+    spread,
 )
-from data.scene_list import Scene, name_of, read_scene_list
+from data.scene_list import (
+    OwnSplat,
+    Scene,
+    name_of,
+    read_own_splats,
+    read_scene_list,
+)
 from shared.cameras import Camera
 from shared.checks import Checks
 from shared.locked_scenes import LockedSceneError
 from shared.modal_jobs import Job, paid, run_job
-from shared.splats import POSITION, read_ply
+from shared.splats import POSITION, Splat, read_ply, read_ply_header
 from shared.training_scenes import (
     TURNING_OBJECTS,
     DepthMap,
@@ -149,10 +158,11 @@ def compare_scene(scene: TrainingScene, row: Scene) -> Findings:
         "it has the splat that the list counts": len(scene.splats) == (splat_count > 0)
         and splat_count == int(row["splats"])
         and all(count_vertices(splat.path) == splat_count for splat in scene.splats),
-        "the photos of the splat have the right roles": all(
+        "the photos and cameras of the splat have the right roles": all(
             [photo.name for photo in splat.trained_on or []] == of_role["train"]
             and [photo.name for photo in splat.fair_photos] == of_role["val"]
-            and (splat.trained_on is not None) == knows_roles
+            and (splat.training_cameras is not None) == knows_roles
+            and set(splat.training_cameras or ()) <= {*recording, *wrong}
             for splat in scene.splats
         ),
         "it has the points that the list counts": ("points" in scene.parts)
@@ -176,6 +186,43 @@ def compare_scene(scene: TrainingScene, row: Scene) -> Findings:
             }
         ),
     )
+
+
+def compare_own_splats(scene: TrainingScene, rows: Sequence[OwnSplat]) -> Findings:
+    """Compares our own splats with their list and the headers of their files."""
+    files = {path.stem for path in (scene.folder / "splats").glob("*.json")}
+    fair = [[photo.name for photo in splat.fair_photos] for splat in scene.own_splats]
+    differences = []
+    for splat, row in zip(scene.own_splats, rows, strict=True):
+        header = read_ply_header(splat.path)
+        (vertex,) = header.elements
+        trained_on = {photo.name for photo in splat.trained_on or ()}
+        statements = {
+            "it is as the list says": (splat.name, splat.made, splat.drawing)
+            == (row["splat"], row["made"], row["drawing"])
+            and splat.count == vertex.count == int(row["splats"])
+            and len(trained_on) == int(row["photos"])
+            and all(
+                f"{score:.3f}" == row[name] for name, score in splat.scores.items()
+            ),
+            "its file names the drawing setting": splat.drawing
+            == Splat(np.empty(0, vertex.dtype), header.notes).drawing,
+            "all its values are 32 bit floats": all(
+                vertex.dtype[name] == np.float32 for name in vertex.dtype.names or ()
+            ),
+            "no photo of the scene that trained one splat judges another": all(
+                trained_on.isdisjoint(photos) for photos in fair
+            )
+            and fair[0] == fair[-1],
+        }
+        differences += [
+            f"{scene.name}, {splat.name}: {name}"
+            for name, holds in statements.items()
+            if not holds
+        ]
+    if files != {row["splat"] for row in rows}:
+        differences.append(f"{scene.name}: the list has other splats than the folder")
+    return Findings(differences, Counter({"own splats": len(rows)}))
 
 
 def compare_photo(scene: TrainingScene, photo: ScenePhoto) -> Findings:
@@ -256,10 +303,14 @@ def count_wrong_parts(scene: TrainingScene) -> int:
 @paid
 def open_scenes(names: Sequence[str], purpose: Purpose) -> Findings:
     rows = {name_of(row): row for row in read_scene_list().values()}
+    own_splats = defaultdict(list)
+    for row in read_own_splats().values():
+        own_splats[name_of(row)].append(row)
 
     def open_scene(name: str) -> Findings:
         scene = open_training_scene(name, purpose, accept_wrong=PARTS)
         findings = compare_scene(scene, rows[name])
+        findings.add(compare_own_splats(scene, own_splats[name]))
         findings.counts["wrong parts asked for"] = count_wrong_parts(scene)
         findings.counts["wrong parts"] = count_wrong_parts(
             open_training_scene(name, purpose)
@@ -356,6 +407,26 @@ def read_whole_scene(name: str) -> SceneReading:
         findings.add(compare_photo(scene, photo))
     carried = carry_points(scene) if "depth" in scene.parts else None
     return SceneReading(name, findings, seconds, carried)
+
+
+@app.function(image=gpu_image)
+@paid
+def draw_again(names: Sequence[str]) -> dict[str, tuple[float, float, float]]:
+    """Returns the stored PSNR of each splat, the one of its file, and the one with
+    the drawing setting that it was not trained with."""
+    found = {}
+    for name in names:
+        scene = open_training_scene(name, purpose_of(name))
+        for finished in [*scene.splats, *scene.own_splats]:
+            splat, photos = read_with_fair_photos(finished)
+            other = "classic" if finished.drawing == "antialiased" else "antialiased"
+            again, wrong = (
+                mean_scores(judge(drawn, photos)[0])["psnr"]
+                for drawn in (splat, splat.with_drawing(other))
+            )
+            label = f"{name} {finished.name}, {finished.drawing}"
+            found[label] = (finished.scores["psnr"], again, wrong)
+    return found
 
 
 def sentence_of(ask: Callable[[], object]) -> str:
@@ -541,6 +612,37 @@ def check_some_scenes(checks: Checks, rows: Mapping[str, Scene]) -> None:
         )
 
 
+def check_some_splats(checks: Checks) -> None:
+    drawing = {name_of(splat): splat["drawing"] for splat in read_own_splats().values()}
+    names = choose_training_scenes("train", needs=["own splats"])
+    antialiased = [name for name in names if drawing[name] == "antialiased"]
+    classic = [name for name in names if drawing[name] == "classic"]
+    shown = [*spread(antialiased, 3), *spread(classic, 5)]
+    job = Job(
+        name="draw-again",
+        work=WORK,
+        note="draws some splats of the shared reader and compares the PSNR",
+        expected_minutes=3,
+        max_minutes=8,
+        gpu="T4",
+        memory_gib=8,
+    )
+    (found,) = run_job(job, draw_again, [(shown,)])
+    apart = max(abs(stored - again) for stored, again, _ in found.values())
+    checks.expect(
+        apart < 0.01,
+        f"{len(found)} splats have the stored PSNR again when they are read and drawn, "
+        f"at most {apart:.4f} dB apart",
+    )
+    own = {label: psnr for label, psnr in found.items() if " source" not in label}
+    gain = {label: again - wrong for label, (_, again, wrong) in own.items()}
+    checks.expect(
+        min(gain.values()) > 0,
+        "each of our own splats is better with the drawing setting of its file than "
+        "with the other one: " + ", ".join(f"{k}: {v:.2f} dB" for k, v in gain.items()),
+    )
+
+
 def main() -> None:
     ArgumentParser(description=__doc__).parse_args()
     checks = Checks()
@@ -549,4 +651,5 @@ def main() -> None:
     check_refusals(checks, rows)
     check_all_scenes(checks, rows)
     check_some_scenes(checks, rows)
+    check_some_splats(checks)
     checks.finish()
