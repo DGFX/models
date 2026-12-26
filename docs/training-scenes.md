@@ -129,7 +129,7 @@ def main() -> None:
 
 - **Parts with the verdict `no` stay out**, and `choose_training_scenes` prints how many scenes it left out for that. Name the parts in `accept_wrong`, in both calls, to get them anyway. Parts with `unknown` come out.
 - **The first word is the split that you want**, `"train"` or `"val"`. A scene of another split does not open. The locked scenes open only with `"final table"`. Use it once, for the final table of a finished model.
-- `uv run check-training-scenes` opens every scene of `train` and `val` on Modal and compares what comes out with the list, the scene files and OpenCV. It costs less than 0.05 USD.
+- `uv run check-training-scenes` opens every scene of `train` and `val` on Modal and compares it with the list and its scene file. In some scenes of every source it also compares the pixels with OpenCV and carries points from photo to photo. It costs less than 0.05 USD.
 
 ## How we checked the cameras
 
