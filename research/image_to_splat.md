@@ -402,7 +402,7 @@ It answers two questions: which generator follows our camera, and which one give
 - Hidden area, geometry: run the same depth model on the completed view and on the true photo, fit one scale, and report the relative depth error inside the holes. The room LoRA shows why: its gain sits in the geometry, not in LPIPS.
 - Holes: share of pixels with rendered opacity below 0.5.
 - Agreement between views: `Agreement` and `Conflicts` of `uv run evaluate` on a side path. We do not use MEt3R, because its default backbones are CC BY-NC-SA.
-- `uv run evaluate` measures PSNR, SSIM, LPIPS (AlexNet and VGG), the same inside a mask, and the agreement. DreamSim, DINOv2, KID and MUSIQ are not part of it yet.
+- `uv run evaluate` measures PSNR, SSIM, LPIPS (AlexNet and VGG), DreamSim, the same inside a mask, and the agreement. DINOv2, KID and MUSIQ are not part of it yet.
 - Time and peak memory.
 - Mean of three seeds for every method with random sampling.
 
