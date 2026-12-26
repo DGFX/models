@@ -6,9 +6,8 @@ from torch import Tensor
 
 from models.compressor.drawings import DRAWING
 from models.compressor.sog import FLAT_COLOUR, morton_order, rotation_matrices
-from models.compressor.tensors import pick
 from shared.cameras import Camera
-from shared.renderer import SplatTensors, blend, world_to_camera
+from shared.renderer import SplatTensors, render_features, world_to_camera
 
 PIXEL_BLUR = 0.3
 COVERAGE = 0.5
@@ -35,7 +34,7 @@ def measure_sight(splats: SplatTensors, cameras: list[Camera]) -> Sight:
     scaled = torch.zeros_like(clear)
     for camera in cameras:
         marks = torch.zeros(len(clear), 1, device=device, requires_grad=True)
-        marked = blend(splats, camera, marks, DRAWING)[..., 0]
+        marked, _ = render_features(splats, [camera], marks, DRAWING)
         (filled,) = torch.autograd.grad(marked.sum(), marks)
         rows = filled.nonzero()[:, 0]
         to_camera = world_to_camera(splats, camera)
@@ -282,6 +281,6 @@ def merge_pairs(
         place = is_left.cumsum(0) - 1
         known = parent[partners]
         known = torch.where(is_left[known], place[known], place)[is_left]
-        crowd, given = crowd[is_left], pick(given, is_left)
+        crowd, given = crowd[is_left], given.pick(is_left)
         is_joined = is_joined[is_left]
     return splats_of(crowd, given, is_joined), weight(crowd)

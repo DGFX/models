@@ -3,7 +3,7 @@ from dataclasses import replace
 import torch
 from torch import Tensor
 
-from models.compressor.tensors import coverage, pick
+from models.compressor.tensors import coverage
 from shared.cameras import Camera
 from shared.renderer import SplatTensors
 
@@ -11,7 +11,7 @@ from shared.renderer import SplatTensors
 def needed_floaters(
     splats: SplatTensors, is_flagged: Tensor, cameras: list[Camera]
 ) -> Tensor:
-    others = pick(splats, ~is_flagged)
+    others = splats.pick(~is_flagged)
     is_needed = torch.zeros_like(is_flagged)
     for camera in cameras:
         with torch.no_grad():

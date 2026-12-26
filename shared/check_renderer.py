@@ -27,7 +27,6 @@ SAMPLES = (
     "467602e5fb483717f1b83a7cc3b63a11d1f1b6ab/samples"
 )
 SHEET = Path(__file__).with_name("renderer-check.webp")
-FAST_ENOUGH = 40
 
 app = modal.App()
 image = (
@@ -56,7 +55,10 @@ with image.imports():
         SplatTensors,
         render,
         render_colour,
+        render_features,
+        seen_colours,
         to_tensors,
+        world_to_camera,
     )
 
 
@@ -144,11 +146,6 @@ def check_by_hand(checks: Checks) -> None:
                 "their centre, have the colour, alpha, depth, features, weights and "
                 f"rows worked out by hand (largest error {error:.1e})",
             )
-        alone = render_colour(to_tensors(splat), camera, drawing, background.tolist())
-        checks.expect(
-            (alone - view.colour).abs().max().item() < 1e-6,
-            f"{drawing}: render_colour draws the same colours as render",
-        )
         normal = render(to_tensors(flat), camera, drawing).normals[20, 30].tolist()
         checks.expect(
             np.allclose(normal, (0, math.sin(turned), -math.cos(turned)), atol=1e-4),
@@ -285,11 +282,10 @@ def check_against_programs(
                 setting: pixels(render(splat, camera, setting)) for setting in DRAWINGS
             }
             scores = {setting: psnr(ours[setting], theirs) for setting in DRAWINGS}
-            fast = f"{drawing}-fast"
             others = max(
                 score
                 for setting, score in scores.items()
-                if setting not in (drawing, fast)
+                if setting not in (drawing, "web-viewer-fast")
             )
             difference = np.abs(ours[drawing] - theirs)
             checks.expect(
@@ -299,10 +295,11 @@ def check_against_programs(
                 f"{others:.1f} dB, and {(difference.max(axis=2) > 2 / 255).mean():.2%} "
                 "of the pixels are more than 2 of 255 off",
             )
-            if fast in scores:
+            if drawing == "web-viewer":
+                fast = scores["web-viewer-fast"]
                 checks.expect(
-                    scores[fast] > FAST_ENOUGH and scores[fast] > others,
-                    f"{fast}: {name}, {camera.name}, has {scores[fast]:.1f} dB "
+                    fast > max(40, others),
+                    f"web-viewer-fast: {name}, {camera.name}, has {fast:.1f} dB "
                     "against the same picture",
                 )
             strips.append(
@@ -343,6 +340,55 @@ def check_rows(checks: Checks) -> None:
             f"{drawing}: one backward pass finds how much of the picture each of "
             f"the {count} splats fills (largest error {error:.1e} of the most)",
         )
+
+
+def check_several_cameras(checks: Checks) -> None:
+    splat = to_tensors(made_up_splat(3000))
+    cameras = [
+        look_at("", (x, y, 0), (0, 0, 3), 64) for x in (-1, 0, 1) for y in (0, 1)
+    ]
+    numbers = torch.rand(len(splat.positions), 11, device="cuda")
+    for drawing in DRAWINGS:
+        features, alphas = render_features(splat, cameras, numbers, drawing)
+        views = [render(splat, camera, drawing, features=numbers) for camera in cameras]
+        error = max(
+            (features - torch.stack([view.features for view in views])).abs().max(),
+            (alphas - torch.stack([view.alpha for view in views])).abs().max(),
+        )
+        checks.expect(
+            error < 1e-4,
+            f"{drawing}: own numbers and alpha from {len(cameras)} cameras in one call "
+            f"are those of one call per camera (largest error {error:.1e})",
+        )
+
+
+def check_colours_alone(checks: Checks) -> None:
+    splat = to_tensors(made_up_splat(3000))
+    camera, background = look_at("", (0, 0, 0), (0, 0, 1), 64), (0.3, 0.6, 0.2)
+    colours = seen_colours(splat, world_to_camera(splat, camera))
+    below_zero = int((colours < 0).any(1).sum())
+    for drawing in DRAWINGS:
+        whole = render(splat, camera, drawing, background).colour
+        alone = render_colour(splat, camera, drawing, background)
+        error = (whole - alone).abs().max().item()
+        checks.expect(
+            below_zero > 0 and error < 1e-5,
+            f"{drawing}: render_colour draws the colours of render, with {below_zero} "
+            f"splats that have a colour below zero (largest error {error:.1e})",
+        )
+
+
+def check_picked_rows(checks: Checks) -> None:
+    rows = np.random.default_rng(4).permutation(3000)[:1000]
+    whole = made_up_splat(3000)
+    few = replace(whole, table=whole.table[rows])
+    camera = look_at("", (0, 0, 0), (0, 0, 1), 64)
+    picked = to_tensors(whole).pick(torch.from_numpy(rows).cuda())
+    pictures = [render(splat, camera).colour for splat in (picked, to_tensors(few))]
+    checks.expect(
+        torch.equal(*pictures),
+        "picked splats draw the same picture as a file that holds only them",
+    )
 
 
 def check_recovery(checks: Checks) -> None:
@@ -403,7 +449,7 @@ def measure_distances(name: str, splat: SplatTensors, cameras: list[Camera]) -> 
 
 def measure_speed(splat: SplatTensors, camera: Camera) -> None:
     print(
-        "| Setting | What | Draw (ms) | Draw and train (ms) | Memory (GB) |\n"
+        "| Setting | Call | Draw (ms) | Draw and train (ms) | Memory (GB) |\n"
         "|---|---|---|---|---|"
     )
     for drawing, draw in product(DRAWINGS, (render, render_colour)):
@@ -462,6 +508,9 @@ def run_check() -> tuple[int, bytes]:
         speed_camera = large[0]
     measure_speed(splat, speed_camera)
     check_rows(checks)
+    check_several_cameras(checks)
+    check_colours_alone(checks)
+    check_picked_rows(checks)
     check_recovery(checks)
     sheet = BytesIO()
     picture = np.vstack(strips)[..., :3]

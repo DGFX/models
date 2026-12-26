@@ -7,7 +7,7 @@ from scipy.ndimage import median_filter
 from torch import Tensor
 from torch.nn.functional import normalize
 
-from models.compressor.tensors import coverage, pick
+from models.compressor.tensors import coverage
 from shared.cameras import Camera
 from shared.renderer import SplatTensors
 
@@ -116,7 +116,8 @@ def look_at(centres: Tensor, targets: Tensor, up: Tensor, size: int) -> list[Cam
 
 @torch.no_grad()
 def covered_around(splats: SplatTensors, centres: Tensor, up: Tensor) -> Tensor:
-    shades = pick(splats, slice(None, None, SPARSE))
+    rows = torch.arange(0, len(splats.positions), SPARSE, device=centres.device)
+    shades = splats.pick(rows)
     shades = replace(shades, sizes=shades.sizes * SPARSE**0.5)
     sides = torch.eye(3, device=centres.device)[up == 0]
     shares = [

@@ -1,0 +1,6 @@
+{
+  "name": "Inpainting",
+  "summary": "Fills in the missing parts of a splat.",
+  "state": "planned",
+  "order": 5
+}

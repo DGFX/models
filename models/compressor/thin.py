@@ -14,7 +14,6 @@ from models.compressor.pairs import (
     merge_pairs,
     weight,
 )
-from models.compressor.tensors import pick
 from shared.cameras import Camera
 from shared.renderer import SplatTensors, render_colour
 
@@ -49,7 +48,7 @@ def amounts(splats: SplatTensors) -> Tensor:
 def remove_by_amount(
     splats: SplatTensors, cameras: list[Camera], count: int, _: torch.Generator
 ) -> Thinned:
-    return with_weights(pick(splats, amounts(splats).topk(count).indices), cameras)
+    return with_weights(splats.pick(amounts(splats).topk(count).indices), cameras)
 
 
 def measure_damage(
@@ -76,7 +75,7 @@ def remove_by_damage(
     splats: SplatTensors, cameras: list[Camera], count: int, random: torch.Generator
 ) -> Thinned:
     damage = measure_damage(splats, cameras, random)
-    return with_weights(pick(splats, damage.topk(count).indices), cameras)
+    return with_weights(splats.pick(damage.topk(count).indices), cameras)
 
 
 THINNINGS: dict[str, Thinning] = {

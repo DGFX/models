@@ -80,20 +80,21 @@ def matching_rows(before: Splat, after: Splat) -> np.ndarray:
 
 
 def turns_and_sizes(before: Splat, after: Splat) -> tuple[np.ndarray, np.ndarray]:
-    def turns(splat: Splat) -> "Rotation":
-        return Rotation.from_quat(splat.columns(ROTATION), scalar_first=True)
+    def turns(quaternions: np.ndarray) -> np.ndarray:
+        return Rotation.from_quat(quaternions, scalar_first=True).as_matrix()
 
     forms = [
         form
         for form in product((0, 1, -1), repeat=4)
         if sum(map(abs, form)) in (1, 2, 4) and next(filter(None, form)) > 0
     ]
-    theirs, ours = turns(before), turns(after)
+    theirs, ours = turns(before.columns(ROTATION)), turns(after.columns(ROTATION))
     best_cost = np.full(len(before), np.inf)
     best_turn, best_size = np.zeros(len(before)), np.zeros((len(before), 3))
-    for form in Rotation.from_quat(np.array(forms, float), scalar_first=True):
-        axes = np.abs(form.as_matrix()).argmax(0)
-        turn = np.degrees((theirs.inv() * (ours * form)).magnitude())
+    for form in turns(np.array(forms, float)):
+        axes = np.abs(form).argmax(0)
+        between = theirs.swapaxes(1, 2) @ ours @ form
+        turn = np.degrees(Rotation.from_matrix(between).magnitude())
         size = np.abs(after.columns(SIZE)[:, axes] - before.columns(SIZE))
         cost = turn + 1000 * size.max(1)
         is_better = cost < best_cost

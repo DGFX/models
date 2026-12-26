@@ -15,7 +15,6 @@ from models.compressor.exam import Exam, Scores, draw, evenly, grade
 from models.compressor.floaters import needed_floaters
 from models.compressor.palette import measure_outlook, pack
 from models.compressor.sog import Packed, sog_files, write_sog
-from models.compressor.tensors import pick
 from models.compressor.thin import BY_VIEWS, Thinned, thin_out
 from models.compressor.tool import rows_without_floaters
 from models.compressor.views import measure_room, pick_cameras
@@ -91,12 +90,12 @@ def look_around(
 ) -> Scene:
     random = torch.Generator("cuda").manual_seed(0)
     with clock.step("pick cameras"):
-        trusted = pick(given, ~is_flagged)
+        trusted = given.pick(~is_flagged)
         room = measure_room(trusted)
         cameras = cameras or pick_cameras(trusted, room, CAMERAS + CHECKS, random)
     with clock.step("check floaters"):
         is_needed = needed_floaters(given, is_flagged, evenly(cameras, GLANCES))
-        wanted = pick(given, ~is_flagged | is_needed)
+        wanted = given.pick(~is_flagged | is_needed)
     return Scene(wanted, cameras)
 
 
