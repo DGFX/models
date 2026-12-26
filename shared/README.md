@@ -235,10 +235,16 @@ What `run_job` does:
 2. It refuses the run if the worst case is above 10 USD, or if it could bring the month above 50 USD. The month is what Modal has billed for our apps plus the worst case of every run that has started and is not billed yet. These runs are kept in one place on Modal, so runs of other sessions and branches count too.
 3. It adds a row to `gpu_runs.csv` and fills in the actual cost at the end.
 4. It ends every container when `max_minutes` are over, retries included. Containers stop 10 seconds after their last input.
+5. When inputs fail, it still finishes the others and closes the run with its cost. Then it raises `FailedInputsError`. `error.answers` holds the good answers by their place in the input, and `error.exceptions` says what went wrong.
 
 Modal also bills the time in which it builds an image, and the forecast does not know about it. The first run with `gpu_image` cost about 0.07 USD more for that. The finished image stays on Modal for all later runs.
 
 Name the GPU, cores and memory in the `Job` and not in `@app.function`. A long job saves its state with `Checkpoint`, looks for that file when it starts, and goes on from there when Modal restarts it.
+
+Two things on Modal can cost more than you expect:
+
+- A container that dies because it has too little memory is started up to 8 times, and every try is billed. Only `max_minutes` ends it.
+- The answers of a run travel to the command that started it. When that command dies, they are lost, although the run goes on and is billed. Write results that are worth more than a few cents to a volume.
 
 `uv run modal-spend` shows this month's cost and everything of ours that still exists on Modal. Three hours after a run it also replaces the cost in `gpu_runs.csv` with the amount that Modal billed. Storage on volumes is not part of the sum, because Modal's billing report leaves it out.
 
@@ -333,4 +339,5 @@ Each command compares our code with something from outside and prints one line p
 | `uv run check-renderer` | answers known by hand, pictures drawn by the official converter and by the web viewer Radix, two real scans | Modal, less than 0.10 USD |
 | `uv run check-test-scenes` | the committed checksums of all test scenes, the held-out photos that the sources name, a scene damaged on purpose, training code that asks for a test scene | Modal, less than 0.02 USD |
 | `uv run check-evaluation` | torchmetrics as gsplat uses it, scikit-image, answers known by hand, and the whole command on real photos | Modal, less than 0.05 USD |
-| `uv run check-jobs` | a run that dies, a run that never ends, runs above the limits | Modal, less than 0.01 USD |
+| `uv run check-training-scenes` | the list of the training scenes, their scene files, OpenCV, points carried from photo to photo | Modal, less than 0.05 USD |
+| `uv run check-jobs` | a run that dies, a run that never ends, a run in which one input fails, runs above the limits | Modal, less than 0.01 USD |

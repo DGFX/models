@@ -2,6 +2,16 @@
 
 Add an entry when you decide something that the next agent would otherwise have to decide again. Newest date first.
 
+## 2026-12-26: opening the training scenes
+
+- **All models open training scenes with `shared/training_scenes.py`.** It takes only names from the list and knows our files, so a change of the files changes one place. It needs only NumPy and Pillow, because the image for the GPU has no OpenCV.
+- **A purpose opens one split and no other.** `train` opens nothing from `val`, and the locked scenes need the word `final table`. A mistake then stops the run instead of making a result look too good.
+- **A part with the verdict `no` stays away when a scene is chosen and also when it is opened.** Otherwise a model that needs the photos of a scene could take its wrong 3D points without noticing.
+- **A share is chosen by the hash of the seed and the name, not by a random generator.** A larger share contains the smaller one, and a new scene in the list changes a share by one scene at most.
+- **A photo without a mask counts as usable everywhere.** In six SplatPipe scenes only some of the photos have a mask, and the notes of these scenes say so.
+- **The nine BlendedMVS places with a turning object are named in the code.** Their scene files say it only in a sentence, and no program should search for words in a sentence. The check compares the two.
+- **`run_job` still fails when one input fails, but the error now carries the good answers.** They are paid. Returning them without an error would hide the failure.
+
 ## 2026-12-24: splat reader
 
 - **Train on an A10 with our own sparse convolution.** A whole step is only 1.14 to 1.15 times slower than with spconv, and the note sets the limit at 2 times. The last wheels of spconv are from December 2024 and for CUDA 12.6, where PyTorch ends at 2.14. Ours needs only torch. Both use the same weights, so a later change is one argument.

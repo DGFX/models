@@ -10,7 +10,7 @@ import modal
 
 from shared.checks import Checks
 from shared.gpu_runs import LOG
-from shared.modal_jobs import Checkpoint, Job, paid, run_job
+from shared.modal_jobs import Checkpoint, FailedInputsError, Job, paid, run_job
 from shared.spend import (
     PROJECT,
     BudgetError,
@@ -27,7 +27,8 @@ volume = modal.Volume.from_name(
 )
 WORK = "shared base"
 RUNS = tuple(
-    f"{PROJECT}-{name}-" for name in ("check-resume", "check-containers", "check-time")
+    f"{PROJECT}-{name}-"
+    for name in ("check-resume", "check-containers", "check-failure", "check-time")
 )
 
 
@@ -50,6 +51,12 @@ def count_through_crash(folder: str, goal: int, crash_at: int) -> tuple[int, int
 def wait_and_name_container(seconds: float) -> str:
     time.sleep(seconds)
     return os.environ["MODAL_TASK_ID"]
+
+
+@app.function(image=image)
+@paid
+def invert(number: float) -> float:
+    return 1 / number
 
 
 def reservation_of(usd: int) -> Reservation:
@@ -126,6 +133,20 @@ def check_container_limit(checks: Checks) -> None:
     )
 
 
+def check_failed_input(checks: Checks) -> None:
+    job = Job("check-failure", WORK, "three inputs, and the second one fails", 1, 5)
+    answers, reason = {}, "NOTHING"
+    try:
+        run_job(job, invert, [(1,), (0,), (2,)])
+    except FailedInputsError as error:
+        answers, reason = error.answers, repr(error.exceptions[0])
+    checks.expect(
+        answers == {0: 1.0, 2: 0.5},
+        f"one of three inputs failed with {reason}, and the error still holds the "
+        f"answers of the others: {answers}",
+    )
+
+
 def check_time_limit(checks: Checks) -> None:
     job = Job("check-time", WORK, "a run that never ends", 0.5, 0.5, retries=5)
     started = time.monotonic()
@@ -158,12 +179,13 @@ def main() -> None:
     earlier = logged_costs()
     check_resume(checks)
     check_container_limit(checks)
+    check_failed_input(checks)
     check_time_limit(checks)
     costs = [usd for note, usd in logged_costs().items() if note not in earlier]
     checks.expect(
-        len(costs) == 3 and all(costs),
-        "the three runs are in the run log with a forecast and an actual cost",
+        len(costs) == 4 and all(costs),
+        "the four runs are in the run log with a forecast and an actual cost",
     )
     left = [app for app in running_apps() if app["description"].startswith(RUNS)]
-    checks.expect(not left, "none of the three apps is still there")
+    checks.expect(not left, "none of the four apps is still there")
     checks.finish()

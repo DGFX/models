@@ -193,7 +193,7 @@ def read_counts(source: str, scene: str) -> Mapping[str, int] | None:
 def describe_lost_containers(
     source: str, scenes: Sequence[str], errors: ExceptionGroup
 ) -> str:
-    """`run_job` keeps no answers when a container dies, but the volume knows them."""
+    """The volume knows which scenes are finished, also when a container died."""
     with ThreadPoolExecutor(8) as threads:
         counts = list(threads.map(lambda scene: read_counts(source, scene), scenes))
     unfinished = [

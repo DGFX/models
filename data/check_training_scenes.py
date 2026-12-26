@@ -1,0 +1,542 @@
+"""Proves that shared/training_scenes.py hands out what is on the volume."""
+
+import io
+import statistics
+import time
+from argparse import ArgumentParser
+from collections import Counter, defaultdict
+from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import redirect_stdout
+from dataclasses import dataclass, field, replace
+from itertools import batched
+from pathlib import Path
+from typing import get_args
+
+import cv2
+import modal
+import numpy as np
+
+from data.camera_errors import (
+    FLIPPED,
+    LIMIT_PX,
+    MIN_MATCHES,
+    WRONG_POSES,
+    PhotoMatcher,
+    PhotoPair,
+    find_pair,
+    is_clearly_worse,
+    lift,
+    project,
+)
+from data.copying import WORK
+from data.scene import (
+    count_vertices,
+    read_depth,
+    read_image,
+    read_mask,
+    read_scene,
+    read_some_rows,
+)
+from data.scene_list import Scene, name_of, read_scene_list
+from shared.cameras import Camera
+from shared.checks import Checks
+from shared.locked_scenes import LockedSceneError
+from shared.modal_jobs import Job, paid, run_job
+from shared.splats import POSITION, read_ply
+from shared.training_scenes import (
+    TURNING_OBJECTS,
+    DepthMap,
+    Part,
+    Purpose,
+    ScenePhoto,
+    TrainingScene,
+    choose_training_scenes,
+    open_training_scene,
+    scene_volume,
+    with_scene_lists,
+)
+
+PARTS = get_args(Part)
+# The only locked scene that has a wrong photo.
+LOCKED_SCENE = "uco3d/1-60711-78134"
+
+image = with_scene_lists(
+    modal.Image.debian_slim(python_version="3.13")
+    .uv_sync(groups=["data"], extra_options="--no-dev")
+    .uv_pip_install("pillow==13.0.0")  # as in shared/gpu_image.py
+    .add_local_python_source("data", "shared")
+)
+app = modal.App(image=image, volumes={"/scenes": scene_volume})
+
+
+@dataclass
+class Findings:
+    differences: list[str] = field(default_factory=list)
+    counts: Counter[str] = field(default_factory=Counter)
+    decoders: list[tuple[float, int]] = field(default_factory=list)
+
+    def add(self, other: "Findings") -> None:
+        self.differences += other.differences
+        self.counts += other.counts
+        self.decoders += other.decoders
+
+
+@dataclass(frozen=True)
+class SceneReading:
+    name: str
+    findings: Findings
+    seconds: Mapping[str, float]
+    carried_px: Mapping[str, float]
+
+
+def names_in(folder: Path) -> list[str]:
+    return sorted(
+        (place / name).relative_to(folder).as_posix()
+        for place, _, names in folder.walk()
+        for name in names
+    )
+
+
+def compare_scene(scene: TrainingScene, row: Scene) -> Findings:
+    """Compares all but the pixels with the list, `scene.json` and the folder."""
+    facts = read_scene(scene.folder)
+    camera_check = facts["camera_check"] or {"parts": {}}
+    wrong = camera_check.get("wrong_photos", [])
+    stored = names_in(scene.folder / "images")
+    photos = [photo.name for photo in scene.photos]
+    recording = scene.recording_cameras
+    splat_count = count_vertices(scene.folder / "splat.ply")
+    point_count = count_vertices(scene.folder / "points.ply")
+    of_role = {
+        role: [photo for photo in photos if facts["roles"].get(photo) == role]
+        for role in ("train", "val")
+    }
+    knows_roles = row["photo_roles"] == "known"
+
+    def is_same_pose(photo: ScenePhoto) -> bool:
+        return photo.camera is not None and np.allclose(
+            photo.camera.world_to_camera,
+            recording[photo.name].world_to_camera,
+            atol=1e-6,
+        )
+
+    statements = {
+        "its photos are those in the folder without the wrong ones": photos
+        == [photo for photo in stored if photo not in wrong],
+        "the list, the scene file and the folder count the same photos": len(stored)
+        == facts["counts"]["photos"]
+        == int(row["photos"]),
+        "every photo has a camera, or it is a single photo": all(
+            photo.camera is not None and photo.camera.name == photo.name
+            for photo in scene.photos
+        )
+        or (row["kind"] == "single photo" and scene.photos[0].camera is None),
+        "the whole recording holds the cameras of the photos": row["kind"]
+        == "single photo"
+        or (len(recording) > 0 and all(map(is_same_pose, scene.photos))),
+        "no wrong photo comes out": set(wrong).isdisjoint([*photos, *recording]),
+        "the verdicts are those of the scene file": scene.verdicts
+        == {part: found["fits"] for part, found in camera_check["parts"].items()},
+        "it has the splat that the list counts": len(scene.splats) == (splat_count > 0)
+        and splat_count == int(row["splats"])
+        and all(count_vertices(splat.path) == splat_count for splat in scene.splats),
+        "the photos of the splat have the right roles": all(
+            [photo.name for photo in splat.trained_on or []] == of_role["train"]
+            and [photo.name for photo in splat.fair_photos] == of_role["val"]
+            and (splat.trained_on is not None) == knows_roles
+            for splat in scene.splats
+        ),
+        "it has the points that the list counts": ("points" in scene.parts)
+        == (point_count > 0)
+        and point_count == facts["counts"]["points"] == int(row["points"]),
+        "the rest is as in the scene file": all(
+            getattr(scene, name) == facts[name]
+            for name in ("licence", "credit", "units", "up", "notes", "defects")
+        ),
+    }
+    return Findings(
+        [f"{scene.name}: {name}" for name, holds in statements.items() if not holds],
+        Counter(
+            {
+                "photos": len(photos),
+                "splats": len(scene.splats),
+                "wrong photos": len(wrong),
+                "scenes with a wrong photo": bool(wrong),
+                "splats with known photos": knows_roles and bool(scene.splats),
+                "fair photos": len(of_role["val"]),
+            }
+        ),
+    )
+
+
+def compare_photo(scene: TrainingScene, photo: ScenePhoto) -> Findings:
+    """Compares the pixels with what OpenCV reads."""
+    facts = read_scene(scene.folder)
+    turns = any("the object turns" in note for note in facts["notes"])
+    picture_file = scene.folder / "images" / photo.name
+    wanted_picture = read_image(picture_file, cv2.IMREAD_COLOR_RGB)
+    wanted_depth = read_depth(scene.folder, photo.name)
+    mask = read_mask(scene.folder, photo.name)
+    wanted_usable = np.ones(wanted_picture.shape[:2], bool)
+    if turns and wanted_depth is not None:
+        wanted_usable = wanted_depth > 0
+    elif facts["mask_white"] == "keep" and mask is not None:
+        wanted_usable = mask > 127
+
+    picture, depth = photo.read_picture(), photo.read_depth()
+    object_mask, usable = photo.read_object_mask(), photo.read_usable_mask()
+    shows_object = facts["mask_white"] == "object" and mask is not None
+    same_size = picture.shape == wanted_picture.shape
+    statements = {
+        "the picture has the size that OpenCV reads": same_size
+        and picture.dtype == np.uint8,
+        "the depth is what OpenCV reads, with a camera of its size": depth is None
+        and wanted_depth is None
+        or (
+            depth is not None
+            and wanted_depth is not None
+            and depth.values.dtype == wanted_depth.dtype == np.float32
+            and np.array_equal(depth.values, wanted_depth)
+            and (depth.camera.height, depth.camera.width) == wanted_depth.shape
+        ),
+        "the mask of the object is what OpenCV reads": object_mask is None
+        and not shows_object
+        or (
+            object_mask is not None
+            and mask is not None
+            and shows_object
+            and np.array_equal(object_mask, mask > 127)
+        ),
+        "the usable pixels are what OpenCV reads": np.array_equal(
+            usable, wanted_usable
+        ),
+    }
+    apart = cv2.absdiff(picture, wanted_picture) if same_size else np.array(255)
+    return Findings(
+        [
+            f"{scene.name}, {photo.name}: {name}"
+            for name, holds in statements.items()
+            if not holds
+        ],
+        Counter(
+            {
+                "pictures": 1,
+                "depth maps": depth is not None,
+                "masks of objects": object_mask is not None,
+                "masks that hide something": not usable.all() and not turns,
+                "photos of turning objects": turns,
+            }
+        ),
+        [(float(apart.mean()), int(apart.max()))],
+    )
+
+
+def count_wrong_parts(scene: TrainingScene) -> int:
+    """Counts the parts with the verdict `no` that come out."""
+    comes_out: Mapping[Part, Callable[[], bool]] = {
+        "splat": lambda: bool(scene.splats),
+        "points": lambda: scene.read_points() is not None,
+        "mask": lambda: any(photo.object_mask_file for photo in scene.photos),
+    }
+    return sum(
+        comes_out[part]() for part, fits in scene.verdicts.items() if fits == "no"
+    )
+
+
+@app.function()
+@paid
+def open_scenes(names: Sequence[str], purpose: Purpose) -> Findings:
+    rows = {name_of(row): row for row in read_scene_list().values()}
+
+    def open_scene(name: str) -> Findings:
+        scene = open_training_scene(name, purpose, accept_wrong=PARTS)
+        findings = compare_scene(scene, rows[name])
+        findings.counts["wrong parts asked for"] = count_wrong_parts(scene)
+        findings.counts["wrong parts"] = count_wrong_parts(
+            open_training_scene(name, purpose)
+        )
+        return findings
+
+    together = Findings()
+    with ThreadPoolExecutor(8) as threads:
+        for findings in threads.map(open_scene, names):
+            together.add(findings)
+    return together
+
+
+def pick_photos(scene: TrainingScene) -> list[ScenePhoto]:
+    """The middle one of the photos with a mask, and of those without one."""
+    masked = {name.removesuffix(".png") for name in names_in(scene.folder / "masks")}
+    with_mask = [photo for photo in scene.photos if photo.name in masked]
+    without = [photo for photo in scene.photos if photo.name not in masked]
+    return [group[len(group) // 2] for group in (with_mask, without) if group]
+
+
+def carry(depth: DepthMap, camera: Camera, pair: PhotoPair) -> np.ndarray:
+    """Returns how far the points land from where the second photo shows them."""
+    height, width = depth.values.shape
+    pixels = pair.first_px * [width / pair.first.width, height / pair.first.height]
+    columns, rows = pixels.astype(int).T
+    distance = depth.values[rows, columns]
+    landed, _ = project(lift(pixels, distance, camera), pair.second)
+    return np.linalg.norm(landed - pair.second_px, axis=1)[distance > 0]
+
+
+def carry_points(scene: TrainingScene) -> dict[str, float]:
+    """The median error in pixels, also with two mistakes made on purpose. Nothing when
+    too few points are seen in two photos."""
+    cameras = [photo.camera for photo in scene.photos if photo.camera]
+    matcher = PhotoMatcher(scene.folder, scene.mask_white == "keep", 2000, 0.04)
+    errors = defaultdict(list)
+    for index in np.linspace(0, len(cameras) - 1, 8).astype(int):
+        depth = scene.photos[index].read_depth()
+        pair = find_pair(cameras, index, matcher)
+        if depth is None or pair is None:
+            continue
+        turned = WRONG_POSES[FLIPPED](depth.camera.world_to_camera)
+        errors["right"].append(carry(depth, depth.camera, pair))
+        errors["turned axes"].append(
+            carry(depth, replace(depth.camera, world_to_camera=turned), pair)
+        )
+        if depth.camera.width != pair.first.width:
+            errors["camera of the photo"].append(carry(depth, pair.first, pair))
+    if sum(map(len, errors["right"])) < MIN_MATCHES:
+        return {}
+    return {
+        name: float(np.median(np.concatenate(found))) for name, found in errors.items()
+    }
+
+
+@app.function()
+@paid
+def read_whole_scene(name: str) -> SceneReading:
+    """Measures the first time that each part is read, then compares the parts."""
+    findings = Findings()
+    seconds = {}
+
+    def clock[T](what: str, read: Callable[[], T]) -> T:
+        started = time.perf_counter()
+        part = read()
+        seconds[what] = time.perf_counter() - started
+        return part
+
+    scene = clock(
+        "scene", lambda: open_training_scene(name, "train", accept_wrong=PARTS)
+    )
+    photos = clock("all cameras", lambda: scene.photos)
+    if photos:
+        clock("one picture", photos[0].read_picture)
+        if "depth" in scene.parts:
+            clock("one depth map", photos[0].read_depth)
+    if scene.splats:
+        clock("splat", lambda: read_ply(scene.splats[0].path))
+    if "points" in scene.parts:
+        points = clock("3D points", scene.read_points)
+        wanted = read_some_rows(scene.folder / "points.ply", max_rows=10**9)
+        colours = wanted.columns(("red", "green", "blue"))
+        if (
+            points is None
+            or not np.array_equal(points["position"], wanted.columns(POSITION))
+            or not np.array_equal(points["colour"], colours)
+        ):
+            findings.differences.append(f"{name}: the 3D points are not in the file")
+    for photo in pick_photos(scene):
+        findings.add(compare_photo(scene, photo))
+    carried_px = carry_points(scene) if "depth" in scene.parts else {}
+    return SceneReading(name, findings, seconds, carried_px)
+
+
+def sentence_of(ask: Callable[[], object]) -> str:
+    try:
+        ask()
+    except (LockedSceneError, LookupError) as error:
+        return str(error)
+    return "NOT REFUSED"
+
+
+def check_choice(checks: Checks, rows: Mapping[str, Scene]) -> None:
+    for purpose in ("train", "val"):
+        wanted = sorted(name for name, row in rows.items() if row["split"] == purpose)
+        checks.expect(
+            choose_training_scenes(purpose) == wanted,
+            f"{purpose}: all {len(wanted):,} scenes come out, in the order of names",
+        )
+        for part in PARTS:
+            has_part = [
+                name
+                for name in wanted
+                if rows[name][f"{part}_fit"]
+                and (part != "cameras" or rows[name]["photos"] != "0")
+            ]
+            right = [name for name in has_part if rows[name][f"{part}_fit"] != "no"]
+            wrong = len(has_part) - len(right)
+            with redirect_stdout(io.StringIO()) as said:
+                chosen = choose_training_scenes(purpose, needs=[part])
+                accepted = choose_training_scenes(
+                    purpose, needs=[part], accept_wrong=[part]
+                )
+            checks.expect(
+                chosen == right
+                and accepted == has_part
+                and f"Left out: {wrong} with" in said.getvalue().splitlines()[0],
+                f"{purpose}, {part}: {len(right):,} scenes, and the call says that it "
+                f"left out {wrong}",
+            )
+    first, again, other = (
+        choose_training_scenes("train", needs=["cameras"], count=50, seed=seed)
+        for seed in (0, 0, 1)
+    )
+    more = choose_training_scenes("train", needs=["cameras"], count=100)
+    checks.expect(
+        first == again and first != other and set(first) < set(more),
+        "a share of 50 is the same 50 again, 50 others with another seed, and a part "
+        "of the share of 100",
+    )
+
+
+def check_refusals(checks: Checks, rows: Mapping[str, Scene]) -> None:
+    for name in ("mipnerf360/garden", "uco3d/not-there", LOCKED_SCENE):
+        sentence = sentence_of(lambda name=name: open_training_scene(name, "train"))
+        checks.expect(sentence.startswith(name), sentence)
+    locked = [name for name, row in rows.items() if row["split"] == "locked"]
+    opened = [
+        name
+        for name in locked
+        for purpose in ("train", "val")
+        if sentence_of(
+            lambda name=name, purpose=purpose: open_training_scene(name, purpose)
+        )
+        == "NOT REFUSED"
+    ]
+    checks.expect(
+        not opened,
+        f"none of the {len(locked)} locked scenes opens for train or for val",
+    )
+
+
+def check_all_scenes(checks: Checks, rows: Mapping[str, Scene]) -> None:
+    inputs = [
+        (names, purpose)
+        for purpose in ("train", "val")
+        for names in batched(choose_training_scenes(purpose), 200)
+    ]
+    wrong_parts = sum(
+        rows[name][f"{part}_fit"] == "no"
+        for names, _ in inputs
+        for name in names
+        for part in PARTS
+    )
+    # Every file that a container touches for the first time costs it 10 to 30 ms of
+    # processor time, and more threads or cores do not help. More containers do.
+    job = Job(
+        name="open-scenes",
+        work=WORK,
+        note="opens every scene of train and val with the shared reader",
+        expected_minutes=1.5,
+        max_minutes=6,
+        cores=1,
+        memory_gib=2,
+        containers=8,
+    )
+    answers = run_job(job, open_scenes, [*inputs, ((LOCKED_SCENE,), "final table")])
+    together = Findings()
+    for findings in answers:
+        together.add(findings)
+    counts = together.counts
+    checks.expect(
+        not together.differences,
+        f"{sum(len(names) for names, _ in inputs):,} scenes and one locked one with "
+        f"its own word are as the list and their scene files say: {counts['photos']:,} "
+        f"photos, {counts['splats']:,} splats, {counts['splats with known photos']} of "
+        f"them with {counts['fair photos']:,} fair photos"
+        + "".join(f"\n       {name}" for name in together.differences[:20]),
+    )
+    checks.expect(
+        (counts["wrong photos"], counts["scenes with a wrong photo"]) == (9, 7),
+        f"{counts['wrong photos']} wrong photos in "
+        f"{counts['scenes with a wrong photo']} scenes, none of them comes out",
+    )
+    checks.expect(
+        (counts["wrong parts"], counts["wrong parts asked for"]) == (0, wrong_parts),
+        f"{counts['wrong parts asked for']} parts with the verdict no come out for "
+        f"somebody who asks for them, and {counts['wrong parts']} for everybody else",
+    )
+
+
+def check_some_scenes(checks: Checks, rows: Mapping[str, Scene]) -> None:
+    names = set(choose_training_scenes("train", needs=["mask"], count=6))
+    for source in sorted({row["source"] for row in rows.values()}):
+        names.update(choose_training_scenes("train", sources=[source], count=6))
+    for place in TURNING_OBJECTS:
+        if rows[f"blendedmvs/{place}"]["split"] == "train":
+            names.add(f"blendedmvs/{place}")
+    job = Job(
+        name="read-scenes",
+        work=WORK,
+        note="compares what the shared reader reads with OpenCV, and its speed",
+        expected_minutes=1.5,
+        max_minutes=6,
+        memory_gib=4,
+        containers=4,
+    )
+    scenes = run_job(job, read_whole_scene, [(name,) for name in sorted(names)])
+    together = Findings()
+    with_depth = defaultdict(list)
+    for scene in scenes:
+        together.add(scene.findings)
+        if "one depth map" in scene.seconds:
+            with_depth[scene.name.split("/")[0]].append(scene.carried_px)
+    counts = together.counts
+    compared = (
+        "depth maps",
+        "masks of objects",
+        "masks that hide something",
+        "photos of turning objects",
+    )
+    checks.expect(
+        not together.differences and all(counts[name] for name in compared),
+        f"{len(names)} scenes have the same bits as with OpenCV: "
+        + ", ".join(f"{counts[name]} {name}" for name in compared)
+        + "".join(f"\n       {name}" for name in together.differences[:20]),
+    )
+    mean, largest = map(max, zip(*together.decoders, strict=True))
+    checks.expect(
+        mean < 1,
+        f"{counts['pictures']} pictures are at most {mean:.3f} of 255 away from "
+        f"OpenCV on average, and one value at most {largest}",
+    )
+    for source, all_carried in with_depth.items():
+        carried = [px for px in all_carried if px]
+        mistakes = [px[how] for px in carried for how in px if how != "right"]
+        checks.expect(
+            len(carried) >= 3
+            and all(px["right"] <= LIMIT_PX for px in carried)
+            and all(
+                is_clearly_worse(px[how], than=px["right"])
+                for px in carried
+                for how in px
+                if how != "right"
+            ),
+            f"{source}: points carried to the next photo are off by at most "
+            f"{max(px['right'] for px in carried):.1f} px, and with a mistake made on "
+            f"purpose by at least {min(mistakes):.0f} px ({len(carried)} of "
+            f"{len(all_carried)} scenes)",
+        )
+    for part in dict.fromkeys(part for scene in scenes for part in scene.seconds):
+        found = [scene.seconds[part] for scene in scenes if part in scene.seconds]
+        print(
+            f"{part}: {statistics.median(found):.3f} s, at most {max(found):.3f} s "
+            f"({len(found)} scenes)"
+        )
+
+
+def main() -> None:
+    ArgumentParser(description=__doc__).parse_args()
+    checks = Checks()
+    rows = {name_of(row): row for row in read_scene_list().values()}
+    check_choice(checks, rows)
+    check_refusals(checks, rows)
+    check_all_scenes(checks, rows)
+    check_some_scenes(checks, rows)
+    checks.finish()
